@@ -2,6 +2,7 @@
   "name": "reels-template",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Template Remotion cho series Reels về sập hệ thống và tấn công ngân hàng",
   "type": "module",
   "scripts": {
