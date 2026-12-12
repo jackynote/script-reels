@@ -1,5 +1,7 @@
 # reels-template
 
+Tiếng Việt | [English](README_en.md)
+
 Template Remotion cho series Facebook Reels về các vụ sập hệ thống và tấn công ngân hàng.
 Code animation nằm cố định ở đây. Mỗi tập mới chỉ cần **viết `script.json`**, **tạo giọng đọc** rồi **render**.
 
