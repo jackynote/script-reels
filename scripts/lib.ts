@@ -1,0 +1,46 @@
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { alignmentToCaptions, type ElevenLabsAlignment } from "../src/lib/captions.ts";
+import { withSignature } from "../src/series.ts";
+import type { EpisodeScript } from "../src/types.ts";
+
+export const episodeDir = (slug: string) => join(process.cwd(), "public", "episodes", slug);
+
+export const readScript = (slug: string): EpisodeScript => {
+  const p = join(episodeDir(slug), "script.json");
+  if (!existsSync(p)) throw new Error(`Không thấy ${p}`);
+  return withSignature(JSON.parse(readFileSync(p, "utf8")) as EpisodeScript);
+};
+
+/** Đã gồm cảnh signature tự chèn (xem src/series.ts). */
+/** Các cảnh được nối bằng một khoảng trắng thành một bài đọc liền mạch. */
+export const narrationOf = (script: EpisodeScript) => script.scenes.map((s) => s.text.trim()).join(" ");
+
+/** Nhận response đầy đủ của /with-timestamps, hoặc chỉ object alignment. */
+export const pickAlignment = (json: any): ElevenLabsAlignment => {
+  const a = json?.alignment ?? (json?.characters ? json : null);
+  if (!a?.characters) {
+    throw new Error("JSON không có trường alignment.characters. Cần response của endpoint /with-timestamps.");
+  }
+  return a as ElevenLabsAlignment;
+};
+
+export const writeCaptions = (slug: string, responseJson: unknown) => {
+  const script = readScript(slug);
+  const captions = alignmentToCaptions(
+    pickAlignment(responseJson),
+    script.scenes.map((s) => s.text),
+  );
+  const out = join(episodeDir(slug), "captions.json");
+  writeFileSync(out, JSON.stringify(captions, null, 2) + "\n");
+  return { out, captions };
+};
+
+export const loadDotEnv = () => {
+  const p = join(process.cwd(), ".env");
+  if (!existsSync(p)) return;
+  for (const line of readFileSync(p, "utf8").split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
+    if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
+  }
+};

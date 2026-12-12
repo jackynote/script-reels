@@ -1,0 +1,360 @@
+{
+  "id": "01-knight-capital",
+  "title": "Knight Capital: 45 phút mất hơn 460 triệu đô",
+  "unverified": false,
+  "background": "network",
+  "scenes": [
+    {
+      "type": "hook",
+      "section": "hook",
+      "text": "45 phút. Mất hơn 460 triệu đô. Đó là thiệt hại từ một sự cố phần mềm tại Knight Capital năm 2012.",
+      "visual": {
+        "counter": {
+          "to": 460000000,
+          "prefix": "$",
+          "tone": "error"
+        },
+        "subline": "trong khoảng 45 phút"
+      },
+      "background": "grid"
+    },
+    {
+      "type": "diagram",
+      "section": "context",
+      "text": "Knight Capital là một market maker lớn tại Mỹ. Trong giai đoạn 2011–2012, hoạt động của họ chiếm khoảng 10% tổng giao dịch cổ phiếu niêm yết tại Mỹ.",
+      "visual": {
+        "boxes": [
+          "Khách hàng",
+          {
+            "label": "Knight Capital",
+            "sub": "Market maker · ~10% trading volume"
+          },
+          "Thị trường Mỹ"
+        ]
+      }
+    },
+    {
+      "type": "diagram",
+      "section": "context",
+      "text": "SMARS là hệ thống order router. Nó nhận lệnh, chia thành các child orders rồi gửi lên thị trường.",
+      "visual": {
+        "boxes": [
+          "Parent Orders",
+          {
+            "label": "SMARS",
+            "sub": "Order router · 8 servers"
+          },
+          "NYSE"
+        ]
+      }
+    },
+    {
+      "type": "diagram",
+      "section": "events",
+      "text": "Năm 2012, Knight chuẩn bị code mới để tham gia Retail Liquidity Program của NYSE. Code được triển khai lên 8 server.",
+      "visual": {
+        "boxes": [
+          {
+            "label": "Server 1–7",
+            "sub": "New code"
+          },
+          {
+            "label": "Server 8",
+            "sub": "Old code"
+          }
+        ],
+        "timeline": {
+          "marks": [
+            "Deployment",
+            "7 servers updated",
+            "1 server missed"
+          ],
+          "active": 0
+        }
+      }
+    },
+    {
+      "type": "diagram",
+      "section": "events",
+      "text": "Một technician đã bỏ sót server thứ 8. Không có người thứ hai kiểm tra lại toàn bộ quá trình triển khai.",
+      "visual": {
+        "boxes": [
+          {
+            "label": "Server 1–7",
+            "sub": "New code"
+          },
+          {
+            "label": "Server 8",
+            "sub": "Old code"
+          }
+        ],
+        "error": "Server 8",
+        "timeline": {
+          "marks": [
+            "Deploy",
+            "7 updated",
+            "1 missed"
+          ],
+          "active": 2
+        }
+      }
+    },
+    {
+      "type": "diagram",
+      "section": "events",
+      "text": "Server thứ 8 vẫn giữ Power Peg, một chức năng Knight đã ngừng sử dụng từ năm 2003 nhưng code vẫn còn trong production.",
+      "visual": {
+        "boxes": [
+          {
+            "label": "Server 1–7",
+            "sub": "New RLP code"
+          },
+          {
+            "label": "Server 8",
+            "sub": "Legacy Power Peg"
+          }
+        ],
+        "error": "Server 8"
+      }
+    },
+    {
+      "type": "diagram",
+      "section": "events",
+      "text": "Vấn đề bắt đầu khi feature flag cũ được tái sử dụng cho chương trình RLP. Server chạy code cũ hiểu flag đó là lệnh kích hoạt Power Peg.",
+      "visual": {
+        "boxes": [
+          "RLP Feature Flag",
+          {
+            "label": "Server 1–7",
+            "sub": "New logic"
+          },
+          {
+            "label": "Server 8",
+            "sub": "Activates Power Peg"
+          }
+        ],
+        "error": "Server 8"
+      }
+    },
+    {
+      "type": "diagram",
+      "section": "events",
+      "text": "Power Peg có logic đếm số cổ phiếu đã khớp bị di chuyển từ năm 2005. Code cũ không còn hoạt động như dự kiến.",
+      "visual": {
+        "boxes": [
+          {
+            "label": "Order execution",
+            "sub": "Shares matched"
+          },
+          {
+            "label": "Power Peg",
+            "sub": "Broken execution counter"
+          },
+          {
+            "label": "Repeated orders",
+            "sub": "Keeps sending"
+          }
+        ],
+        "error": "Power Peg"
+      }
+    },
+    {
+      "type": "diagram",
+      "section": "events",
+      "text": "Ngày 1/8/2012, NYSE mở cửa lúc 9:30 sáng. Server lỗi liên tục gửi child orders mà không nhận biết parent orders đã hoàn thành.",
+      "visual": {
+        "boxes": [
+          "Parent Orders",
+          {
+            "label": "Server 8",
+            "sub": "Power Peg · lặp child orders"
+          },
+          "NYSE"
+        ],
+        "error": "Server 8",
+        "timeline": {
+          "marks": [
+            "09:30",
+            "Orders sent",
+            "Repeated executions",
+            "~10:15"
+          ],
+          "active": 1
+        }
+      }
+    },
+    {
+      "type": "hook",
+      "section": "impact",
+      "text": "Chỉ 212 lệnh khách hàng ban đầu đã tạo ra hàng triệu child orders, hơn 4 triệu executions và hơn 397 triệu cổ phiếu được giao dịch.",
+      "visual": {
+        "counter": {
+          "to": 397000000,
+          "prefix": ">",
+          "tone": "error"
+        },
+        "subline": "cổ phiếu giao dịch · từ 212 lệnh gốc"
+      }
+    },
+    {
+      "type": "hook",
+      "section": "events",
+      "text": "Điều đáng sợ hơn: trước khi thị trường mở cửa, hệ thống đã gửi 97 email cảnh báo liên quan đến Power Peg. Nhưng không ai xử lý chúng.",
+      "visual": {
+        "counter": {
+          "to": 97,
+          "tone": "error"
+        },
+        "subline": "Email cảnh báo trước giờ mở cửa"
+      }
+    },
+    {
+      "type": "diagram",
+      "section": "events",
+      "text": "Khi sự cố xảy ra, đội kỹ thuật cố gắng khắc phục trực tiếp trên production. Nhưng một lần rollback đã khiến tình hình tệ hơn.",
+      "visual": {
+        "boxes": [
+          {
+            "label": "Server 1–7",
+            "sub": "Working new code"
+          },
+          {
+            "label": "Rollback",
+            "sub": "Remove new code"
+          },
+          {
+            "label": "Power Peg",
+            "sub": "Legacy logic activated"
+          }
+        ],
+        "error": "Rollback"
+      }
+    },
+    {
+      "type": "diagram",
+      "section": "events",
+      "text": "Khi code mới bị gỡ khỏi 7 server đang hoạt động đúng, chúng cũng kích hoạt Power Peg cũ. Sự cố không còn giới hạn ở một server.",
+      "visual": {
+        "boxes": [
+          {
+            "label": "Server 1–7",
+            "sub": "Power Peg activated"
+          },
+          {
+            "label": "Server 8",
+            "sub": "Power Peg activated"
+          }
+        ],
+        "error": "Server 8"
+      }
+    },
+    {
+      "type": "diagram",
+      "section": "events",
+      "text": "SMARS không có cơ chế tự động ngắt giao dịch phù hợp khi phát hiện hoạt động bất thường. Đội vận hành phải xử lý thủ công trong khi hệ thống tiếp tục tạo ra rủi ro.",
+      "visual": {
+        "boxes": [
+          "SMARS",
+          {
+            "label": "Risk controls",
+            "sub": "Insufficient safeguards"
+          },
+          {
+            "label": "Trading market",
+            "sub": "Unwanted orders"
+          }
+        ],
+        "error": "Risk controls"
+      }
+    },
+    {
+      "type": "hook",
+      "section": "impact",
+      "text": "Sau khoảng 45 phút, Knight đã tích lũy các vị thế chứng khoán ngoài ý muốn. SEC ghi nhận thiệt hại hơn 460 triệu đô.",
+      "visual": {
+        "counter": {
+          "to": 460000000,
+          "prefix": "$",
+          "tone": "error"
+        },
+        "subline": "SEC: More than $460 million"
+      },
+      "background": "logs"
+    },
+    {
+      "type": "diagram",
+      "section": "rootcause",
+      "text": "Đây không chỉ là một bug. Đó là sự kết hợp của nhiều thất bại: triển khai thiếu kiểm tra, dead code, feature flag không an toàn, cảnh báo bị bỏ qua và thiếu risk controls.",
+      "visual": {
+        "boxes": [
+          {
+            "label": "Deployment",
+            "sub": "No independent verification"
+          },
+          {
+            "label": "Legacy code",
+            "sub": "Power Peg"
+          },
+          {
+            "label": "Monitoring",
+            "sub": "97 ignored alerts"
+          },
+          {
+            "label": "Risk controls",
+            "sub": "Insufficient safeguards"
+          }
+        ],
+        "flow": false,
+        "note": "Multiple layers of failure"
+      },
+      "background": "logs"
+    },
+    {
+      "type": "lesson",
+      "section": "lesson",
+      "text": "Bài học không đơn giản là phải deploy tự động. Hệ thống production cần nhiều lớp bảo vệ độc lập.",
+      "visual": {
+        "checklist": [
+          "Deployment verification: xác minh mọi server chạy đúng phiên bản",
+          "Legacy code management: loại bỏ dead code an toàn",
+          "Feature flag governance: không tái sử dụng flag thiếu kiểm soát",
+          "Monitoring and alerting: cảnh báo phải được xử lý",
+          "Automated risk controls: giới hạn và ngắt giao dịch bất thường",
+          "Incident response: có quy trình rollback và kill switch an toàn"
+        ],
+        "question": "Nếu một server chạy sai phiên bản, hệ thống của bạn có ngăn được thảm họa không?"
+      },
+      "background": "aurora"
+    }
+  ],
+  "sources": [
+    {
+      "title": "SEC Administrative Order - Release No. 70694",
+      "url": "https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf",
+      "purpose": "Primary source for the incident, 8 servers, Power Peg, 97 emails, 212 parent orders, executions, shares and losses.",
+      "opened": true
+    },
+    {
+      "title": "SEC Press Release - 2013-222",
+      "url": "https://www.sec.gov/news/press-release/2013-222",
+      "purpose": "Official SEC summary of enforcement action and system failures.",
+      "opened": true
+    },
+    {
+      "title": "Knight Capital Provides Update",
+      "url": "https://www.sec.gov/Archives/edgar/data/1065696/000119312512331148/d390541dex991.htm",
+      "purpose": "Knight's original announcement of approximately $440 million pre-tax trading loss.",
+      "opened": true
+    }
+  ],
+  "estimates": [
+    "More than $460 million: SEC figure, distinct from Knight's approximately $440 million pre-tax announcement.",
+    "45 minutes: approximate incident duration confirmed by SEC.",
+    "10:15 AM: approximate derived endpoint from 9:30 AM market opening plus 45 minutes.",
+    "8 servers: confirmed by SEC.",
+    "212 initial parent orders: confirmed by SEC.",
+    "More than 4 million executions: confirmed by SEC.",
+    "More than 397 million shares traded: confirmed by SEC.",
+    "97 warning emails: confirmed by SEC."
+  ]
+}

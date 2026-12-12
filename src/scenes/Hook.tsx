@@ -1,0 +1,77 @@
+import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { formatCompact, formatFull } from "../lib/format";
+import { COLORS, FONTS, STAGE } from "../theme";
+import type { HookScene } from "../types";
+
+/** Hook 3 giây: con số đếm chạy thật nhanh tới giá trị cuối. */
+export const Hook: React.FC<{ scene: HookScene }> = ({ scene }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const { counter, subline } = scene.visual;
+  const from = counter.from ?? 0;
+
+  const progress = interpolate(frame, [0, 1.6 * fps], [0, 1], {
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+  const value = from + (counter.to - from) * progress;
+  const fmt = counter.format === "full" ? formatFull : formatCompact;
+  const label = `${counter.prefix ?? ""}${fmt(value)}${counter.suffix ?? ""}`;
+  // Chiều rộng cố định theo giá trị cuối để chữ không nhảy khi đếm.
+  const finalLabel = `${counter.prefix ?? ""}${fmt(counter.to)}${counter.suffix ?? ""}`;
+  const fontSize = Math.min(190, STAGE.width / (finalLabel.length * 0.62));
+  const color = counter.tone === "error" ? COLORS.error : COLORS.accent;
+
+  const pop = spring({ frame: frame - 1.6 * fps, fps, config: { damping: 8, stiffness: 180 } });
+  const scale = 1 + 0.06 * pop * (1 - Math.min(1, (frame - 1.6 * fps) / fps));
+  const subIn = interpolate(frame, [0.8 * fps, 1.2 * fps], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: STAGE.x,
+        top: STAGE.y,
+        width: STAGE.width,
+        height: STAGE.height,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 30,
+      }}
+    >
+      <div
+        style={{
+          fontFamily: FONTS.mono,
+          fontWeight: 700,
+          fontSize,
+          color,
+          textShadow: `0 0 40px ${color}55`,
+          transform: `scale(${scale})`,
+          whiteSpace: "nowrap",
+          fontVariantNumeric: "tabular-nums",
+        }}
+      >
+        {label}
+      </div>
+      {subline ? (
+        <div
+          style={{
+            opacity: subIn,
+            fontFamily: FONTS.sans,
+            fontWeight: 700,
+            fontSize: 56,
+            color: COLORS.text,
+            textAlign: "center",
+          }}
+        >
+          {subline}
+        </div>
+      ) : null}
+    </div>
+  );
+};

@@ -1,0 +1,19 @@
+node_modules/
+out/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+# Response thô từ ElevenLabs (chứa audio base64, rất nặng)
+public/episodes/*/tts-response.json
+.mp3
+
+# Cấu hình IDE
+.idea/
+
+# Nhạc nền do bạn tự cung cấp: không commit (bản quyền). Muốn commit nhạc có giấy phép thì dùng git add -f.
+public/music/*
+!public/music/README.md
+public/episodes/*/music.*
+public/.music-cache/

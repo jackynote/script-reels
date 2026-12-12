@@ -1,0 +1,241 @@
+import { useMemo } from "react";
+import { AbsoluteFill, Loop, OffthreadVideo, random, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { COLORS, FONTS, VIDEO } from "../theme";
+import type { BackgroundSpec } from "../types";
+
+/**
+ * Nền chuyển động. Các kiểu vẽ bằng code (không dùng clip bên thứ ba):
+ *  - "network": các node trôi chậm, nối dây, gói dữ liệu chạy trên dây
+ *  - "grid":    lưới phối cảnh trôi về phía người xem
+ *  - "logs":    các dòng log mờ cuộn lên như màn hình terminal
+ *  - "aurora":  các mảng màu mờ chuyển động chậm, hợp phần bài học
+ *  - "plain":   nền tối tĩnh
+ * Hoặc video của bạn: { "video": "backgrounds/ten-file.mp4" } (đặt trong public/).
+ */
+export const Background: React.FC<{
+  spec: BackgroundSpec;
+  /** Độ dài (giây) của các video nền, do calculateMetadata đo sẵn, để lặp video. */
+  videoDurations?: Record<string, number>;
+}> = ({ spec, videoDurations }) => {
+  return (
+    <AbsoluteFill style={{ backgroundColor: COLORS.bg }}>
+      {typeof spec === "object" ? (
+        <VideoBg src={spec.video} seconds={videoDurations?.[spec.video]} dim={spec.dim ?? 0.55} blur={spec.blur ?? 3} />
+      ) : spec === "network" ? (
+        <NetworkBg />
+      ) : spec === "grid" ? (
+        <GridBg />
+      ) : spec === "logs" ? (
+        <LogsBg />
+      ) : spec === "aurora" ? (
+        <AuroraBg />
+      ) : null}
+      {/* Tối viền để chữ ở giữa luôn nổi */}
+      <AbsoluteFill
+        style={{ background: "radial-gradient(ellipse at 45% 42%, transparent 35%, rgba(0,0,0,0.6) 100%)" }}
+      />
+    </AbsoluteFill>
+  );
+};
+
+/** Video nền lặp lại, tắt tiếng, làm mờ và tối để không tranh với nội dung. */
+const VideoBg: React.FC<{ src: string; seconds?: number; dim: number; blur: number }> = ({ src, seconds, dim, blur }) => {
+  const { fps, durationInFrames } = useVideoConfig();
+  const video = (
+    <OffthreadVideo
+      src={staticFile(src)}
+      muted
+      style={{ width: "100%", height: "100%", objectFit: "cover", filter: `blur(${blur}px) saturate(0.6)` }}
+    />
+  );
+  const loopFrames = seconds ? Math.max(1, Math.floor(seconds * fps)) : durationInFrames;
+  return (
+    <AbsoluteFill>
+      {loopFrames < durationInFrames ? <Loop durationInFrames={loopFrames}>{video}</Loop> : video}
+      <AbsoluteFill style={{ backgroundColor: `rgba(10, 14, 19, ${dim})` }} />
+    </AbsoluteFill>
+  );
+};
+
+const NODE_COUNT = 34;
+
+const NetworkBg: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = frame / fps;
+  const seeds = useMemo(
+    () =>
+      Array.from({ length: NODE_COUNT }, (_, i) => ({
+        x: random(`x${i}`) * VIDEO.width,
+        y: random(`y${i}`) * VIDEO.height,
+        ax: 20 + random(`ax${i}`) * 50,
+        ay: 20 + random(`ay${i}`) * 50,
+        sp: 0.15 + random(`s${i}`) * 0.3,
+        ph: random(`p${i}`) * Math.PI * 2,
+      })),
+    [],
+  );
+  const nodes = seeds.map((s) => ({
+    x: s.x + Math.sin(t * s.sp + s.ph) * s.ax,
+    y: s.y + Math.cos(t * s.sp * 0.8 + s.ph) * s.ay,
+  }));
+  const edges: [number, number, number][] = [];
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const d = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
+      if (d < 300) edges.push([i, j, d]);
+    }
+  }
+  return (
+    <svg width={VIDEO.width} height={VIDEO.height} style={{ position: "absolute" }}>
+      {edges.map(([i, j, d], k) => {
+        const o = 0.35 * (1 - d / 300);
+        const p = (t * 0.35 + random(`e${i}-${j}`)) % 1;
+        const showPacket = random(`pk${i}-${j}`) < 0.35;
+        return (
+          <g key={k}>
+            <line x1={nodes[i].x} y1={nodes[i].y} x2={nodes[j].x} y2={nodes[j].y} stroke={COLORS.accent} strokeOpacity={o} strokeWidth={2} />
+            {showPacket ? (
+              <circle
+                cx={nodes[i].x + (nodes[j].x - nodes[i].x) * p}
+                cy={nodes[i].y + (nodes[j].y - nodes[i].y) * p}
+                r={5}
+                fill={COLORS.accent}
+                opacity={0.8}
+              />
+            ) : null}
+          </g>
+        );
+      })}
+      {nodes.map((n, i) => (
+        <circle key={i} cx={n.x} cy={n.y} r={6} fill={COLORS.accent} opacity={0.45} />
+      ))}
+    </svg>
+  );
+};
+
+const GridBg: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = frame / fps;
+  const horizon = 760;
+  const rows = 16;
+  const lines: React.ReactNode[] = [];
+  // Đường ngang: dồn dần về chân trời, trôi về phía người xem.
+  for (let i = 0; i < rows; i++) {
+    const z = ((i + (t * 0.6) % 1) / rows);
+    const y = horizon + Math.pow(z, 2.2) * (VIDEO.height - horizon + 400);
+    lines.push(<line key={`h${i}`} x1={0} x2={VIDEO.width} y1={y} y2={y} stroke={COLORS.accent} strokeOpacity={0.08 + 0.32 * z} strokeWidth={2} />);
+  }
+  // Đường dọc hội tụ về một điểm ở giữa chân trời.
+  for (let i = -12; i <= 12; i++) {
+    const xb = VIDEO.width / 2 + i * 220;
+    lines.push(<line key={`v${i}`} x1={VIDEO.width / 2 + i * 8} y1={horizon} x2={xb} y2={VIDEO.height + 400} stroke={COLORS.accent} strokeOpacity={0.2} strokeWidth={2} />);
+  }
+  // Lưới trần đối xứng phía trên, mờ hơn.
+  return (
+    <AbsoluteFill>
+      <svg width={VIDEO.width} height={VIDEO.height} style={{ position: "absolute" }}>
+        {lines}
+        <g transform={`translate(0 ${horizon * 2}) scale(1 -1)`} opacity={0.45}>
+          {lines}
+        </g>
+      </svg>
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: horizon - 160,
+          height: 320,
+          background: `radial-gradient(ellipse at 50% 50%, ${COLORS.accent}22, transparent 70%)`,
+        }}
+      />
+    </AbsoluteFill>
+  );
+};
+
+/** Mẫu log chung chung, không chứa lệnh hay mã khai thác. */
+const LOG_TEMPLATES = [
+  "GET /api/orders 200 {n}ms",
+  "POST /v1/payments 201 {n}ms",
+  "INFO  router: batch {h} dispatched",
+  "INFO  healthcheck ok node-{d}",
+  "WARN  queue depth {n}",
+  "DEBUG cache hit key={h}",
+  "INFO  deploy v2.{d}.{n} rolled",
+  "GET /status 200 {d}ms",
+  "INFO  replica-{d} in sync lag={d}ms",
+  "TRACE span {h} closed",
+];
+
+const LogsBg: React.FC = () => {
+  const frame = useCurrentFrame();
+  const lineH = 40;
+  const total = Math.ceil(VIDEO.height / lineH) + 2;
+  const scroll = frame * 1.6;
+  const first = Math.floor(scroll / lineH);
+  const fill = (tpl: string, k: number) =>
+    tpl
+      .replace(/\{n\}/g, () => String(Math.floor(random(`n${k}`) * 900) + 3))
+      .replace(/\{d\}/g, () => String(Math.floor(random(`d${k}`) * 9) + 1))
+      .replace(/\{h\}/g, () => Math.floor(random(`h${k}`) * 0xffffff).toString(16).padStart(6, "0"));
+  return (
+    <AbsoluteFill style={{ fontFamily: FONTS.mono, fontSize: 26, color: COLORS.accent }}>
+      {Array.from({ length: total }, (_, r) => {
+        const k = first + r;
+        const y = r * lineH - (scroll % lineH);
+        const tpl = LOG_TEMPLATES[Math.floor(random(`t${k}`) * LOG_TEMPLATES.length)];
+        const ts = `${String(9 + Math.floor(k / 3600) % 10).padStart(2, "0")}:${String(Math.floor(k / 60) % 60).padStart(2, "0")}:${String(k % 60).padStart(2, "0")}`;
+        return (
+          <div key={k} style={{ position: "absolute", left: 40, top: y, opacity: 0.07 + random(`o${k}`) * 0.08, whiteSpace: "nowrap" }}>
+            {ts} {fill(tpl, k)}
+          </div>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
+
+const AuroraBg: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = frame / fps;
+  const blobs = [
+    { x: 300, y: 500, r: 520, c: COLORS.accent, sp: 0.12 },
+    { x: 800, y: 1100, r: 600, c: "#2B6CB0", sp: 0.09 },
+    { x: 400, y: 1500, r: 480, c: COLORS.accent, sp: 0.15 },
+  ];
+  return (
+    <AbsoluteFill style={{ filter: "blur(90px)", opacity: 0.22 }}>
+      {blobs.map((b, i) => (
+        <div
+          key={i}
+          style={{
+            position: "absolute",
+            left: b.x + Math.sin(t * b.sp * 2 + i) * 160 - b.r / 2,
+            top: b.y + Math.cos(t * b.sp * 2 + i * 2) * 200 - b.r / 2,
+            width: b.r,
+            height: b.r,
+            borderRadius: b.r,
+            background: b.c,
+          }}
+        />
+      ))}
+    </AbsoluteFill>
+  );
+};
+
+/** Viền đỏ nhịp chậm khi cảnh đang có lỗi (đỏ chỉ dành cho lỗi). */
+export const AlarmVignette: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const pulse = 0.5 + 0.5 * Math.sin((frame / fps) * Math.PI * 1.2);
+  return (
+    <AbsoluteFill
+      style={{
+        boxShadow: `inset 0 0 ${180 + 80 * pulse}px rgba(255, 77, 79, ${0.18 + 0.12 * pulse})`,
+      }}
+    />
+  );
+};

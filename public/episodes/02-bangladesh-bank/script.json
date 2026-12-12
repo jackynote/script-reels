@@ -1,0 +1,310 @@
+
+{
+  "id": "02-bangladesh-bank",
+  "title": "Bangladesh Bank: một đêm, gần 1 tỷ đô bị ra lệnh chuyển đi",
+  "unverified": false,
+  "background": "network",
+  "scenes": [
+    {
+      "type": "hook",
+      "section": "hook",
+      "text": "Gần 1 tỷ đô bị ra lệnh chuyển đi. Hơn 81 triệu đô mất thật.",
+      "visual": {
+        "counter": {
+          "to": 81000000,
+          "prefix": "$",
+          "tone": "error"
+        },
+        "subline": "bị đánh cắp · Bangladesh Bank 2016"
+      },
+      "background": "grid"
+    },
+    {
+      "type": "diagram",
+      "section": "context",
+      "text": "Bangladesh Bank là ngân hàng trung ương. Họ giữ tài khoản tại Fed New York và sử dụng SWIFT để gửi lệnh thanh toán quốc tế.",
+      "visual": {
+        "boxes": [
+          {
+            "label": "Bangladesh Bank",
+            "sub": "Ngân hàng trung ương"
+          },
+          {
+            "label": "SWIFT",
+            "sub": "Payment messages"
+          },
+          {
+            "label": "Fed New York",
+            "sub": "Giữ tài khoản"
+          }
+        ]
+      }
+    },
+    {
+      "type": "diagram",
+      "section": "events",
+      "text": "Tháng 1 và tháng 2/2015, hacker gửi email spear-phishing tới nhân viên ngân hàng. Đến tháng 3, chúng đã xâm nhập sâu hơn vào mạng nội bộ.",
+      "visual": {
+        "boxes": [
+          {
+            "label": "Email phishing",
+            "sub": "01–02/2015"
+          },
+          {
+            "label": "Mạng nội bộ",
+            "sub": "Bị xâm nhập"
+          },
+          {
+            "label": "Máy SWIFT",
+            "sub": "Kết nối hệ thống thanh toán"
+          }
+        ],
+        "error": "Mạng nội bộ",
+        "timeline": {
+          "marks": [
+            "01–03/2015",
+            "Thứ Năm 4/2",
+            "Cuối tuần",
+            "Thứ Hai 8/2"
+          ],
+          "active": 0
+        }
+      }
+    },
+    {
+      "type": "diagram",
+      "section": "events",
+      "text": "Ngày 4/2/2016, hacker truy cập được hệ thống SWIFTLIVE của Bangladesh Bank và chuẩn bị gửi các thông điệp thanh toán giả mạo.",
+      "visual": {
+        "boxes": [
+          {
+            "label": "Hacker",
+            "sub": "Đã xâm nhập mạng nội bộ"
+          },
+          {
+            "label": "Máy SWIFT",
+            "sub": "Truy cập trái phép"
+          },
+          {
+            "label": "Fed New York",
+            "sub": "Nhận lệnh thanh toán"
+          }
+        ],
+        "error": "Máy SWIFT",
+        "timeline": {
+          "marks": [
+            "01–03/2015",
+            "Thứ Năm 4/2",
+            "Cuối tuần",
+            "Thứ Hai 8/2"
+          ],
+          "active": 1
+        }
+      }
+    },
+    {
+      "type": "hook",
+      "section": "events",
+      "text": "Trong hơn 4 tiếng, hacker gửi 70 lệnh thanh toán giả, yêu cầu chuyển đi gần 1 tỷ đô.",
+      "visual": {
+        "counter": {
+          "to": 70,
+          "tone": "error"
+        },
+        "subline": "lệnh thanh toán giả · gần 1 tỷ đô"
+      }
+    },
+    {
+      "type": "diagram",
+      "section": "events",
+      "text": "Trong đợt đầu, 36 lệnh được gửi đi. Sau khi nhiều lệnh bị từ chối vì thiếu thông tin ngân hàng trung gian, hacker tiếp tục gửi các lệnh đã chỉnh sửa.",
+      "visual": {
+        "boxes": [
+          {
+            "label": "Đợt đầu",
+            "sub": "36 lệnh"
+          },
+          {
+            "label": "Fed New York",
+            "sub": "Từ chối nhiều lệnh"
+          },
+          {
+            "label": "Đợt tiếp theo",
+            "sub": "Gửi lại lệnh đã sửa"
+          }
+        ],
+        "note": "36 lệnh là đợt đầu, không phải tổng số lệnh.",
+        "background": "logs"
+      }
+    },
+    {
+      "type": "diagram",
+      "section": "events",
+      "text": "Malware được thiết kế để xóa các bản ghi giao dịch gian lận khỏi cơ sở dữ liệu SWIFT, nhằm che giấu dấu vết.",
+      "visual": {
+        "boxes": [
+          {
+            "label": "Máy SWIFT",
+            "sub": "Đã gửi lệnh"
+          },
+          {
+            "label": "Malware",
+            "sub": "Xóa bản ghi"
+          },
+          {
+            "label": "Cơ sở dữ liệu",
+            "sub": "Dấu vết giao dịch bị xóa"
+          }
+        ],
+        "error": "Cơ sở dữ liệu"
+      },
+      "background": "logs"
+    },
+    {
+      "type": "diagram",
+      "section": "events",
+      "text": "Thời điểm được chọn rất kỹ. Bangladesh chuẩn bị bước vào cuối tuần, New York cũng đóng cửa, còn Philippines bước vào kỳ nghỉ Tết Nguyên đán kéo dài.",
+      "visual": {
+        "boxes": [
+          {
+            "label": "Bangladesh",
+            "sub": "Nghỉ thứ Sáu, thứ Bảy"
+          },
+          {
+            "label": "New York",
+            "sub": "Cuối tuần"
+          },
+          {
+            "label": "Philippines",
+            "sub": "Nghỉ Tết Nguyên đán"
+          }
+        ],
+        "flow": false,
+        "timeline": {
+          "marks": [
+            "01–03/2015",
+            "Thứ Năm 4/2",
+            "Cuối tuần",
+            "Thứ Hai 8/2"
+          ],
+          "active": 2
+        }
+      }
+    },
+    {
+      "type": "hook",
+      "section": "impact",
+      "text": "Bốn lệnh sang Philippines được thực hiện thành công. Hơn 81 triệu đô biến mất. Theo đơn kiện, tiền sau đó được chuyển qua các casino.",
+      "visual": {
+        "counter": {
+          "to": 81000000,
+          "prefix": "$",
+          "tone": "error"
+        },
+        "subline": "4 lệnh thành công · Philippines"
+      }
+    },
+    {
+      "type": "diagram",
+      "section": "events",
+      "text": "Một lệnh 20 triệu đô sang Sri Lanka bị chặn. Một trong những dấu hiệu bất thường là tên tổ chức nhận tiền bị viết sai chính tả.",
+      "visual": {
+        "boxes": [
+          {
+            "label": "Lệnh 20 triệu đô",
+            "sub": "Sang Sri Lanka"
+          },
+          {
+            "label": "Ngân hàng nhận",
+            "sub": "Phát hiện bất thường"
+          },
+          {
+            "label": "Bị chặn",
+            "sub": "Lệnh không được thực hiện"
+          }
+        ],
+        "note": "Foundation → Fundation",
+        "timeline": {
+          "marks": [
+            "01–03/2015",
+            "Thứ Năm 4/2",
+            "Cuối tuần",
+            "Thứ Hai 8/2"
+          ],
+          "active": 3
+        }
+      }
+    },
+    {
+      "type": "diagram",
+      "section": "rootcause",
+      "text": "Gốc rễ: từ những email lừa đảo, hacker từng bước xâm nhập mạng nội bộ, rồi kiểm soát được máy tính kết nối với SWIFT để gửi thông điệp thanh toán giả mạo.",
+      "visual": {
+        "boxes": [
+          "Email phishing",
+          "Mạng nội bộ",
+          {
+            "label": "Máy SWIFT",
+            "sub": "Thông điệp hợp lệ, người gửi trái phép"
+          },
+          "Fed New York"
+        ],
+        "error": "Máy SWIFT",
+        "highlight": "Máy SWIFT",
+        "flow": false,
+        "note": "Mạng văn phòng → Hệ thống thanh toán"
+      },
+      "background": "logs"
+    },
+    {
+      "type": "lesson",
+      "section": "lesson",
+      "text": "Bài học: tách hệ thống thanh toán khỏi mạng văn phòng. Xác minh lệnh bằng một hệ thống độc lập. Giám sát giao dịch bất thường kể cả ngày nghỉ. Hệ thống của bạn có nhận ra lệnh thật do người giả gửi?",
+      "visual": {
+        "checklist": [
+          "Tách hệ thống thanh toán khỏi mạng văn phòng",
+          "Đối soát lệnh ở một hệ thống độc lập",
+          "Cảnh báo giao dịch bất thường, kể cả ngày nghỉ"
+        ],
+        "question": "Hệ thống của bạn có nhận ra lệnh thật do người giả gửi?"
+      },
+      "background": "aurora"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Bangladesh Bank v. Rizal Commercial Banking Corporation et al., SDNY 19-cv-00983, Complaint (31/01/2019), bản lưu tại National Security Archive",
+      "url": "https://nsarchive.gwu.edu/media/18204/ocr",
+      "purpose": "Timeline vụ việc, số tiền bị đánh cắp, các lệnh sang Philippines và Sri Lanka, malware, casino và kỳ nghỉ cuối tuần.",
+      "opened": true
+    },
+    {
+      "title": "U.S. v. Park Jin Hyok, Criminal Complaint và affidavit FBI (CDCA, 2018)",
+      "url": "https://www.justice.gov/usao-cdca/press-release/file/1091951/dl",
+      "purpose": "Email spear-phishing, quá trình xâm nhập mạng nội bộ, backdoor, malware và hoạt động liên quan đến hệ thống SWIFT.",
+      "opened": true
+    },
+    {
+      "title": "Bộ Tư pháp Mỹ, thông cáo 06/09/2018: North Korean Regime-Backed Programmer Charged",
+      "url": "https://www.justice.gov/archives/opa/pr/north-korean-regime-backed-programmer-charged-conspiracy-conduct-multiple-cyber-attacks-and",
+      "purpose": "Xác nhận chính thức về vụ trộm hơn 81 triệu USD, spear-phishing và các lệnh SWIFT gửi Fed New York.",
+      "opened": true
+    },
+    {
+      "title": "Bangladesh Bank v. Rizal Commercial Banking Corporation, SDNY, 2020",
+      "url": "https://law.justia.com/cases/federal/district-courts/new-york/nysdce/1:2019cv00983/509316/",
+      "purpose": "Đối chiếu tổng số 70 lệnh thanh toán giả và khoảng thời gian gửi lệnh.",
+      "opened": true
+    }
+  ],
+  "estimates": [
+    "Tổng số lệnh: hồ sơ tòa án SDNY ghi nhận 70 fraudulent payment orders được gửi từ khoảng 20:55 ngày 4/2 đến 01:00 ngày 5/2/2016 theo giờ Bangladesh.",
+    "36 lệnh: số lệnh trong đợt gửi đầu tiên theo phần tường thuật của National Security Archive; không phải tổng số lệnh của toàn bộ vụ việc.",
+    "Gần 1 tỷ USD: tổng giá trị các lệnh chuyển tiền giả mạo được yêu cầu.",
+    "Hơn 81 triệu USD: bốn lệnh được thực hiện thành công. National Security Archive ghi nhận số tiền là 81,001,617.12 USD.",
+    "Khoản 20 triệu USD sang Sri Lanka không được thực hiện. Tên tổ chức nhận tiền Shalika Fundation bị viết sai chính tả.",
+    "Malware xóa các bản ghi thông điệp gian lận trong cơ sở dữ liệu SWIFT. Không khẳng định malware trực tiếp tắt máy in nếu chưa có nguồn xác nhận.",
+    "Casino: chi tiết về việc chuyển và rửa tiền qua casino được trình bày trong đơn kiện dân sự của Bangladesh Bank; cần phân biệt cáo buộc trong đơn kiện với sự kiện đã được tòa xác định.",
+    "Thời gian gửi lệnh: từ khoảng 20:55 ngày 4/2 đến 01:00 ngày 5/2 theo giờ Bangladesh, tương đương khoảng 4 giờ 5 phút."
+  ]
+}
