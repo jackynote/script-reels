@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { AbsoluteFill, Loop, OffthreadVideo, random, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, interpolate, Loop, OffthreadVideo, random, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { COLORS, FONTS, VIDEO } from "../theme";
 import type { BackgroundSpec } from "../types";
 
@@ -11,6 +11,7 @@ import type { BackgroundSpec } from "../types";
  *  - "aurora":  các mảng màu mờ chuyển động chậm, hợp phần bài học
  *  - "plain":   nền tối tĩnh
  * Hoặc video của bạn: { "video": "backgrounds/ten-file.mp4" } (đặt trong public/).
+ * B-roll của cảnh ("broll" trong script.json) cũng đi qua đây dưới dạng nền video.
  */
 export const Background: React.FC<{
   spec: BackgroundSpec;
@@ -20,7 +21,13 @@ export const Background: React.FC<{
   return (
     <AbsoluteFill style={{ backgroundColor: COLORS.bg }}>
       {typeof spec === "object" ? (
-        <VideoBg src={spec.video} seconds={videoDurations?.[spec.video]} dim={spec.dim ?? 0.55} blur={spec.blur ?? 3} />
+        <VideoBg
+          src={spec.video}
+          seconds={videoDurations?.[spec.video]}
+          dim={spec.dim ?? 0.55}
+          blur={spec.blur ?? 3}
+          from={spec.from ?? 0}
+        />
       ) : spec === "network" ? (
         <NetworkBg />
       ) : spec === "grid" ? (
@@ -38,19 +45,36 @@ export const Background: React.FC<{
   );
 };
 
-/** Video nền lặp lại, tắt tiếng, làm mờ và tối để không tranh với nội dung. */
-const VideoBg: React.FC<{ src: string; seconds?: number; dim: number; blur: number }> = ({ src, seconds, dim, blur }) => {
+/** Số frame hiện dần khi đổi sang một nền video (tránh cắt cứng giữa các b-roll). */
+const VIDEO_FADE_FRAMES = 8;
+
+/**
+ * Video nền lặp lại, tắt tiếng, làm mờ và tối để không tranh với nội dung.
+ * Clip ngắn hơn đoạn nền thì lặp lại; dài hơn thì bị cắt khi hết đoạn (Sequence bên ngoài).
+ * `from` (giây) bỏ qua phần đầu clip; mỗi vòng lặp cũng bắt đầu lại từ đó.
+ */
+const VideoBg: React.FC<{ src: string; seconds?: number; dim: number; blur: number; from: number }> = ({
+  src,
+  seconds,
+  dim,
+  blur,
+  from,
+}) => {
+  const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
+  const trimBefore = Math.max(0, Math.round(from * fps));
   const video = (
     <OffthreadVideo
       src={staticFile(src)}
       muted
+      trimBefore={trimBefore || undefined}
       style={{ width: "100%", height: "100%", objectFit: "cover", filter: `blur(${blur}px) saturate(0.6)` }}
     />
   );
-  const loopFrames = seconds ? Math.max(1, Math.floor(seconds * fps)) : durationInFrames;
+  const loopFrames = seconds ? Math.max(1, Math.floor(seconds * fps) - trimBefore) : durationInFrames;
+  const opacity = interpolate(frame, [0, VIDEO_FADE_FRAMES], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
-    <AbsoluteFill>
+    <AbsoluteFill style={{ opacity }}>
       {loopFrames < durationInFrames ? <Loop durationInFrames={loopFrames}>{video}</Loop> : video}
       <AbsoluteFill style={{ backgroundColor: `rgba(10, 14, 19, ${dim})` }} />
     </AbsoluteFill>

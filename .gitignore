@@ -7,7 +7,8 @@ out/
 .DS_Store
 # Response thô từ ElevenLabs (chứa audio base64, rất nặng)
 public/episodes/*/tts-response.json
-.mp3
+*.mp3
+*.mp4
 
 # Cấu hình IDE
 .idea/
@@ -17,3 +18,6 @@ public/music/*
 !public/music/README.md
 public/episodes/*/music.*
 public/.music-cache/
+
+# B-roll của từng tập: clip nặng, có giấy phép riêng, không commit.
+public/episodes/*/broll/

@@ -1,10 +1,14 @@
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { SceneIcon } from "../components/Icon";
+import { diagramLayout } from "../layout";
+import { BOX_BORDER, BOX_ICON_GAP, BOX_PAD_X, boxTextFit } from "../lib/textFit";
 import { COLORS, FONTS, STAGE } from "../theme";
 import type { BoxSpec, DiagramScene } from "../types";
-import { Timeline, TIMELINE_HEIGHT } from "./Timeline";
+import { Timeline } from "./Timeline";
 
 const labelOf = (b: BoxSpec) => (typeof b === "string" ? b : b.label);
 const subOf = (b: BoxSpec) => (typeof b === "string" ? undefined : b.sub);
+const iconOf = (b: BoxSpec) => (typeof b === "string" ? undefined : b.icon);
 
 /**
  * Sơ đồ hộp xếp dọc + mũi tên, chấm dữ liệu chạy giữa các hộp.
@@ -26,15 +30,7 @@ export const Diagram: React.FC<{
   const flow = v.flow ?? true;
 
   const hasTimeline = !!v.timeline && v.timeline.marks.length > 0;
-  const top = STAGE.y + (hasTimeline ? TIMELINE_HEIGHT + 30 : 20);
-  const noteH = v.note ? 120 : 0;
-  const areaH = STAGE.y + STAGE.height - top - noteH;
-  const arrowH = 70;
-  const boxH = Math.min(150, (areaH - arrowH * (n - 1)) / n);
-  const totalH = boxH * n + arrowH * (n - 1);
-  const y0 = top + (areaH - totalH) / 2;
-  const boxW = Math.min(620, STAGE.width - 80);
-  const boxX = STAGE.x + (STAGE.width - boxW) / 2;
+  const { noteH, arrowH, boxH, y0, boxW, boxX } = diagramLayout(n, hasTimeline, !!v.note);
   const cx = boxX + boxW / 2;
   const boxY = (i: number) => y0 + i * (boxH + arrowH);
 
@@ -99,6 +95,42 @@ export const Diagram: React.FC<{
         const isErr = i === errorIdx;
         const border = isErr ? interpolateHex(COLORS.panelBorder, COLORS.error, errT) : COLORS.panelBorder;
         const sub = subOf(b);
+        const icon = iconOf(b);
+        const errMix = isErr ? errT : 0;
+        const iconColor = errMix > 0 ? interpolateHex(COLORS.accent, COLORS.error, errMix) : COLORS.accent;
+        // Nhãn dài thì thu nhỏ hoặc xuống dòng cho vừa khung; nhãn ngắn giữ nguyên cỡ chuẩn.
+        const fit = boxTextFit({ label: labelOf(b), sub, icon: !!icon, boxW, boxH });
+        const badge = fit.badge;
+        const text = (
+          <>
+            <div
+              style={{
+                fontFamily: FONTS.sans,
+                fontWeight: 800,
+                fontSize: fit.labelSize,
+                lineHeight: fit.labelWrap ? fit.lineHeight : undefined,
+                maxWidth: fit.textWidth,
+                textAlign: icon ? "left" : "center",
+                color: isErr && errT > 0.5 ? COLORS.error : COLORS.text,
+              }}
+            >
+              {labelOf(b)}
+            </div>
+            {sub ? (
+              <div
+                style={{
+                  fontFamily: FONTS.mono,
+                  fontWeight: 500,
+                  fontSize: fit.subSize,
+                  maxWidth: fit.textWidth,
+                  color: COLORS.muted,
+                }}
+              >
+                {sub}
+              </div>
+            ) : null}
+          </>
+        );
         return (
           <div
             key={i}
@@ -110,32 +142,53 @@ export const Diagram: React.FC<{
               height: boxH,
               opacity: enter,
               transform: `translateY(${(1 - enter) * 30}px)`,
+              boxSizing: "border-box",
               borderRadius: 20,
-              border: `4px solid ${border}`,
+              border: `${BOX_BORDER}px solid ${border}`,
               background: isErr ? blend(COLORS.panel, COLORS.errorSoft, errT) : COLORS.panel,
               boxShadow: isErr ? `0 0 ${50 * errT}px ${COLORS.error}66` : "none",
               display: "flex",
-              flexDirection: "column",
+              flexDirection: icon ? "row" : "column",
               alignItems: "center",
-              justifyContent: "center",
-              gap: 4,
+              // Hộp có icon: icon sát lề trái để các hộp thẳng hàng; hộp không icon: chữ ở giữa.
+              justifyContent: icon ? "flex-start" : "center",
+              gap: icon ? BOX_ICON_GAP : 4,
+              padding: icon ? `0 ${BOX_PAD_X}px` : undefined,
             }}
           >
-            <div
-              style={{
-                fontFamily: FONTS.sans,
-                fontWeight: 800,
-                fontSize: Math.min(52, boxH * 0.38),
-                color: isErr && errT > 0.5 ? COLORS.error : COLORS.text,
-              }}
-            >
-              {labelOf(b)}
-            </div>
-            {sub ? (
-              <div style={{ fontFamily: FONTS.mono, fontWeight: 500, fontSize: Math.min(30, boxH * 0.22), color: COLORS.muted }}>
-                {sub}
-              </div>
-            ) : null}
+            {icon ? (
+              <>
+                <div
+                  style={{
+                    flex: "0 0 auto",
+                    width: badge,
+                    height: badge,
+                    borderRadius: 18,
+                    background: errMix > 0.5 ? COLORS.errorSoft : COLORS.accentSoft,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <SceneIcon name={icon} size={badge * 0.62} color={iconColor} delay={i * 5 + 3} animate={!continued} />
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "flex-start",
+                    gap: 4,
+                    flex: "1 1 auto",
+                    minWidth: 0,
+                    maxWidth: fit.textWidth,
+                  }}
+                >
+                  {text}
+                </div>
+              </>
+            ) : (
+              text
+            )}
           </div>
         );
       })}

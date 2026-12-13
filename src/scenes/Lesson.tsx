@@ -1,6 +1,10 @@
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { SceneIcon } from "../components/Icon";
 import { COLORS, FONTS, STAGE } from "../theme";
-import type { LessonScene } from "../types";
+import type { ChecklistItem, LessonScene } from "../types";
+
+const itemText = (it: ChecklistItem) => (typeof it === "string" ? it : it.text);
+const itemIcon = (it: ChecklistItem) => (typeof it === "string" ? undefined : it.icon);
 
 /** Bài học cho dev: checklist hiện lần lượt, câu hỏi kéo bình luận ở cuối. */
 export const Lesson: React.FC<{ scene: LessonScene; durationInFrames: number }> = ({ scene, durationInFrames }) => {
@@ -67,8 +71,9 @@ export const Lesson: React.FC<{ scene: LessonScene; durationInFrames: number }> 
                 />
               </svg>
             </div>
+            {itemIcon(item) ? <SceneIcon name={itemIcon(item)} size={52} color={COLORS.accent} delay={at + 4} /> : null}
             <div style={{ fontFamily: FONTS.sans, fontWeight: 700, fontSize: 46, lineHeight: 1.2, color: COLORS.text }}>
-              {item}
+              {itemText(item)}
             </div>
           </div>
         );

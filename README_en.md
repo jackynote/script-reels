@@ -10,7 +10,7 @@ The animation code stays fixed here. Each new episode only needs you to **write 
 - Burned-in subtitles follow ElevenLabs' per-character timestamps; the word being spoken changes color.
 - Animated backgrounds (node network, perspective grid, scrolling logs, color blobs, or your own video), one blue accent color, **red is used only for errors** (scenes with an error get a flashing red frame border). Fonts Be Vietnam Pro (text) and JetBrains Mono (numbers) are bundled in `public/fonts` (OFL license), so rendering needs no network.
 - Safe areas are left at the top, bottom and right edge for the Reels UI.
-- No third-party logos, screenshots or clips: every visual is drawn in code.
+- No third-party logos, screenshots or clips: every visual is drawn in code. Illustration icons are Lucide line icons (ISC), with no brand icons.
 
 ## Setup
 
@@ -88,8 +88,36 @@ Each scene has a `type`, a `section`, `text` (the narration) and `visual` (the p
 | | `highlight` | Label of the box to circle (the root cause) |
 | | `timeline` | `marks` (the time points) and `active` (the current point, counting from 0) |
 | | `note` | One emphasis line under the diagram |
-| `lesson` | `checklist` | Up to 4 lines, shown one by one |
+| `lesson` | `checklist` | Up to 4 lines, shown one by one. Each line is a string, or `{ "text", "icon" }` |
 | | `question` | The closing question of the video |
+
+### Illustration icons
+
+Add icons so the visuals carry less text. They are optional: anywhere you don't set `icon` looks the same as before, so older episodes render unchanged.
+
+| Where | How to set it | Look |
+|---|---|---|
+| Diagram box | `{ "label": "...", "sub": "...", "icon": "database" }` | Icon in a square to the left of the text, appears with the box. A box in `error` turns its icon red |
+| Hook | `"visual": { "counter": {...}, "icon": "skull" }` | Large icon above the number, in the number's color |
+| Checklist | `"checklist": [{ "text": "...", "icon": "key-round" }, "line without icon"]` | Small icon between the tick and the text |
+
+```jsonc
+{ "type": "diagram", "section": "context",
+  "text": "Narration.",
+  "visual": { "boxes": [
+    { "label": "Coding agent", "sub": "Daily work", "icon": "bot" },
+    { "label": "API token", "sub": "Account-wide access", "icon": "key-round" },
+    "Box without icon"
+  ] } }
+```
+
+Icons pop in, then draw stroke by stroke. Consecutive scenes with the same `boxes` keep their icons without redrawing.
+
+Available icon names: see [`docs/icons.svg`](docs/icons.svg) (111 icons: infrastructure, data, security, AI, alerts, money, people, time). A misspelled name is flagged by `npm run check` with close suggestions; at render time an unknown icon is simply skipped.
+
+To add an icon: find it on [lucide.dev](https://lucide.dev/icons), add one line to `ICONS` in `src/icons.ts` (kebab-case name → PascalCase `lucide-react` component), then run `npm run icons` to redraw the reference sheet. Don't add brand icons or third-party logos.
+
+Icons come from [Lucide](https://lucide.dev) (the `lucide-react` package, ISC license: commercial use and redistribution allowed, just keep the copyright notice that ships with the package).
 
 ### Channel signature
 
@@ -114,11 +142,46 @@ Set `background` at the top of the file (for the whole episode) or inside a scen
 
 Put background videos in `public/backgrounds/`. Only use video you shot or made yourself, or that has a clear license. Don't use third-party clips, logos or screenshots.
 
+### B-roll
+
+Each scene can have a short video clip (server room, keyboard, code on a screen...) playing behind the text. The clip is darkened and blurred so the text stays readable. Scenes without it show the usual background.
+
+```jsonc
+{
+  "type": "diagram",
+  "text": "...",
+  "broll": "server-room.mp4",          // short form: file name in the episode's broll/ folder
+  "visual": { "boxes": ["..."] }
+}
+```
+
+To adjust it, use an object:
+
+```jsonc
+"broll": { "src": "keyboard.mp4", "from": 3, "dim": 0.6, "blur": 4 }
+```
+
+| Field | Meaning |
+|---|---|
+| `src` | File name in `public/episodes/<episode>/broll/` (subfolders allowed, e.g. `"city/night.mp4"`) |
+| `from` | Start at this second of the clip, default 0 |
+| `dim` | Darkening overlay, 0–1, default 0.55 (higher = darker, text stands out more) |
+| `blur` | Blur (px), default 3 |
+
+- Put clips in `public/episodes/<episode>/broll/`. That folder is gitignored, so clips never go into the repo (like `music.mp3`).
+- Formats: `.mp4` (H.264, recommended), `.mov`, `.webm`, `.m4v`. Clip audio is always muted.
+- A clip shorter than its scene loops (each loop restarts at `from`); a longer one is cut when the scene ends.
+- Two consecutive scenes with the same b-roll (same `src`, `from`, `dim`, `blur`) play the clip continuously across both. A new clip fades in over about 0.25 seconds.
+- `broll` takes priority over the scene's `background`. A later scene without `broll` goes back to the scene's or the episode's `background`.
+- `--speed` speeds up the whole rendered file, so b-roll speeds up too; nothing else to change.
+- Clip sources: only use clips you shot yourself or that are licensed for commercial use (for example Pexels, Pixabay), and avoid clips that show another company's logo or interface.
+
 Tips:
 - Consecutive `diagram` scenes with **the same `boxes`** are joined smoothly (the entrance animation doesn't replay, and a box that is already red stays red). To change the diagram, change `boxes`.
 - `error` and `highlight` must exactly match a box label.
 - Write numbers in the narration exactly as you want them read. Subtitles show exactly the words in `text`.
 - With Eleven v3 you can put audio tags such as `[pause]` in `text`. Tags don't appear in the subtitles.
+- Keep diagram box labels short (about 15 characters with an icon). Long labels shrink automatically, very long ones wrap to two lines; `npm run check` flags those boxes in advance.
 
 ### 3. Check the script (no credits used)
 
@@ -126,7 +189,7 @@ Tips:
 npm run check -- 02-bangladesh-bank
 ```
 
-Flags sentences of 20 words or more, a hook longer than about 3 seconds, a duration outside 60–90 seconds, `error`/`highlight` that don't match a box, and unopened sources in an episode not marked `unverified`.
+Flags sentences of 20 words or more, a hook longer than about 3 seconds, a duration outside 60–90 seconds, `error`/`highlight` that don't match a box, an `icon` name that isn't in the icon set, unopened sources in an episode not marked `unverified`, and a `broll` with a bad format or a missing clip file (a warning only, since clips aren't in the repo; render fails if one is missing).
 
 Preview right away with `npm run dev` (without a voiceover, subtitles and timings use an estimate of about 3.5 syllables per second).
 
@@ -202,23 +265,27 @@ src/
   Root.tsx              "Episode" composition, loads script/captions/voice, computes duration
   Episode.tsx           lays out scenes on the timeline, subtitles, audio
   theme.ts              colors, fonts, frame size, safe areas
+  icons.ts              the icon set used in script.json (Lucide)
   types.ts              script.json and captions.json formats
   lib/captions.ts       ElevenLabs alignment → words → subtitle lines, scene timings
   scenes/Hook.tsx       counting number
   scenes/Diagram.tsx    boxes + arrows + flowing data, failing box, highlight circle
   scenes/Timeline.tsx   timeline bar at the top
   scenes/Lesson.tsx     checklist + question
-  components/           animated backgrounds, section tags, subtitles, "draft" banner, background music
+  components/           animated backgrounds, section tags, subtitles, "draft" banner, background music, icons
 scripts/
   tts.ts                calls ElevenLabs, saves voice.mp3 + captions.json
   alignment-to-captions.ts  with-timestamps response → captions.json
   check-episode.ts      checks a script
   render.mjs            renders one episode
+  icon-sheet.ts         draws docs/icons.svg (npm run icons)
+docs/
+  icons.svg             icon name reference sheet
 public/
   fonts/                Be Vietnam Pro, JetBrains Mono (OFL)
   backgrounds/          your background videos (optional)
   music/                default.mp3: the channel's shared background music (optional, gitignored)
-  episodes/<slug>/      script.json, voice.mp3, captions.json, music.mp3 (optional)
+  episodes/<slug>/      script.json, voice.mp3, captions.json, music.mp3 and broll/ (optional, gitignored)
 ```
 
 ## Safe areas
@@ -232,7 +299,8 @@ Defined in `src/theme.ts` (`SAFE`): top 220 px, bottom 420 px, left 72 px, right
 ## Other commands
 
 ```bash
-npm test          # tests for the alignment → subtitles conversion
+npm test          # tests for the alignment → subtitles conversion, icon set
+npm run icons     # redraw docs/icons.svg after adding icons
 npm run typecheck
 ```
 

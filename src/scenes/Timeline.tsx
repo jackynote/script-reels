@@ -1,7 +1,8 @@
 import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { TIMELINE_HEIGHT } from "../layout";
 import { COLORS, FONTS, STAGE } from "../theme";
 
-export const TIMELINE_HEIGHT = 130;
+export { TIMELINE_HEIGHT };
 
 /** Thanh mốc thời gian phía trên khung, mốc đang diễn ra sáng lên. */
 export const Timeline: React.FC<{ marks: string[]; active: number; animate: boolean }> = ({

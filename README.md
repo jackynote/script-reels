@@ -10,7 +10,7 @@ Code animation nằm cố định ở đây. Mỗi tập mới chỉ cần **vi�
 - Phụ đề cứng bám theo timestamp từng ký tự của ElevenLabs, từ đang đọc đổi màu.
 - Nền chuyển động (mạng node, lưới phối cảnh, log cuộn, mảng màu, hoặc video của bạn), một màu nhấn xanh, **màu đỏ chỉ dùng cho lỗi** (cảnh có lỗi thì viền khung nhấp nháy đỏ). Font Be Vietnam Pro (chữ) và JetBrains Mono (số), đóng gói sẵn trong `public/fonts` (giấy phép OFL), render không cần mạng.
 - Chừa vùng an toàn phía trên, phía dưới và mép phải cho giao diện Reels.
-- Không dùng logo, ảnh chụp hay clip của bên thứ ba: mọi hình đều vẽ bằng code.
+- Không dùng logo, ảnh chụp hay clip của bên thứ ba: mọi hình đều vẽ bằng code. Icon minh hoạ là icon nét của Lucide (ISC), không có icon thương hiệu.
 
 ## Cài đặt
 
@@ -88,8 +88,36 @@ Các trường của `visual`:
 | | `highlight` | Nhãn hộp cần khoanh tròn (nguyên nhân gốc) |
 | | `timeline` | `marks` (các mốc) và `active` (mốc đang diễn ra, đếm từ 0) |
 | | `note` | Một dòng chữ nhấn dưới sơ đồ |
-| `lesson` | `checklist` | Tối đa 4 dòng, hiện lần lượt |
+| `lesson` | `checklist` | Tối đa 4 dòng, hiện lần lượt. Mỗi dòng là chuỗi, hoặc `{ "text", "icon" }` |
 | | `question` | Câu hỏi cuối video |
+
+### Icon minh hoạ
+
+Gắn icon để hình bớt chữ. Không bắt buộc: chỗ nào không khai báo `icon` thì hiển thị như cũ, nên các tập cũ render ra không đổi.
+
+| Chỗ gắn | Cách khai báo | Hiển thị |
+|---|---|---|
+| Hộp sơ đồ | `{ "label": "...", "sub": "...", "icon": "database" }` | Icon trong ô vuông bên trái chữ, hiện cùng hộp. Hộp bị `error` thì icon chuyển đỏ theo |
+| Hook | `"visual": { "counter": {...}, "icon": "skull" }` | Icon lớn phía trên con số, cùng màu con số |
+| Checklist | `"checklist": [{ "text": "...", "icon": "key-round" }, "dòng không icon"]` | Icon nhỏ giữa ô tick và chữ |
+
+```jsonc
+{ "type": "diagram", "section": "context",
+  "text": "Lời thoại.",
+  "visual": { "boxes": [
+    { "label": "Coding agent", "sub": "Việc thường ngày", "icon": "bot" },
+    { "label": "API token", "sub": "Quyền cả tài khoản", "icon": "key-round" },
+    "Hộp không icon"
+  ] } }
+```
+
+Icon bật lên rồi vẽ dần từng nét. Cảnh nối tiếp cùng `boxes` thì icon giữ nguyên, không vẽ lại.
+
+Tên icon dùng được: xem bảng [`docs/icons.svg`](docs/icons.svg) (111 icon: hạ tầng, dữ liệu, bảo mật, AI, cảnh báo, tiền, người, thời gian). Gõ sai tên thì `npm run check` báo lỗi và gợi ý tên gần giống; khi render, icon sai tên chỉ bị bỏ qua.
+
+Thêm icon: tìm trên [lucide.dev](https://lucide.dev/icons), thêm một dòng vào `ICONS` trong `src/icons.ts` (tên kebab-case → component PascalCase của `lucide-react`), rồi chạy `npm run icons` để vẽ lại bảng tra. Không thêm icon thương hiệu hay logo của bên thứ ba.
+
+Icon lấy từ [Lucide](https://lucide.dev) (gói `lucide-react`, giấy phép ISC: dùng thương mại và phân phối lại được, chỉ cần giữ thông báo bản quyền đi kèm gói).
 
 ### Signature của kênh
 
@@ -114,9 +142,44 @@ Ngay sau hook, mọi tập tự có một cảnh chào khán giả: tên kênh *
 
 Video nền đặt trong `public/backgrounds/`. Chỉ dùng video bạn tự quay, tự dựng, hoặc có giấy phép rõ ràng. Không dùng clip, logo hay ảnh chụp màn hình của bên thứ ba.
 
+### B-roll
+
+Mỗi cảnh có thể gắn một clip video ngắn (phòng server, bàn phím, màn hình code...) chạy làm nền phía sau khung chữ. Clip được làm tối và mờ để chữ vẫn dễ đọc. Cảnh không khai báo thì hiện nền như cũ.
+
+```jsonc
+{
+  "type": "diagram",
+  "text": "...",
+  "broll": "server-room.mp4",          // ngắn gọn: tên file trong thư mục broll/ của tập
+  "visual": { "boxes": ["..."] }
+}
+```
+
+Muốn chỉnh thì dùng object:
+
+```jsonc
+"broll": { "src": "keyboard.mp4", "from": 3, "dim": 0.6, "blur": 4 }
+```
+
+| Trường | Ý nghĩa |
+|---|---|
+| `src` | Tên file trong `public/episodes/<tập>/broll/` (được để trong thư mục con, ví dụ `"city/night.mp4"`) |
+| `from` | Bắt đầu từ giây thứ mấy của clip, mặc định 0 |
+| `dim` | Độ tối phủ lên, 0–1, mặc định 0.55 (cao hơn = tối hơn, chữ nổi hơn) |
+| `blur` | Độ mờ (px), mặc định 3 |
+
+- Đặt clip vào `public/episodes/<tập>/broll/`. Thư mục này đã gitignore, clip không lên repo (giống `music.mp3`).
+- Định dạng: `.mp4` (H.264, nên dùng), `.mov`, `.webm`, `.m4v`. Tiếng của clip luôn bị tắt.
+- Clip ngắn hơn cảnh thì tự lặp lại (mỗi vòng bắt đầu lại từ `from`), dài hơn thì bị cắt khi hết cảnh.
+- Hai cảnh liền nhau cùng một b-roll (cùng `src`, `from`, `dim`, `blur`) thì clip chạy liền mạch qua hai cảnh. Đổi clip thì nền mới hiện dần trong khoảng 0,25 giây.
+- `broll` ưu tiên hơn `background` của cảnh. Cảnh sau không có `broll` thì quay về `background` của cảnh hoặc của cả tập.
+- `--speed` tăng tốc cả file đã render, nên b-roll cũng nhanh theo, không cần chỉnh gì thêm.
+- Nguồn clip: chỉ dùng clip tự quay hoặc có giấy phép cho phép dùng thương mại (ví dụ Pexels, Pixabay), và tránh clip lộ logo hay giao diện của công ty khác.
+
 Mẹo:
 - Các cảnh `diagram` liền nhau có **cùng `boxes`** sẽ được nối mượt (không chạy lại hiệu ứng xuất hiện, hộp đã đỏ thì giữ đỏ). Muốn sơ đồ đổi thì đổi `boxes`.
 - `error` và `highlight` phải trùng đúng nhãn hộp.
+- Nhãn hộp sơ đồ nên ngắn (khoảng 15 ký tự nếu có icon). Nhãn dài được tự thu nhỏ, quá dài thì xuống hai dòng; `npm run check` báo trước những hộp như vậy.
 - Lời thoại viết số đúng như muốn đọc. Phụ đề hiển thị đúng chữ trong `text`.
 - Với Eleven v3 có thể chèn audio tag như `[pause]` vào `text`. Tag không hiện trong phụ đề.
 
@@ -126,7 +189,7 @@ Mẹo:
 npm run check -- 02-bangladesh-bank
 ```
 
-Báo câu dài từ 20 từ trở lên, hook dài hơn khoảng 3 giây, thời lượng ngoài 60–90 giây, `error`/`highlight` không khớp hộp, nguồn chưa mở mà tập không đánh dấu `unverified`.
+Báo câu dài từ 20 từ trở lên, hook dài hơn khoảng 3 giây, thời lượng ngoài 60–90 giây, `error`/`highlight` không khớp hộp, tên `icon` không có trong bộ icon, nguồn chưa mở mà tập không đánh dấu `unverified`, `broll` sai định dạng hoặc chưa có file clip (chỉ cảnh báo, vì clip không nằm trên repo; render sẽ báo lỗi nếu thiếu).
 
 Xem trước ngay bằng `npm run dev` (chưa có giọng thì phụ đề và mốc thời gian dùng ước tính khoảng 3,5 âm tiết/giây).
 
@@ -202,23 +265,27 @@ src/
   Root.tsx              composition "Episode", nạp script/captions/voice, tính thời lượng
   Episode.tsx           xếp các cảnh theo mốc thời gian, phụ đề, audio
   theme.ts              màu, font, kích thước khung, vùng an toàn
+  icons.ts              bộ icon dùng trong script.json (Lucide)
   types.ts              định dạng script.json và captions.json
   lib/captions.ts       alignment ElevenLabs → từ → dòng phụ đề, mốc cảnh
   scenes/Hook.tsx       con số đếm chạy
   scenes/Diagram.tsx    hộp + mũi tên + dữ liệu chạy, hộp lỗi, vòng khoanh
   scenes/Timeline.tsx   thanh mốc thời gian phía trên
   scenes/Lesson.tsx     checklist + câu hỏi
-  components/           nền chuyển động, nhãn phần, phụ đề, dải "bản nháp", nhạc nền
+  components/           nền chuyển động, nhãn phần, phụ đề, dải "bản nháp", nhạc nền, icon
 scripts/
   tts.ts                gọi ElevenLabs, lưu voice.mp3 + captions.json
   alignment-to-captions.ts  response with-timestamps → captions.json
   check-episode.ts      kiểm tra kịch bản
   render.mjs            render một tập
+  icon-sheet.ts         vẽ docs/icons.svg (npm run icons)
+docs/
+  icons.svg             bảng tra tên icon
 public/
   fonts/                Be Vietnam Pro, JetBrains Mono (OFL)
   backgrounds/          video nền của bạn (không bắt buộc)
   music/                default.mp3: nhạc nền chung của kênh (không bắt buộc, gitignore)
-  episodes/<slug>/      script.json, voice.mp3, captions.json, music.mp3 (không bắt buộc)
+  episodes/<slug>/      script.json, voice.mp3, captions.json, music.mp3 và broll/ (không bắt buộc, gitignore)
 ```
 
 ## Vùng an toàn
@@ -232,8 +299,9 @@ Khai báo trong `src/theme.ts` (`SAFE`): trên 220 px, dưới 420 px, trái 72 
 ## Lệnh khác
 
 ```bash
-npm test          # test phần chuyển alignment → phụ đề
+npm test          # test phần chuyển alignment → phụ đề, bộ icon
 npm run typecheck
+npm run icons     # vẽ lại docs/icons.svg sau khi thêm icon
 ```
 
 ## Ảnh nhận diện fanpage (avatar, ảnh bìa)

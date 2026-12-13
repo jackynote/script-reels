@@ -13,7 +13,8 @@
     "captions": "tsx scripts/alignment-to-captions.ts",
     "check": "tsx scripts/check-episode.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test scripts/*.test.ts"
+    "test": "tsx --test scripts/*.test.ts",
+    "icons": "tsx scripts/icon-sheet.ts"
   },
   "engines": {
     "node": ">=18"
@@ -23,6 +24,7 @@
     "@remotion/fonts": "4.0.549",
     "@remotion/media-parser": "4.0.549",
     "@remotion/media-utils": "4.0.549",
+    "lucide-react": "1.91.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "remotion": "4.0.549"
@@ -30,6 +32,7 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }

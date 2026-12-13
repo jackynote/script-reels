@@ -1,4 +1,5 @@
 import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { SceneIcon } from "../components/Icon";
 import { formatCompact, formatFull } from "../lib/format";
 import { COLORS, FONTS, STAGE } from "../theme";
 import type { HookScene } from "../types";
@@ -7,7 +8,7 @@ import type { HookScene } from "../types";
 export const Hook: React.FC<{ scene: HookScene }> = ({ scene }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const { counter, subline } = scene.visual;
+  const { counter, subline, icon } = scene.visual;
   const from = counter.from ?? 0;
 
   const progress = interpolate(frame, [0, 1.6 * fps], [0, 1], {
@@ -44,6 +45,7 @@ export const Hook: React.FC<{ scene: HookScene }> = ({ scene }) => {
         gap: 30,
       }}
     >
+      {icon ? <SceneIcon name={icon} size={170} color={color} strokeWidth={1.75} glow /> : null}
       <div
         style={{
           fontFamily: FONTS.mono,

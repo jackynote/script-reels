@@ -5,8 +5,14 @@
 
 export type SectionName = "hook" | "context" | "events" | "rootcause" | "lesson";
 
-/** Một hộp trong sơ đồ: chuỗi ngắn, hoặc object có dòng phụ. */
-export type BoxSpec = string | { label: string; sub?: string };
+/**
+ * Tên icon trong bộ icon của series (xem src/icons.ts hoặc README),
+ * ví dụ "server", "database", "bot", "key", "landmark".
+ */
+export type IconSpec = string;
+
+/** Một hộp trong sơ đồ: chuỗi ngắn, hoặc object có dòng phụ và icon. */
+export type BoxSpec = string | { label: string; sub?: string; icon?: IconSpec };
 
 /**
  * Nền chuyển động: một kiểu vẽ bằng code, hoặc video của bạn trong public/
@@ -18,7 +24,18 @@ export type BackgroundSpec =
   | "logs"
   | "aurora"
   | "plain"
-  | { video: string; dim?: number; blur?: number };
+  | { video: string; dim?: number; blur?: number; from?: number };
+
+/**
+ * B-roll: clip video ngắn chạy làm nền phía sau khung chữ của một cảnh.
+ * `src` là tên file trong public/episodes/<tập>/broll/ (thư mục này gitignore).
+ * Chuỗi ngắn gọn: "server-room.mp4". Object khi cần chỉnh:
+ *  - from: bắt đầu từ giây thứ mấy của clip (mặc định 0)
+ *  - dim:  độ tối phủ lên 0..1 (mặc định 0.55)
+ *  - blur: độ mờ px (mặc định 3)
+ * Clip tự lặp nếu ngắn hơn cảnh, tự cắt nếu dài hơn, luôn tắt tiếng.
+ */
+export type BrollSpec = string | { src: string; from?: number; dim?: number; blur?: number };
 
 export interface BaseScene {
   /** Lời thoại tiếng Việt của cảnh, câu dưới 20 từ. Đây cũng là nguồn phụ đề. */
@@ -33,6 +50,8 @@ export interface BaseScene {
   end?: number;
   /** Đổi nền riêng cho cảnh này. Các cảnh liền nhau cùng nền thì nền chạy liên tục. */
   background?: BackgroundSpec;
+  /** Clip b-roll chạy làm nền cho cảnh này (ưu tiên hơn `background`). */
+  broll?: BrollSpec;
 }
 
 export interface HookScene extends BaseScene {
@@ -50,6 +69,8 @@ export interface HookScene extends BaseScene {
     };
     /** Dòng chữ nhỏ dưới con số, ví dụ "trong 45 phút". */
     subline?: string;
+    /** Icon lớn phía trên con số (không bắt buộc). */
+    icon?: IconSpec;
   };
 }
 
@@ -71,10 +92,13 @@ export interface DiagramScene extends BaseScene {
   };
 }
 
+/** Một dòng checklist: chuỗi, hoặc object có icon đứng trước chữ. */
+export type ChecklistItem = string | { text: string; icon?: IconSpec };
+
 export interface LessonScene extends BaseScene {
   type: "lesson";
   visual: {
-    checklist: string[];
+    checklist: ChecklistItem[];
     /** Câu hỏi kéo bình luận ở cuối video. */
     question: string;
   };

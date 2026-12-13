@@ -81,9 +81,6 @@ export const Episode: React.FC<EpisodeProps> = ({ episode, script, captions, has
             from={from}
             durationInFrames={dur}
             name={`${i + 1}. ${scene.type}`}
-            style={{
-              translate: "30px 0px"
-            }}
           >
             {scene.type === "diagram" && scene.visual.error ? <AlarmVignette /> : null}
             <SceneFrame fade={!continued}>

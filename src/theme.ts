@@ -18,37 +18,7 @@ for (const [weight, file] of [
 }
 loadFont({ family: MONO, url: staticFile("fonts/JetBrainsMono.ttf"), weight: "100 800", format: "truetype" });
 
-export const VIDEO = {
-  width: 1080,
-  height: 1920,
-  fps: 30,
-} as const;
-
-/**
- * Vùng an toàn của Reels (px trên khung 1080×1920).
- * Phía dưới có caption, tên kênh và thanh nhạc; mép phải có nút thích,
- * bình luận, chia sẻ; phía trên có thanh tiêu đề.
- * Nếu chạy quảng cáo (Meta khuyên chừa khoảng 35% phía dưới), tăng bottom lên ~670.
- */
-export const SAFE = {
-  top: 220,
-  bottom: 420,
-  left: 72,
-  right: 150,
-} as const;
-
-/** Vùng nội dung còn lại sau khi trừ vùng an toàn. */
-export const CONTENT = {
-  x: SAFE.left,
-  y: SAFE.top,
-  width: VIDEO.width - SAFE.left - SAFE.right,
-  height: VIDEO.height - SAFE.top - SAFE.bottom,
-} as const;
-
-/** Phụ đề nằm ngay trên vùng an toàn phía dưới. */
-export const SUBTITLE_BAND = {
-  height: 230,
-} as const;
+export { CONTENT, SAFE, STAGE, SUBTITLE_BAND, VIDEO } from "./layout";
 
 export const COLORS = {
   bg: "#0A0E13",
@@ -77,11 +47,3 @@ export const SECTION_LABELS: Record<string, string> = {
   rootcause: "NGUYÊN NHÂN GỐC",
   lesson: "BÀI HỌC",
 };
-
-/** Vùng vẽ hình chính: dưới nhãn phần, trên dải phụ đề. */
-export const STAGE = {
-  x: CONTENT.x,
-  y: CONTENT.y + 80,
-  width: CONTENT.width,
-  height: CONTENT.height - 80 - SUBTITLE_BAND.height - 20,
-} as const;
