@@ -121,7 +121,7 @@ Add icons so the visuals carry less text. They are optional: anywhere you don't 
 
 Icons pop in, then draw stroke by stroke. Consecutive scenes with the same `boxes` keep their icons without redrawing.
 
-Available icon names: see [`docs/icons.svg`](docs/icons.svg) (111 icons: infrastructure, data, security, AI, alerts, money, people, time). A misspelled name is flagged by `npm run check` with close suggestions; at render time an unknown icon is simply skipped.
+Available icon names: see [`docs/icons.svg`](docs/icons.svg) (126 icons: infrastructure, data, security, AI, alerts, money, people, time, travel). A misspelled name is flagged by `npm run check` with close suggestions; at render time an unknown icon is simply skipped.
 
 To add an icon: find it on [lucide.dev](https://lucide.dev/icons), add one line to `ICONS` in `src/icons.ts` (kebab-case name → PascalCase `lucide-react` component), then run `npm run icons` to redraw the reference sheet. Don't add brand icons or third-party logos.
 
@@ -134,6 +134,14 @@ Right after the hook, every episode automatically gets a scene greeting the audi
 - To change the channel name, tagline or greeting: edit `src/series.ts`, then run `npm run tts` again for the episodes you want to re-render.
 - To turn it off for one episode: add `"signature": false` at the top of `script.json`.
 - For a custom greeting in one episode: write a `{ "type": "signature", "text": "..." }` scene yourself where you want it; the automatic scene is then skipped.
+
+### Section labels
+
+Each scene shows a small label at the top for its `section` (the series labels live in `SECTION_LABELS` in `src/theme.ts`). To use different labels for one episode, for example a video that isn't about an incident, add `sectionLabels` at the top of `script.json`. Sections you leave out keep the series labels.
+
+```jsonc
+"sectionLabels": { "hook": "TRAVEL", "context": "WHERE", "events": "ITINERARY", "rootcause": "MUST DO", "lesson": "TIPS" }
+```
 
 ### Animated backgrounds
 
@@ -303,6 +311,8 @@ Defined in `src/theme.ts` (`SAFE`): top 220 px, bottom 420 px, left 72 px, right
 ## Sample episode
 
 `public/episodes/01-knight-capital` is a **draft for test renders**. Its figures (460 million dollars, 45 minutes, 8 servers, the timestamps, "millions of orders") are placeholders and **not verified**. Check them against the SEC filings before publishing, then remove `"unverified": true`.
+
+`public/episodes/03-travel-hoi-an` is a demo outside the incident format: a 3-day travel itinerary for Hội An in English. It turns off the channel signature (`"signature": false`) and sets its own `sectionLabels`. Its narration has about 156 words, roughly 60 seconds read aloud; `npm run check` estimates duration at Vietnamese speaking speed, so it reports about 45 s.
 
 ## Other commands
 

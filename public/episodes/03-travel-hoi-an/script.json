@@ -1,0 +1,112 @@
+{
+  "id": "03-travel-hoi-an",
+  "title": "3 days in Hội An",
+  "unverified": false,
+  "signature": false,
+  "background": "aurora",
+  "sectionLabels": {
+    "hook": "TRAVEL",
+    "context": "WHERE",
+    "events": "ITINERARY",
+    "rootcause": "MUST DO",
+    "lesson": "TIPS"
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "section": "hook",
+      "text": "Three days in Hoi An. Here is how to spend them.",
+      "background": "grid",
+      "visual": {
+        "counter": { "to": 3, "suffix": " days" },
+        "icon": "map-pin",
+        "subline": "Hội An · central Vietnam"
+      }
+    },
+    {
+      "type": "diagram",
+      "section": "context",
+      "text": "Hoi An is a riverside old town in central Vietnam. It has been a UNESCO World Heritage Site since 1999. Most visitors fly into Da Nang, under an hour away by road.",
+      "visual": {
+        "boxes": [
+          { "label": "Da Nang", "sub": "Fly in here", "icon": "plane" },
+          { "label": "Hội An", "sub": "UNESCO old town", "icon": "map-pin" },
+          { "label": "An Bàng", "sub": "Nearby beach", "icon": "waves" }
+        ]
+      }
+    },
+    {
+      "type": "diagram",
+      "section": "events",
+      "text": "Day one: walk the old town early, before the heat. Cross the Japanese Covered Bridge. Then take a lantern boat on the river at dusk.",
+      "visual": {
+        "boxes": [
+          { "label": "Old town walk", "sub": "Go early", "icon": "sun" },
+          { "label": "Covered Bridge", "sub": "Wooden, with a pagoda", "icon": "landmark" },
+          { "label": "Lantern boat", "sub": "Thu Bồn River at dusk", "icon": "sailboat" }
+        ],
+        "timeline": { "marks": ["DAY 1", "DAY 2", "DAY 3"], "active": 0 }
+      }
+    },
+    {
+      "type": "diagram",
+      "section": "events",
+      "text": "Day two: rent a bike and ride out past the rice fields. Spend the afternoon at An Bang beach. Order clothes from a local tailor.",
+      "visual": {
+        "boxes": [
+          { "label": "Bike ride", "sub": "Past the rice fields", "icon": "bike" },
+          { "label": "Beach time", "sub": "An Bàng", "icon": "waves" },
+          { "label": "Tailor shop", "sub": "Made to measure", "icon": "store" }
+        ],
+        "timeline": { "marks": ["DAY 1", "DAY 2", "DAY 3"], "active": 1 }
+      }
+    },
+    {
+      "type": "diagram",
+      "section": "events",
+      "text": "Day three: visit the temple towers of My Son, about an hour away. Learn a local dish at a cooking class. End at the night market.",
+      "visual": {
+        "boxes": [
+          { "label": "Mỹ Sơn", "sub": "Cham temple towers", "icon": "mountain" },
+          { "label": "Cooking class", "sub": "Start at the market", "icon": "utensils" },
+          { "label": "Night market", "sub": "Lanterns, street food", "icon": "lamp" }
+        ],
+        "timeline": { "marks": ["DAY 1", "DAY 2", "DAY 3"], "active": 2 }
+      }
+    },
+    {
+      "type": "diagram",
+      "section": "rootcause",
+      "text": "If you only do one thing, make it the lantern boat after sunset.",
+      "visual": {
+        "boxes": [
+          { "label": "Old town walk", "sub": "Go early", "icon": "sun" },
+          { "label": "Covered Bridge", "sub": "Wooden, with a pagoda", "icon": "landmark" },
+          { "label": "Lantern boat", "sub": "Thu Bồn River at dusk", "icon": "sailboat" }
+        ],
+        "highlight": "Lantern boat",
+        "flow": false,
+        "note": "Book it for sunset"
+      }
+    },
+    {
+      "type": "lesson",
+      "section": "lesson",
+      "text": "Before you go: try cao lau noodles, carry some cash, visit My Son early, and pack light clothes. Which day would you start with?",
+      "visual": {
+        "checklist": [
+          { "text": "Try cao lầu noodles", "icon": "utensils" },
+          { "text": "Carry some cash", "icon": "banknote" },
+          { "text": "Visit Mỹ Sơn early", "icon": "sun" },
+          { "text": "Pack light clothes", "icon": "luggage" }
+        ],
+        "question": "Which day would you start with?"
+      }
+    }
+  ],
+  "sources": [
+    { "title": "UNESCO World Heritage Centre: Hoi An Ancient Town (property data)", "url": "https://whc.unesco.org/document/217504", "opened": true },
+    { "title": "UNESCO World Heritage Centre: My Son Sanctuary (property data)", "url": "https://whc.unesco.org/document/217506", "opened": true }
+  ],
+  "estimates": ["Travel times (Da Nang to Hội An, Hội An to Mỹ Sơn) are approximate"]
+}

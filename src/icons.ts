@@ -7,6 +7,23 @@
  */
 import type { LucideIcon } from "lucide-react";
 import {
+  Bike,
+  Camera,
+  Coffee,
+  Compass,
+  Lamp,
+  Luggage,
+  MapPin,
+  Moon,
+  Mountain,
+  Plane,
+  Sailboat,
+  Sun,
+  TreePalm,
+  Utensils,
+  Waves,
+} from "lucide-react";
+import {
   Activity,
   AlarmClock,
   Archive,
@@ -247,6 +264,23 @@ export const ICONS = {
   hourglass: Hourglass,
   calendar: Calendar,
   "alarm-clock": AlarmClock,
+
+  // Travel and places
+  "map-pin": MapPin,
+  compass: Compass,
+  plane: Plane,
+  luggage: Luggage,
+  bike: Bike,
+  sailboat: Sailboat,
+  sun: Sun,
+  moon: Moon,
+  waves: Waves,
+  "tree-palm": TreePalm,
+  mountain: Mountain,
+  camera: Camera,
+  utensils: Utensils,
+  coffee: Coffee,
+  lamp: Lamp,
 } as const satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

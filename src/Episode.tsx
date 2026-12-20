@@ -84,7 +84,7 @@ export const Episode: React.FC<EpisodeProps> = ({ episode, script, captions, has
           >
             {scene.type === "diagram" && scene.visual.error ? <AlarmVignette /> : null}
             <SceneFrame fade={!continued}>
-              <SectionTag section={scene.section} />
+              <SectionTag section={scene.section} labels={script.sectionLabels} />
               {scene.type === "hook" ? <Hook scene={scene} /> : null}
               {scene.type === "diagram" ? (
                 <Diagram scene={scene} continued={continued} prevActive={prevActive} prevError={prevError} />

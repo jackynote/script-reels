@@ -121,7 +121,7 @@ Gắn icon để hình bớt chữ. Không bắt buộc: chỗ nào không khai 
 
 Icon bật lên rồi vẽ dần từng nét. Cảnh nối tiếp cùng `boxes` thì icon giữ nguyên, không vẽ lại.
 
-Tên icon dùng được: xem bảng [`docs/icons.svg`](docs/icons.svg) (111 icon: hạ tầng, dữ liệu, bảo mật, AI, cảnh báo, tiền, người, thời gian). Gõ sai tên thì `npm run check` báo lỗi và gợi ý tên gần giống; khi render, icon sai tên chỉ bị bỏ qua.
+Tên icon dùng được: xem bảng [`docs/icons.svg`](docs/icons.svg) (126 icon: hạ tầng, dữ liệu, bảo mật, AI, cảnh báo, tiền, người, thời gian, du lịch). Gõ sai tên thì `npm run check` báo lỗi và gợi ý tên gần giống; khi render, icon sai tên chỉ bị bỏ qua.
 
 Thêm icon: tìm trên [lucide.dev](https://lucide.dev/icons), thêm một dòng vào `ICONS` trong `src/icons.ts` (tên kebab-case → component PascalCase của `lucide-react`), rồi chạy `npm run icons` để vẽ lại bảng tra. Không thêm icon thương hiệu hay logo của bên thứ ba.
 
@@ -134,6 +134,14 @@ Ngay sau hook, mọi tập tự có một cảnh chào khán giả: tên kênh *
 - Đổi tên kênh, tagline hoặc lời chào: sửa `src/series.ts`, rồi chạy lại `npm run tts` cho các tập cần render lại.
 - Tắt cho một tập: thêm `"signature": false` vào đầu `script.json`.
 - Lời chào riêng cho một tập: tự viết cảnh `{ "type": "signature", "text": "..." }` ở vị trí muốn đặt, khi đó cảnh tự chèn bị bỏ qua.
+
+### Nhãn phần
+
+Mỗi cảnh có nhãn nhỏ phía trên theo `section` (nhãn của series nằm trong `SECTION_LABELS` ở `src/theme.ts`). Muốn dùng nhãn khác cho một tập, ví dụ video không nói về sự cố, thêm `sectionLabels` vào đầu `script.json`. Phần nào không khai báo thì giữ nhãn của series.
+
+```jsonc
+"sectionLabels": { "hook": "TRAVEL", "context": "WHERE", "events": "ITINERARY", "rootcause": "MUST DO", "lesson": "TIPS" }
+```
 
 ### Nền chuyển động
 
@@ -303,6 +311,8 @@ Khai báo trong `src/theme.ts` (`SAFE`): trên 220 px, dưới 420 px, trái 72 
 ## Tập mẫu
 
 `public/episodes/01-knight-capital` là **bản nháp để render thử**. Số liệu trong đó (460 triệu đô, 45 phút, 8 server, các mốc giờ, "hàng triệu lệnh") là placeholder, **chưa kiểm chứng**. Phải đối chiếu với hồ sơ SEC trước khi đăng, rồi bỏ `"unverified": true`.
+
+`public/episodes/03-travel-hoi-an` là bản demo ngoài khuôn sự cố: lịch trình du lịch Hội An 3 ngày bằng tiếng Anh. Tập này tắt cảnh chào của kênh (`"signature": false`) và tự đặt `sectionLabels`. Lời thoại khoảng 156 từ, đọc mất khoảng 60 giây; `npm run check` ước tính theo tốc độ đọc tiếng Việt nên báo khoảng 45 giây.
 
 ## Lệnh khác
 

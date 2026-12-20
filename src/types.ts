@@ -135,6 +135,11 @@ export interface EpisodeScript {
   background?: BackgroundSpec;
   /** false = don't auto-insert the channel signature scene after the hook. On by default. */
   signature?: boolean;
+  /**
+   * Override the small section labels for this episode, e.g. { "hook": "3 DAYS" }.
+   * Sections you leave out keep the series labels from SECTION_LABELS in src/theme.ts.
+   */
+  sectionLabels?: Partial<Record<SectionName, string>>;
   scenes: Scene[];
   sources?: Source[];
   /** Figures that are still estimates. */

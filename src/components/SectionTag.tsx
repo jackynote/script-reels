@@ -3,7 +3,10 @@ import { COLORS, CONTENT, FONTS, SECTION_LABELS } from "../theme";
 import type { SectionName } from "../types";
 
 /** Small terminal-prompt-style label: "> DIỄN BIẾN_" (what happened) */
-export const SectionTag: React.FC<{ section?: SectionName }> = ({ section }) => {
+export const SectionTag: React.FC<{ section?: SectionName; labels?: Partial<Record<SectionName, string>> }> = ({
+  section,
+  labels,
+}) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   if (!section) return null;
@@ -22,7 +25,7 @@ export const SectionTag: React.FC<{ section?: SectionName }> = ({ section }) => 
       }}
     >
       {"> "}
-      {SECTION_LABELS[section] ?? section.toUpperCase()}
+      {labels?.[section] ?? SECTION_LABELS[section] ?? section.toUpperCase()}
       <span style={{ opacity: cursorOn ? 1 : 0 }}>_</span>
     </div>
   );
