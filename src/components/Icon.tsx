@@ -2,16 +2,16 @@ import { Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { ICONS, isIconName } from "../icons";
 
 /**
- * Icon nét của Lucide, xuất hiện bằng cách bật lên và vẽ dần từng nét.
- * Tên không có trong src/icons.ts thì không vẽ gì (npm run check sẽ báo).
+ * Lucide line icon that pops in and draws itself stroke by stroke.
+ * Names not in src/icons.ts render nothing (npm run check will flag them).
  */
 export const SceneIcon: React.FC<{
   name: string | undefined;
   size: number;
   color: string;
-  /** Khung hình (tính từ đầu Sequence) bắt đầu hiện. */
+  /** Frame (relative to the start of the Sequence) at which it starts appearing. */
   delay?: number;
-  /** false = hiện sẵn, không chạy hiệu ứng (cảnh nối tiếp cùng sơ đồ). */
+  /** false = shown immediately, no animation (a follow-up scene with the same diagram). */
   animate?: boolean;
   strokeWidth?: number;
   glow?: boolean;
@@ -38,8 +38,8 @@ export const SceneIcon: React.FC<{
     ? interpolate(frame - delay, [0, 0.15 * fps], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
     : 1;
 
-  // Nét trong khung 24×24 của Lucide đều ngắn hơn DASH, nên dashoffset DASH → 0 vẽ hết mọi nét.
-  // stroke-dasharray/dashoffset là thuộc tính kế thừa, đặt ở thẻ svg là áp cho mọi nét con.
+  // Every stroke in Lucide's 24×24 viewBox is shorter than DASH, so dashoffset DASH → 0 draws all strokes fully.
+  // stroke-dasharray/dashoffset are inherited, so setting them on the svg element applies to every child stroke.
   const DASH = 120;
   return (
     <Icon

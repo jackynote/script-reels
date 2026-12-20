@@ -1,6 +1,6 @@
 /**
- * Kích thước khung và vùng an toàn, không phụ thuộc Remotion, để cả template lẫn
- * scripts (npm run check) dùng chung. theme.ts xuất lại các hằng này.
+ * Frame dimensions and safe areas, free of Remotion dependencies so both the template and
+ * scripts (npm run check) can share them. theme.ts re-exports these constants.
  */
 export const VIDEO = {
   width: 1080,
@@ -9,10 +9,10 @@ export const VIDEO = {
 } as const;
 
 /**
- * Vùng an toàn của Reels (px trên khung 1080×1920).
- * Phía dưới có caption, tên kênh và thanh nhạc; mép phải có nút thích,
- * bình luận, chia sẻ; phía trên có thanh tiêu đề.
- * Nếu chạy quảng cáo (Meta khuyên chừa khoảng 35% phía dưới), tăng bottom lên ~670.
+ * Reels safe area (px on a 1080×1920 frame).
+ * The bottom has the caption, channel name and music bar; the right edge has the like,
+ * comment and share buttons; the top has the title bar.
+ * If running ads (Meta recommends leaving ~35% at the bottom), raise bottom to ~670.
  */
 export const SAFE = {
   top: 220,
@@ -21,7 +21,7 @@ export const SAFE = {
   right: 150,
 } as const;
 
-/** Vùng nội dung còn lại sau khi trừ vùng an toàn. */
+/** Content area left after subtracting the safe area. */
 export const CONTENT = {
   x: SAFE.left,
   y: SAFE.top,
@@ -29,12 +29,12 @@ export const CONTENT = {
   height: VIDEO.height - SAFE.top - SAFE.bottom,
 } as const;
 
-/** Phụ đề nằm ngay trên vùng an toàn phía dưới. */
+/** Subtitles sit just above the bottom safe area. */
 export const SUBTITLE_BAND = {
   height: 230,
 } as const;
 
-/** Vùng vẽ hình chính: dưới nhãn phần, trên dải phụ đề. */
+/** Main drawing area: below the section label, above the subtitle band. */
 export const STAGE = {
   x: CONTENT.x,
   y: CONTENT.y + 80,
@@ -42,10 +42,10 @@ export const STAGE = {
   height: CONTENT.height - 80 - SUBTITLE_BAND.height - 20,
 } as const;
 
-/** Chiều cao dải mốc thời gian phía trên sơ đồ. */
+/** Height of the timeline band above the diagram. */
 export const TIMELINE_HEIGHT = 130;
 
-/** Bố cục cảnh sơ đồ: vị trí, kích thước các hộp. Dùng chung cho Diagram và npm run check. */
+/** Diagram scene layout: box positions and sizes. Shared by Diagram and npm run check. */
 export const diagramLayout = (n: number, hasTimeline: boolean, hasNote: boolean) => {
   const top = STAGE.y + (hasTimeline ? TIMELINE_HEIGHT + 30 : 20);
   const noteH = hasNote ? 120 : 0;

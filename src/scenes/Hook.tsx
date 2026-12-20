@@ -4,7 +4,7 @@ import { formatCompact, formatFull } from "../lib/format";
 import { COLORS, FONTS, STAGE } from "../theme";
 import type { HookScene } from "../types";
 
-/** Hook 3 giây: con số đếm chạy thật nhanh tới giá trị cuối. */
+/** 3-second hook: a number rapidly counts up to its final value. */
 export const Hook: React.FC<{ scene: HookScene }> = ({ scene }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -18,7 +18,7 @@ export const Hook: React.FC<{ scene: HookScene }> = ({ scene }) => {
   const value = from + (counter.to - from) * progress;
   const fmt = counter.format === "full" ? formatFull : formatCompact;
   const label = `${counter.prefix ?? ""}${fmt(value)}${counter.suffix ?? ""}`;
-  // Chiều rộng cố định theo giá trị cuối để chữ không nhảy khi đếm.
+  // Width is fixed from the final value so the text doesn't jump while counting.
   const finalLabel = `${counter.prefix ?? ""}${fmt(counter.to)}${counter.suffix ?? ""}`;
   const fontSize = Math.min(190, STAGE.width / (finalLabel.length * 0.62));
   const color = counter.tone === "error" ? COLORS.error : COLORS.accent;

@@ -11,15 +11,15 @@ const subOf = (b: BoxSpec) => (typeof b === "string" ? undefined : b.sub);
 const iconOf = (b: BoxSpec) => (typeof b === "string" ? undefined : b.icon);
 
 /**
- * Sơ đồ hộp xếp dọc + mũi tên, chấm dữ liệu chạy giữa các hộp.
- * `error` làm hộp chuyển đỏ, `highlight` khoanh tròn hộp (nguyên nhân gốc).
- * `continued` = cảnh trước có cùng sơ đồ, nên không chạy lại hiệu ứng xuất hiện.
+ * Diagram of vertically stacked boxes + arrows, with data dots flowing between boxes.
+ * `error` turns a box red, `highlight` circles a box (the root cause).
+ * `continued` = the previous scene has the same diagram, so the entrance animation isn't replayed.
  */
 export const Diagram: React.FC<{
   scene: DiagramScene;
   continued: boolean;
   prevActive: number | null;
-  /** Lỗi của cảnh trước; trùng thì hộp đỏ sẵn, không nháy lại. */
+  /** The previous scene's error; if it matches, the box starts red and doesn't flash again. */
   prevError: string | null;
 }> = ({ scene, continued, prevActive, prevError }) => {
   const frame = useCurrentFrame();
@@ -60,7 +60,7 @@ export const Diagram: React.FC<{
         {boxes.slice(0, -1).map((_, i) => {
           const yA = boxY(i) + boxH;
           const yB = boxY(i + 1);
-          // Mũi tên đi ra từ hộp lỗi (hoặc sau nó) chuyển đỏ: dữ liệu sai lan xuống.
+          // Arrows leaving the error box (or below it) turn red: the bad data propagates downstream.
           const bad = errorIdx >= 0 && i >= errorIdx;
           const color = bad ? interpolateHex(COLORS.panelBorder, COLORS.error, errT) : COLORS.panelBorder;
           const dotColor = bad && errT > 0.5 ? COLORS.error : COLORS.accent;
@@ -98,7 +98,7 @@ export const Diagram: React.FC<{
         const icon = iconOf(b);
         const errMix = isErr ? errT : 0;
         const iconColor = errMix > 0 ? interpolateHex(COLORS.accent, COLORS.error, errMix) : COLORS.accent;
-        // Nhãn dài thì thu nhỏ hoặc xuống dòng cho vừa khung; nhãn ngắn giữ nguyên cỡ chuẩn.
+        // Long labels shrink or wrap to fit the box; short labels keep the standard size.
         const fit = boxTextFit({ label: labelOf(b), sub, icon: !!icon, boxW, boxH });
         const badge = fit.badge;
         const text = (
@@ -150,7 +150,7 @@ export const Diagram: React.FC<{
               display: "flex",
               flexDirection: icon ? "row" : "column",
               alignItems: "center",
-              // Hộp có icon: icon sát lề trái để các hộp thẳng hàng; hộp không icon: chữ ở giữa.
+              // Boxes with an icon: icon hugs the left edge so boxes line up; boxes without one: centered text.
               justifyContent: icon ? "flex-start" : "center",
               gap: icon ? BOX_ICON_GAP : 4,
               padding: icon ? `0 ${BOX_PAD_X}px` : undefined,
@@ -198,7 +198,7 @@ export const Diagram: React.FC<{
   );
 };
 
-/** Vòng khoanh đỏ vẽ dần quanh điểm lỗi. */
+/** Red circle drawn progressively around the point of failure. */
 const Circle: React.FC<{ cx: number; cy: number; rx: number; ry: number }> = ({ cx, cy, rx, ry }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -258,6 +258,6 @@ const interpolateHex = (a: string, b: string, t: number) => {
   const c = A.map((v, i) => Math.round(v + (B[i] - v) * t));
   return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
 };
-/** Phủ một lớp màu rgba lên nền theo mức t. */
+/** Overlays an rgba color layer on the base, scaled by t. */
 const blend = (base: string, overlay: string, t: number) =>
   t <= 0 ? base : `linear-gradient(${overlay.replace(/[\d.]+\)$/, (m) => `${parseFloat(m) * t})`)}, ${overlay.replace(/[\d.]+\)$/, (m) => `${parseFloat(m) * t})`)}), ${base}`;

@@ -21,8 +21,8 @@ const fetchJson = async <T,>(path: string): Promise<T | null> => {
 const exists = async (path: string) => (await fetch(staticFile(path), { method: "HEAD" })).ok;
 
 /**
- * Chọn file nhạc nền: `music` truyền vào nếu có ("none" = tắt), nếu không thì
- * episodes/<tập>/music.mp3, rồi music/default.mp3 (nhạc chung của kênh). Không có thì null.
+ * Pick the background music file: the given `music` if any ("none" = off), otherwise
+ * episodes/<episode>/music.mp3, then music/default.mp3 (the channel-wide track). null if none.
  */
 const resolveMusic = async (episode: string, music: string | null | undefined): Promise<string | null> => {
   if (music === null || music === "none") return null;
@@ -38,14 +38,14 @@ const resolveMusic = async (episode: string, music: string | null | undefined): 
 };
 
 /**
- * Nạp script.json, captions.json và voice.mp3 của tập rồi tính thời lượng:
- * lấy độ dài giọng đọc nếu có, nếu không thì lấy mốc cuối của kịch bản.
+ * Load the episode's script.json, captions.json and voice.mp3, then compute the duration:
+ * the voiceover length if present, otherwise the script's last timestamp.
  */
 const calculateMetadata: CalculateMetadataFunction<EpisodeProps> = async ({ props }) => {
   const dir = `episodes/${props.episode}`;
   const raw = await fetchJson<EpisodeScript>(`${dir}/script.json`);
   if (!raw) throw new Error(`Không tìm thấy public/${dir}/script.json`);
-  // Cảnh có "broll" được đổi thành nền video trỏ vào public/episodes/<tập>/broll/.
+  // Scenes with "broll" are turned into video backgrounds pointing at public/episodes/<episode>/broll/.
   const script = applyBroll(withSignature(raw), props.episode);
   const captions = await fetchJson<CaptionsFile>(`${dir}/captions.json`);
 
@@ -54,7 +54,7 @@ const calculateMetadata: CalculateMetadataFunction<EpisodeProps> = async ({ prop
   const hasVoice = head.ok;
   if (hasVoice) audioSeconds = await getAudioDurationInSeconds(staticFile(`${dir}/voice.mp3`));
 
-  // Đo độ dài các video nền và b-roll để lặp lại đúng nhịp.
+  // Measure background and b-roll video lengths so they loop correctly.
   const videoDurations: Record<string, number> = {};
   const videos = [script.background, ...script.scenes.map((s) => s.background)].filter(
     (b): b is { video: string; from?: number } => typeof b === "object" && !!b,
@@ -101,7 +101,7 @@ export const RemotionRoot: React.FC = () => (
     defaultProps={{ episode: "01-knight-capital" } as EpisodeProps}
     calculateMetadata={calculateMetadata}
   />
-  {/* Ảnh nhận diện fanpage: npm run brand */}
+  {/* Fanpage branding images: npm run brand */}
   <Still id="Avatar" component={Avatar} width={1080} height={1080} defaultProps={{ variant: "pulse" } as AvatarProps} />
   <Still id="Cover" component={Cover} width={COVER.width} height={COVER.height} defaultProps={{ showSafeArea: false } as CoverProps} />
   <Still id="YoutubeBanner" component={YoutubeBanner} width={YT_BANNER.width} height={YT_BANNER.height} defaultProps={{ showSafeArea: false } as YoutubeBannerProps} />

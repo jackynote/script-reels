@@ -6,8 +6,8 @@ import type { SignatureScene } from "../types";
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 /**
- * Signature của kênh: hộp đen có đèn ghi nhấp nháy, tên kênh, tagline gõ chữ,
- * rồi một vệt dấu chân chạy ra (dẫn vào phần bối cảnh).
+ * Channel signature: a black box with a blinking REC light, the channel name, a typed-out tagline,
+ * then a trail of footprints running off (leading into the context section).
  */
 export const Signature: React.FC<{ scene: SignatureScene; durationInFrames: number }> = ({ scene, durationInFrames }) => {
   const frame = useCurrentFrame();
@@ -23,7 +23,7 @@ export const Signature: React.FC<{ scene: SignatureScene; durationInFrames: numb
   const typed = Math.floor(interpolate(frame, [1.0 * fps, 2.4 * fps], [0, tagline.length], clamp));
   const cursorOn = Math.floor(frame / (fps / 2)) % 2 === 0;
 
-  // Dấu chân xuất hiện ở nửa sau cảnh, khi lời thoại tới "theo dấu chân".
+  // Footprints appear in the second half of the scene, when the narration reaches "theo dấu chân" (follow the footprints).
   const steps = 7;
   const trailStart = Math.max(2.4 * fps, durationInFrames * 0.55);
   const trailEnd = Math.max(trailStart + fps, durationInFrames - 0.4 * fps);
@@ -45,7 +45,7 @@ export const Signature: React.FC<{ scene: SignatureScene; durationInFrames: numb
         gap: 44,
       }}
     >
-      {/* Hộp đen */}
+      {/* Black box */}
       <div
         style={{
           position: "relative",
@@ -60,7 +60,7 @@ export const Signature: React.FC<{ scene: SignatureScene; durationInFrames: numb
           overflow: "hidden",
         }}
       >
-        {/* Vạch quét như đang đọc dữ liệu */}
+        {/* Scan line, as if reading data */}
         <div
           style={{
             position: "absolute",
@@ -116,7 +116,7 @@ export const Signature: React.FC<{ scene: SignatureScene; durationInFrames: numb
         </div>
       </div>
 
-      {/* Tên kênh */}
+      {/* Channel name */}
       <div
         style={{
           opacity: nameIn,
@@ -132,7 +132,7 @@ export const Signature: React.FC<{ scene: SignatureScene; durationInFrames: numb
         {name}
       </div>
 
-      {/* Tagline gõ chữ */}
+      {/* Typed-out tagline */}
       <div
         style={{
           minHeight: 50,
@@ -148,7 +148,7 @@ export const Signature: React.FC<{ scene: SignatureScene; durationInFrames: numb
         <span style={{ opacity: cursorOn ? 1 : 0 }}>_</span>
       </div>
 
-      {/* Vệt dấu chân */}
+      {/* Footprint trail */}
       <div style={{ display: "flex", gap: 34, height: 70, alignItems: "center" }}>
         {Array.from({ length: steps }, (_, i) => {
           const o = interpolate(trail - i, [0, 0.6], [0, 1], clamp);

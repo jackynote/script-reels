@@ -1,25 +1,25 @@
 /**
- * Ước lượng độ rộng chữ và chọn cỡ chữ cho nội dung hộp có chiều cao cố định (cảnh sơ đồ),
- * để nhãn dài không tràn ra khỏi khung. Không phụ thuộc Remotion: npm run check dùng chung.
+ * Estimate text width and pick font sizes for fixed-height box content (diagram scene),
+ * so long labels don't overflow the frame. No Remotion dependency: shared with npm run check.
  */
 
 /**
- * Độ rộng ký tự của Be Vietnam Pro ExtraBold (800), đơn vị 1/1000 em, đọc từ hmtx của
- * public/fonts/BeVietnamPro-ExtraBold.ttf. Ký tự thứ i trong SANS_800_CHARS có độ rộng SANS_800_WIDTHS[i].
+ * Glyph widths of Be Vietnam Pro ExtraBold (800), in 1/1000 em, read from the hmtx table of
+ * public/fonts/BeVietnamPro-ExtraBold.ttf. The i-th character of SANS_800_CHARS has width SANS_800_WIDTHS[i].
  */
 const SANS_800_CHARS = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝàáâãèéêìíòóôõùúýĂăĐđĨĩŨũƠơƯưẠạẢảẤấẦầẨẩẪẫẬậẮắẰằẲẳẴẵẶặẸẹẺẻẼẽẾếỀềỂểỄễỆệỈỉỊịỌọỎỏỐốỒồỔổỖỗỘộỚớỜờỞởỠỡỢợỤụỦủỨứỪừỬửỮữỰựỲỳỴỵỶỷỸỹ";
 const SANS_800_WIDTHS = [230,361,416,858,651,878,770,237,458,458,519,666,361,606,352,553,708,446,669,687,723,689,706,599,679,706,352,361,579,761,579,637,1023,780,721,781,758,649,647,793,740,301,499,728,650,900,754,829,690,828,726,677,698,742,758,1074,786,736,669,519,546,519,629,747,317,663,673,635,673,624,416,665,617,306,310,613,299,897,607,663,673,673,441,546,441,596,600,888,624,601,527,498,443,498,498,780,780,780,780,651,651,651,305,305,829,829,829,829,746,746,736,667,667,667,667,621,621,621,311,311,660,660,660,660,605,605,601,780,667,783,692,305,311,746,605,829,678,746,598,780,667,780,667,780,667,780,667,780,667,780,667,780,667,780,667,780,667,780,667,780,667,780,667,651,621,651,621,651,621,651,621,651,621,651,621,651,621,651,621,305,311,305,311,829,660,829,660,829,660,829,660,829,660,829,660,829,660,829,660,829,660,829,660,829,650,829,660,746,605,746,605,746,605,746,605,746,605,746,605,746,605,736,601,736,601,736,601,736,601];
 const SANS_800 = new Map<string, number>();
 [...SANS_800_CHARS].forEach((ch, i) => SANS_800.set(ch, SANS_800_WIDTHS[i] / 1000));
 
-/** Line-height "normal" của từng font (ascent + descent / unitsPerEm). */
+/** "normal" line-height of each font (ascent + descent / unitsPerEm). */
 export const LINE_HEIGHT = { sans: 1.265, mono: 1.32 } as const;
-/** Line-height khi nhãn phải xuống dòng, cho gọn. */
+/** Tighter line-height used when a label has to wrap. */
 export const WRAP_LINE_HEIGHT = 1.12;
 
 export type FitFont = "sans800" | "mono";
 
-/** Độ rộng (px) của chuỗi ở cỡ chữ fontSize. Ký tự lạ tính rộng hơn trung bình cho an toàn. */
+/** Width (px) of a string at fontSize. Unknown characters count wider than average, to be safe. */
 export const textWidth = (text: string, fontSize: number, font: FitFont): number => {
   let em = 0;
   for (const ch of text.normalize("NFC")) {
@@ -29,7 +29,7 @@ export const textWidth = (text: string, fontSize: number, font: FitFont): number
   return em * fontSize;
 };
 
-/** Số dòng khi ngắt theo từ trong độ rộng maxWidth (từ dài hơn cả dòng tính là tràn). */
+/** Line count when word-wrapping within maxWidth (a word longer than a whole line counts as overflow). */
 export const wrapLines = (text: string, fontSize: number, font: FitFont, maxWidth: number) => {
   const words = text.trim().split(/\s+/).filter(Boolean);
   const space = textWidth(" ", fontSize, font);
@@ -52,20 +52,20 @@ export const wrapLines = (text: string, fontSize: number, font: FitFont, maxWidt
 export type BoxTextFit = {
   labelSize: number;
   subSize: number;
-  /** Nhãn phải xuống dòng (đã giảm line-height). */
+  /** The label has to wrap (with reduced line-height). */
   labelWrap: boolean;
-  /** Cỡ nhãn so với cỡ chuẩn, 1 = không phải thu nhỏ. */
+  /** Label size relative to the base size, 1 = no shrinking needed. */
   scale: number;
-  /** Đã thu nhỏ tới mức tối thiểu mà vẫn không vừa (npm run check báo lỗi). */
+  /** Shrunk to the minimum and still doesn't fit (npm run check reports an error). */
   overflow: boolean;
 };
 
 /**
- * Chọn cỡ chữ cho nhãn + dòng phụ để vừa khung width × height.
- * Nhãn: giữ cỡ chuẩn trên một dòng → thu nhỏ dần (tới 78%) vẫn một dòng →
- * xuống tối đa hai dòng và thu nhỏ tiếp (tới 55%).
- * Dòng phụ chọn riêng: cỡ lớn nhất (không dưới 22px) vừa một dòng, không thì hai dòng.
- * Nhãn ngắn vừa sẵn thì trả nguyên cỡ chuẩn, giao diện không đổi.
+ * Pick font sizes for the label + subline to fit a width × height frame.
+ * Label: keep the base size on one line → shrink gradually (down to 78%) still on one line →
+ * wrap to at most two lines and keep shrinking (down to 55%).
+ * The subline is sized separately: the largest size (not below 22px) that fits on one line, otherwise two lines.
+ * A short label that already fits keeps the base size, so the look is unchanged.
  */
 export const fitBoxText = (opts: {
   label: string;
@@ -79,7 +79,7 @@ export const fitBoxText = (opts: {
   const { label, sub, width, height, labelSize: L0, subSize: S0, gap = 4 } = opts;
   const subMin = Math.min(S0, 22);
 
-  /** Cỡ dòng phụ: một dòng nếu được, không thì hai dòng; maxSize giới hạn khi cần nhường chỗ. */
+  /** Subline size: one line if possible, otherwise two; maxSize caps it when it has to make room. */
   const fitSub = (maxSize: number) => {
     if (!sub) return { size: S0, h: 0, ok: true, lines: 0 };
     for (const maxLines of [1, 2]) {
@@ -97,7 +97,7 @@ export const fitBoxText = (opts: {
     if (lab.overflow || lab.lines > maxLabelLines) return null;
     const labelWrap = lab.lines > 1;
     const labelH = lab.lines * labelSize * (labelWrap ? WRAP_LINE_HEIGHT : LINE_HEIGHT.sans);
-    // Dòng phụ không to hơn tỉ lệ của nhãn quá nhiều khi nhãn đã phải thu nhỏ.
+    // Once the label has shrunk, keep the subline from growing too far past the label's scale.
     const s = fitSub(Math.min(S0, Math.max(subMin, S0 * (scale + 0.1))));
     if (!s.ok || labelH + s.h > height) return null;
     return { labelSize, subSize: s.size, labelWrap, scale, overflow: false };
@@ -115,8 +115,8 @@ export const fitBoxText = (opts: {
 };
 
 /**
- * Cỡ chữ cho một hộp của cảnh sơ đồ (Diagram). Hộp là border-box: boxW × boxH đã gồm
- * viền 4px; hộp có icon còn trừ padding 28px hai bên, ô icon (badge) và khoảng cách 26px.
+ * Font sizes for one box of the diagram scene (Diagram). Boxes are border-box: boxW × boxH includes
+ * the 4px border; boxes with an icon also subtract 28px padding on each side, the icon badge and a 26px gap.
  */
 export const BOX_BORDER = 4;
 export const BOX_PAD_X = 28;
@@ -129,7 +129,7 @@ export const boxTextFit = (opts: { label: string; sub?: string; icon: boolean; b
   const fit = fitBoxText({
     label,
     sub,
-    // Chừa 3% cho sai số ước lượng (dấu tiếng Việt, kerning).
+    // Leave 3% headroom for estimation error (Vietnamese diacritics, kerning).
     width: textWidth * 0.97,
     height: boxH - BOX_BORDER * 2 - 6,
     labelSize: icon ? Math.min(48, boxH * 0.34) : Math.min(52, boxH * 0.38),

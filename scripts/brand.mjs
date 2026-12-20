@@ -1,5 +1,5 @@
-// Xuất avatar (3 phương án) và ảnh bìa fanpage ra out/brand/*.png
-// Cách dùng: npm run brand [thêm cờ của remotion still, ví dụ --browser-executable=...]
+// Exports the avatar (3 variants) and the fanpage cover image to out/brand/*.png
+// Usage: npm run brand [extra remotion still flags, e.g. --browser-executable=...]
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 

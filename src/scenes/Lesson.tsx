@@ -6,12 +6,12 @@ import type { ChecklistItem, LessonScene } from "../types";
 const itemText = (it: ChecklistItem) => (typeof it === "string" ? it : it.text);
 const itemIcon = (it: ChecklistItem) => (typeof it === "string" ? undefined : it.icon);
 
-/** Bài học cho dev: checklist hiện lần lượt, câu hỏi kéo bình luận ở cuối. */
+/** Lesson for devs: checklist items appear one by one, with a comment-bait question at the end. */
 export const Lesson: React.FC<{ scene: LessonScene; durationInFrames: number }> = ({ scene, durationInFrames }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const items = scene.visual.checklist.slice(0, 4);
-  // Checklist chiếm khoảng 55% đầu cảnh, câu hỏi hiện ở 60%.
+  // The checklist takes roughly the first 55% of the scene; the question appears at 60%.
   const step = Math.max(0.5 * fps, (durationInFrames * 0.55) / Math.max(items.length, 1));
   const qAt = Math.max(durationInFrames * 0.6, items.length * step);
   const q = spring({ frame: frame - qAt, fps, config: { damping: 14 } });

@@ -1,7 +1,7 @@
 import { AbsoluteFill } from "remotion";
 import { COLORS } from "../theme";
 
-/** Nền chung cho ảnh nhận diện: nền tối, lưới mờ, tối viền. */
+/** Shared backdrop for brand images: dark background, faint grid, vignette. */
 export const BrandBackdrop: React.FC<{ grid?: number; glow?: string }> = ({ grid = 54, glow = "50% 45%" }) => (
   <AbsoluteFill style={{ backgroundColor: COLORS.bg }}>
     <AbsoluteFill
@@ -15,7 +15,7 @@ export const BrandBackdrop: React.FC<{ grid?: number; glow?: string }> = ({ grid
   </AbsoluteFill>
 );
 
-/** Đường nhịp tim: phẳng (xanh) rồi một nhịp sự cố (đỏ) rồi trở lại phẳng. */
+/** Heartbeat line: flat (green), then one incident spike (red), then flat again. */
 export const heartbeatPath = (x0: number, x1: number, y: number, amp: number) => {
   const w = x1 - x0;
   const a = x0 + w * 0.38;

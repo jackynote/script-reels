@@ -1,5 +1,5 @@
 /**
- * Kiểm tra nhanh script.json trước khi tạo giọng (không tốn credit):
+ * Quick check of script.json before generating the voiceover (costs no credits):
  *   npm run check -- 01-knight-capital
  */
 import { ICON_NAMES, isIconName } from "../src/icons.ts";
@@ -23,7 +23,7 @@ const warns: string[] = [];
 const label = (b: BoxSpec) => (typeof b === "string" ? b : b.label);
 const WPS = 3.5;
 
-/** Báo tên icon không có trong src/icons.ts, kèm vài tên gần giống. */
+/** Reports icon names not found in src/icons.ts, with a few similar names. */
 const checkIcon = (at: string, where: string, name: unknown) => {
   if (name === undefined) return;
   if (isIconName(name)) return;
@@ -35,7 +35,7 @@ const checkIcon = (at: string, where: string, name: unknown) => {
   );
 };
 
-/** Báo thiếu file video (nền hoặc b-roll). Chỉ cảnh báo vì clip không nằm trên repo, máy khác có thể chưa có. */
+/** Reports a missing video file (background or b-roll). Only a warning, since clips aren't in the repo and another machine may not have them yet. */
 const checkVideoFile = (at: string, what: string, pathInPublic: string) => {
   if (!existsSync(join(process.cwd(), "public", pathInPublic)))
     warns.push(`${at}: chưa có ${what} public/${pathInPublic}, render sẽ báo lỗi cho tới khi đặt file vào.`);
@@ -79,7 +79,7 @@ s.scenes.forEach((sc, i) => {
     sc.visual.boxes.forEach((b) => typeof b !== "string" && checkIcon(at, `hộp "${b.label}"`, b.icon));
     if (labels.length === 0) errors.push(`${at}: boxes rỗng.`);
     if (labels.length > 5) warns.push(`${at}: chỉ vẽ 5 hộp đầu.`);
-    // Nhãn/dòng phụ dài: template tự thu nhỏ hoặc cho xuống dòng, báo để biết trước khi render.
+    // Long label/subline: the template shrinks or wraps it automatically; report it so you know before rendering.
     const shown = sc.visual.boxes.slice(0, 5);
     const { boxW, boxH } = diagramLayout(shown.length, !!sc.visual.timeline?.marks?.length, !!sc.visual.note);
     shown.forEach((b) => {

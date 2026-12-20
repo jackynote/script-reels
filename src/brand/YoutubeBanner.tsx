@@ -3,8 +3,8 @@ import { COLORS, FONTS } from "../theme";
 import { BrandBackdrop, heartbeatPath } from "./BrandBase";
 
 /**
- * Banner kênh YouTube 2560×1440. TV hiện cả ảnh, desktop chỉ hiện một dải ngang,
- * điện thoại chỉ hiện phần giữa: vùng chắc chắn hiện ở mọi nơi khoảng 1546×423 ở giữa.
+ * YouTube channel banner 2560×1440. TV shows the whole image, desktop only a horizontal strip,
+ * phones only the center: the area visible everywhere is roughly 1546×423 at the center.
  */
 export const YT_BANNER = { width: 2560, height: 1440 } as const;
 export const YT_SAFE = { x: 507, y: 508, width: 1546, height: 423 } as const;
@@ -50,7 +50,7 @@ export const YoutubeBanner: React.FC<YoutubeBannerProps> = ({ showSafeArea }) =>
   return (
     <AbsoluteFill style={{ fontFamily: FONTS.sans }}>
       <BrandBackdrop grid={64} glow="50% 50%" />
-      {/* log mờ ở hai bên, chỉ thấy rõ trên TV */}
+      {/* faint logs on both sides, only clearly visible on TV */}
       <AbsoluteFill
         style={{
           maskImage: "linear-gradient(90deg, black 0%, transparent 30%, transparent 70%, black 100%)",

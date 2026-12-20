@@ -1,8 +1,8 @@
-/** Định dạng số kiểu Việt Nam: dấu chấm phân cách nghìn, dấu phẩy thập phân. */
+/** Vietnamese number format: dot as thousands separator, comma as decimal separator. */
 export const formatFull = (n: number): string =>
   Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
-/** 440000000 -> "440 triệu", 1200000000 -> "1,2 tỷ". */
+/** 440000000 -> "440 triệu" (440 million), 1200000000 -> "1,2 tỷ" (1.2 billion). */
 export const formatCompact = (n: number): string => {
   const units: [number, string][] = [
     [1e9, "tỷ"],

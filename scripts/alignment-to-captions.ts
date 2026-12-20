@@ -1,14 +1,14 @@
 /**
- * Chuyển response /with-timestamps của ElevenLabs thành captions.json.
- * Dùng khi đã có response (ví dụ tạo giọng bằng tay, hoặc sửa script.json
- * mà không đổi lời thoại) để khỏi gọi API lại.
+ * Converts an ElevenLabs /with-timestamps response into captions.json.
+ * Use it when you already have a response (e.g. you generated the voiceover by hand,
+ * or edited script.json without changing the narration) to avoid calling the API again.
  *
- *   npm run captions -- 01-knight-capital                      # đọc tts-response.json trong thư mục tập
+ *   npm run captions -- 01-knight-capital                      # reads tts-response.json in the episode folder
  *   npm run captions -- 01-knight-capital path/to/response.json
  *
- * File đầu vào có thể là response đầy đủ ({ audio_base64, alignment, ... })
- * hoặc chỉ object alignment ({ characters, character_start_times_seconds, character_end_times_seconds }).
- * Lời thoại trong script.json phải khớp đúng văn bản đã gửi lên ElevenLabs.
+ * The input file can be the full response ({ audio_base64, alignment, ... })
+ * or just the alignment object ({ characters, character_start_times_seconds, character_end_times_seconds }).
+ * The narration in script.json must exactly match the text sent to ElevenLabs.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
