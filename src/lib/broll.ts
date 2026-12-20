@@ -34,22 +34,22 @@ export const applyBroll = (script: EpisodeScript, episode: string): EpisodeScrip
 export const brollProblems = (spec: unknown): string[] => {
   const out: string[] = [];
   if (typeof spec !== "string" && (typeof spec !== "object" || spec === null || Array.isArray(spec))) {
-    return [`broll phải là tên file ("ten-clip.mp4") hoặc object { "src": "ten-clip.mp4" }.`];
+    return [`broll must be a file name ("clip-name.mp4") or an object { "src": "clip-name.mp4" }.`];
   }
   const src = srcOf(spec as BrollSpec);
-  if (typeof src !== "string" || !src.trim()) return [`broll thiếu tên file (src).`];
+  if (typeof src !== "string" || !src.trim()) return [`broll is missing a file name (src).`];
   if (src.split(/[\\/]/).includes("..") || /^([a-z]+:|\/)/i.test(src)) {
-    out.push(`broll "${src}" phải là tên file trong thư mục ${BROLL_DIR}/ của tập, không dùng ".." hay đường dẫn tuyệt đối.`);
+    out.push(`broll "${src}" must be a file name inside the episode's ${BROLL_DIR}/ folder, without ".." or an absolute path.`);
   }
   const ext = src.slice(src.lastIndexOf(".")).toLowerCase();
   if (!(BROLL_EXTS as readonly string[]).includes(ext)) {
-    out.push(`broll "${src}" sai định dạng, chỉ nhận ${BROLL_EXTS.join(", ")}.`);
+    out.push(`broll "${src}" has an unsupported format, only ${BROLL_EXTS.join(", ")} are accepted.`);
   }
   if (typeof spec === "object") {
     const o = spec as Record<string, unknown>;
-    if (o.from !== undefined && !(typeof o.from === "number" && o.from >= 0)) out.push(`broll.from phải là số giây >= 0.`);
-    if (o.dim !== undefined && !(typeof o.dim === "number" && o.dim >= 0 && o.dim <= 1)) out.push(`broll.dim phải từ 0 đến 1.`);
-    if (o.blur !== undefined && !(typeof o.blur === "number" && o.blur >= 0)) out.push(`broll.blur phải là số px >= 0.`);
+    if (o.from !== undefined && !(typeof o.from === "number" && o.from >= 0)) out.push(`broll.from must be a number of seconds >= 0.`);
+    if (o.dim !== undefined && !(typeof o.dim === "number" && o.dim >= 0 && o.dim <= 1)) out.push(`broll.dim must be from 0 to 1.`);
+    if (o.blur !== undefined && !(typeof o.blur === "number" && o.blur >= 0)) out.push(`broll.blur must be a number of px >= 0.`);
   }
   return out;
 };

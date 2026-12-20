@@ -30,7 +30,7 @@ const flag = (name: string) => {
 };
 
 if (!slug) {
-  console.error("Cách dùng: npm run tts -- <slug-tập> [--model eleven_v3] [--dry-run]");
+  console.error("Usage: npm run tts -- <episode-slug> [--model eleven_v3] [--dry-run]");
   process.exit(1);
 }
 
@@ -40,10 +40,10 @@ const text = narrationOf(script);
 const model = flag("model") ?? process.env.ELEVENLABS_MODEL_ID ?? "eleven_v3";
 const voiceId = process.env.ELEVENLABS_VOICE_ID || SERIES_VOICE_ID;
 
-console.log(`Tập: ${script.title}`);
-console.log(`Giọng: ${voiceId} · Model: ${model} · ${text.length} ký tự`);
+console.log(`Episode: ${script.title}`);
+console.log(`Voice: ${voiceId} · Model: ${model} · ${text.length} characters`);
 if (!VI_MODELS.includes(model)) {
-  console.warn(`Cảnh báo: ${model} có thể không hỗ trợ tiếng Việt. Nên dùng: ${VI_MODELS.join(", ")}`);
+  console.warn(`Warning: ${model} may not support Vietnamese. Recommended: ${VI_MODELS.join(", ")}`);
 }
 
 if (args.includes("--dry-run")) {
@@ -53,7 +53,7 @@ if (args.includes("--dry-run")) {
 
 const apiKey = process.env.ELEVENLABS_API_KEY;
 if (!apiKey) {
-  console.error("Thiếu ELEVENLABS_API_KEY. Đặt trong biến môi trường hoặc file .env (xem .env.example).");
+  console.error("Missing ELEVENLABS_API_KEY. Set it as an environment variable or in a .env file (see .env.example).");
   process.exit(1);
 }
 
@@ -69,7 +69,7 @@ const res = await fetch(url, {
   body: JSON.stringify(body),
 });
 if (!res.ok) {
-  console.error(`ElevenLabs trả lỗi ${res.status}: ${await res.text()}`);
+  console.error(`ElevenLabs returned an error ${res.status}: ${await res.text()}`);
   process.exit(1);
 }
 const json = (await res.json()) as { audio_base64: string; alignment?: unknown };
@@ -79,7 +79,7 @@ writeFileSync(join(dir, "voice.mp3"), Buffer.from(json.audio_base64, "base64"));
 writeFileSync(join(dir, "tts-response.json"), JSON.stringify(json));
 const { out, captions } = writeCaptions(slug, json);
 
-console.log(`Đã lưu voice.mp3 (~${captions.durationInSeconds.toFixed(1)} giây) và ${out}`);
+console.log(`Saved voice.mp3 (~${captions.durationInSeconds.toFixed(1)} seconds) and ${out}`);
 captions.scenes.forEach((s, i) =>
-  console.log(`  Cảnh ${i + 1} (${script.scenes[i].type}): ${s.start.toFixed(2)}s → ${s.end.toFixed(2)}s`),
+  console.log(`  Scene ${i + 1} (${script.scenes[i].type}): ${s.start.toFixed(2)}s → ${s.end.toFixed(2)}s`),
 );

@@ -16,9 +16,9 @@ import { episodeDir, writeCaptions } from "./lib.ts";
 
 const [slug, input] = process.argv.slice(2);
 if (!slug) {
-  console.error("Cách dùng: npm run captions -- <slug-tập> [response.json]");
+  console.error("Usage: npm run captions -- <episode-slug> [response.json]");
   process.exit(1);
 }
 const path = input ?? join(episodeDir(slug), "tts-response.json");
 const { out, captions } = writeCaptions(slug, JSON.parse(readFileSync(path, "utf8")));
-console.log(`Đã ghi ${out}: ${captions.words.length} từ, ${captions.scenes.length} cảnh, ${captions.durationInSeconds}s`);
+console.log(`Wrote ${out}: ${captions.words.length} words, ${captions.scenes.length} scenes, ${captions.durationInSeconds}s`);

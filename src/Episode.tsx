@@ -45,7 +45,7 @@ export const Episode: React.FC<EpisodeProps> = ({ episode, script, captions, has
   if (!script || !timing) {
     return (
       <AbsoluteFill style={{ background: "#000", color: "#fff", fontSize: 40, padding: 80 }}>
-        Không đọc được public/episodes/{episode}/script.json
+        Could not read public/episodes/{episode}/script.json
       </AbsoluteFill>
     );
   }
@@ -64,7 +64,7 @@ export const Episode: React.FC<EpisodeProps> = ({ episode, script, captions, has
   return (
     <AbsoluteFill>
       {bgRuns.map((r, i) => (
-        <Sequence key={`bg${i}`} from={r.from} durationInFrames={Math.max(1, r.to - r.from)} name={`Nền: ${typeof r.spec === "string" ? r.spec : r.spec.video}`}>
+        <Sequence key={`bg${i}`} from={r.from} durationInFrames={Math.max(1, r.to - r.from)} name={`Background: ${typeof r.spec === "string" ? r.spec : r.spec.video}`}>
           <Background spec={r.spec} videoDurations={videoDurations} />
         </Sequence>
       ))}

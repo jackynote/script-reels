@@ -12,6 +12,14 @@ The animation code stays fixed here. Each new episode only needs you to **write 
 - Safe areas are left at the top, bottom and right edge for the Reels UI.
 - No third-party logos, screenshots or clips: every visual is drawn in code. Illustration icons are Lucide line icons (ISC), with no brand icons.
 
+## Demo
+
+A 45-second English tip video built on this template, with its own branding. The preview below runs at 2× speed without sound; click it to watch the full video.
+
+<p align="center">
+  <a href="public/demo/02-en-fewer-vs-less.mp4"><img src="public/demo/02-en-fewer-vs-less.gif" width="300" alt="Demo: fewer or less? A 45-second English tip video rendered with this template"></a>
+</p>
+
 ## Setup
 
 Requires Node.js 18 or later.

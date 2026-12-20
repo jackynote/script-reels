@@ -21,7 +21,7 @@ const isWin = process.platform === "win32";
 const [slug, ...args] = process.argv.slice(2);
 if (!slug || slug.startsWith("--")) {
   console.error(
-    "Cách dùng: npm run render -- <slug-tập> [--speed 1.25] [--music <file|none>] [--music-volume 0.12] [cờ của remotion render]",
+    "Usage: npm run render -- <episode-slug> [--speed 1.25] [--music <file|none>] [--music-volume 0.12] [remotion render flags]",
   );
   process.exit(1);
 }
@@ -38,7 +38,7 @@ for (let i = 0; i < args.length; i++) {
   } else if (a === flag) {
     own[flag] = args[++i];
     if (own[flag] === undefined || own[flag].startsWith("--")) {
-      console.error(`Thiếu giá trị cho ${flag}, ví dụ ${flag} ${OWN_FLAGS[flag]}`);
+      console.error(`Missing value for ${flag}, e.g. ${flag} ${OWN_FLAGS[flag]}`);
       process.exit(1);
     }
   } else {
@@ -49,18 +49,18 @@ let speed = own["--speed"] ?? null;
 if (speed !== null) {
   const n = Number(speed);
   if (!Number.isFinite(n) || n < 0.5 || n > 2) {
-    console.error(`--speed phải là số từ 0.5 đến 2.0 (nhận được: ${speed})`);
+    console.error(`--speed must be a number from 0.5 to 2.0 (got: ${speed})`);
     process.exit(1);
   }
   speed = n;
 }
 
 if (!existsSync(`public/episodes/${slug}/script.json`)) {
-  console.error(`Không thấy public/episodes/${slug}/script.json`);
+  console.error(`Not found: public/episodes/${slug}/script.json`);
   process.exit(1);
 }
 if (!existsSync(`public/episodes/${slug}/voice.mp3`)) {
-  console.warn("Chưa có voice.mp3: video sẽ không có tiếng, phụ đề dùng thời gian ước tính.");
+  console.warn("No voice.mp3 yet: the video will have no audio, and subtitles use estimated timings.");
 }
 
 // Background music: convert to a path inside public/ so Remotion can read it.
@@ -68,7 +68,7 @@ let musicVolume = null;
 if (own["--music-volume"] !== undefined) {
   musicVolume = Number(own["--music-volume"]);
   if (!Number.isFinite(musicVolume) || musicVolume < 0 || musicVolume > 1) {
-    console.error(`--music-volume phải là số từ 0 đến 1 (nhận được: ${own["--music-volume"]})`);
+    console.error(`--music-volume must be a number from 0 to 1 (got: ${own["--music-volume"]})`);
     process.exit(1);
   }
 }
@@ -81,7 +81,7 @@ if (musicArg === "none") {
   const candidates = [resolve(musicArg), resolve(publicDir, musicArg)];
   const file = candidates.find((f) => existsSync(f));
   if (!file) {
-    console.error(`Không thấy file nhạc nền: ${musicArg} (tìm cả trong public/)`);
+    console.error(`Background music file not found: ${musicArg} (also looked in public/)`);
     process.exit(1);
   }
   const rel = relative(publicDir, file);
@@ -98,8 +98,8 @@ if (musicArg === "none") {
 }
 console.log(
   music
-    ? `Nhạc nền: public/${music} (âm lượng ${musicVolume ?? 0.12})`
-    : "Không có nhạc nền" + (musicArg === "none" ? " (--music none)." : "."),
+    ? `Background music: public/${music} (volume ${musicVolume ?? 0.12})`
+    : "No background music" + (musicArg === "none" ? " (--music none)." : "."),
 );
 // Write props to a file to avoid JSON quoting issues on Windows.
 mkdirSync("out", { recursive: true });
@@ -129,15 +129,15 @@ const ffArgs = [
   fast,
 ];
 const hasFfmpeg = spawnSync("ffmpeg", ["-version"], { stdio: "ignore", shell: isWin }).status === 0;
-console.log(`\nĐang tạo bản ${speed}x: ${fast}${hasFfmpeg ? "" : " (dùng ffmpeg đi kèm Remotion)"}`);
+console.log(`\nCreating the ${speed}x version: ${fast}${hasFfmpeg ? "" : " (using the ffmpeg bundled with Remotion)"}`);
 const f = hasFfmpeg
   ? spawnSync("ffmpeg", ffArgs, { stdio: "inherit", shell: isWin })
   : spawnSync("npx", ["remotion", "ffmpeg", ...ffArgs], { stdio: "inherit", shell: isWin });
 if (f.status !== 0) {
   console.error(
-    `Không tạo được ${fast}. Bản render gốc vẫn ở ${output}.\n` +
-      "Kiểm tra ffmpeg: cài ffmpeg (macOS: brew install ffmpeg) hoặc chạy `npx remotion ffmpeg -version`.",
+    `Could not create ${fast}. The original render is still at ${output}.\n` +
+      "Check ffmpeg: install it (macOS: brew install ffmpeg) or run `npx remotion ffmpeg -version`.",
   );
   process.exit(f.status ?? 1);
 }
-console.log(`Xong: ${output} (gốc) và ${fast}`);
+console.log(`Done: ${output} (original) and ${fast}`);
