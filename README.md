@@ -51,7 +51,7 @@ Each scene has a `type`, a `section`, `text` (the narration) and `visual` (the p
 {
   "id": "02-bangladesh-bank",
   "title": "Episode title",
-  "unverified": true,            // true = draft; the video shows a "SỐ LIỆU CHƯA KIỂM CHỨNG" (unverified figures) banner
+  "unverified": true,            // true = draft; the video shows a "DRAFT · UNVERIFIED FIGURES" banner
   "background": "network",       // default background for the whole episode, see "Animated backgrounds"
   "scenes": [
     { "type": "hook", "section": "hook",
@@ -87,7 +87,7 @@ Each scene has a `type`, a `section`, `text` (the narration) and `visual` (the p
 | Scene | Field | Meaning |
 |---|---|---|
 | `hook` | `counter.to`, `from`, `prefix`, `suffix` | A number that counts up over 1.6 seconds |
-| | `counter.format` | `compact` (default, "460 triệu") or `full` ("460.000.000") |
+| | `counter.format` | `compact` (default, "460 million") or `full` ("460,000,000") |
 | | `counter.tone` | `error` to color it red when the number is a loss |
 | | `subline` | Small text under the number |
 | `diagram` | `boxes` | Up to 5 boxes, stacked vertically, joined by arrows |
@@ -129,7 +129,7 @@ Icons come from [Lucide](https://lucide.dev) (the `lucide-react` package, ISC li
 
 ### Channel signature
 
-Right after the hook, every episode automatically gets a scene greeting the audience: the channel name **HỘP ĐEN IT**, a typed-out tagline and a trail of footprints. Its narration is read in the voiceover and shown in the subtitles; you don't need to write it in `script.json`.
+Right after the hook, every episode automatically gets a scene greeting the audience: the channel name **BLACK BOX IT**, a typed-out tagline and a trail of footprints. Its narration is read in the voiceover and shown in the subtitles; you don't need to write it in `script.json`.
 
 - To change the channel name, tagline or greeting: edit `src/series.ts`, then run `npm run tts` again for the episodes you want to re-render.
 - To turn it off for one episode: add `"signature": false` at the top of `script.json`.
@@ -207,7 +207,7 @@ npm run check -- 02-bangladesh-bank
 
 Flags sentences of 20 words or more, a hook longer than about 3 seconds, a duration outside 60–90 seconds, `error`/`highlight` that don't match a box, an `icon` name that isn't in the icon set, unopened sources in an episode not marked `unverified`, and a `broll` with a bad format or a missing clip file (a warning only, since clips aren't in the repo; render fails if one is missing).
 
-Preview right away with `npm run dev` (without a voiceover, subtitles and timings use an estimate of about 3.5 syllables per second).
+Preview right away with `npm run dev` (without a voiceover, subtitles and timings use an estimate of about 2.5 words per second).
 
 ### 4. Generate the voiceover
 
@@ -216,8 +216,9 @@ npm run tts -- 02-bangladesh-bank --dry-run   # print the narration that would b
 npm run tts -- 02-bangladesh-bank             # call ElevenLabs
 ```
 
-- The series' fixed voice: `7S3KNdLDL7aRgBVRQb1z` (change it with `ELEVENLABS_VOICE_ID`).
-- Default model `eleven_v3`. Change it with `--model eleven_flash_v2_5` or `ELEVENLABS_MODEL_ID`. Multilingual v2 does not support Vietnamese.
+- Default voice: `JBFqnCBsd6RMkjVDRZzb` ("George", one of ElevenLabs' default English voices). Change it with `ELEVENLABS_VOICE_ID`.
+- Default model `eleven_v3`. Change it with `--model eleven_flash_v2_5` or `ELEVENLABS_MODEL_ID`.
+- Default language English. For another language, use `--language vi` or `ELEVENLABS_LANGUAGE` (passed as `language_code` to the v2.5 models). Multilingual v2 does not support Vietnamese.
 - The script calls the `POST /v1/text-to-speech/{voice_id}/with-timestamps` endpoint, joins all scenes' narration into one reading, then writes to the episode folder:
   - `voice.mp3`: the voiceover.
   - `captions.json`: each word with its timing, plus each scene's start/end.
@@ -308,11 +309,11 @@ public/
 
 Defined in `src/theme.ts` (`SAFE`): top 220 px, bottom 420 px, left 72 px, right 150 px. Subtitles sit just above the bottom area. If you run an episode as an ad, Meta recommends leaving about 35% at the bottom: raise `bottom` to about 670.
 
-## Sample episode
+## Sample episodes
 
-`public/episodes/01-knight-capital` is a **draft for test renders**. Its figures (460 million dollars, 45 minutes, 8 servers, the timestamps, "millions of orders") are placeholders and **not verified**. Check them against the SEC filings before publishing, then remove `"unverified": true`.
-
-`public/episodes/03-travel-hoi-an` is a demo outside the incident format: a 3-day travel itinerary for Hội An in English. It turns off the channel signature (`"signature": false`) and sets its own `sectionLabels`. Its narration has about 156 words, roughly 60 seconds read aloud; `npm run check` estimates duration at Vietnamese speaking speed, so it reports about 45 s.
+- `public/episodes/01-knight-capital` and `public/episodes/02-bangladesh-bank` are incident episodes, with their sources listed in `script.json`. Check the figures against those sources before publishing anything based on them.
+- `public/episodes/03-travel-hoi-an` is a demo outside the incident format: a 3-day travel itinerary for Hoi An (about 60 seconds). It turns off the channel signature (`"signature": false`) and sets its own `sectionLabels`.
+- The sample episodes ship without a voiceover. Run `npm run tts -- <slug>` to generate `voice.mp3` and `captions.json`, then `npm run render -- <slug>`.
 
 ## Other commands
 

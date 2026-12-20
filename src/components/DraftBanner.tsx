@@ -18,6 +18,6 @@ export const DraftBanner: React.FC = () => (
       letterSpacing: 1,
     }}
   >
-    BẢN NHÁP · SỐ LIỆU CHƯA KIỂM CHỨNG
+    DRAFT · UNVERIFIED FIGURES
   </div>
 );

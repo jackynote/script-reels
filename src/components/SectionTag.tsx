@@ -2,7 +2,7 @@ import { useCurrentFrame, useVideoConfig } from "remotion";
 import { COLORS, CONTENT, FONTS, SECTION_LABELS } from "../theme";
 import type { SectionName } from "../types";
 
-/** Small terminal-prompt-style label: "> DIỄN BIẾN_" (what happened) */
+/** Small terminal-prompt-style label: "> WHAT HAPPENED_" */
 export const SectionTag: React.FC<{ section?: SectionName; labels?: Partial<Record<SectionName, string>> }> = ({
   section,
   labels,

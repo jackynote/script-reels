@@ -21,7 +21,8 @@ const s = readScript(slug);
 const errors: string[] = [];
 const warns: string[] = [];
 const label = (b: BoxSpec) => (typeof b === "string" ? b : b.label);
-const WPS = 3.5;
+/** Estimated speaking rate: about 2.5 words/second for English narration. */
+const WPS = 2.5;
 
 /** Reports icon names not found in src/icons.ts, with a few similar names. */
 const checkIcon = (at: string, where: string, name: unknown) => {

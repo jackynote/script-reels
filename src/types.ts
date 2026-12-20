@@ -62,12 +62,12 @@ export interface HookScene extends BaseScene {
       to: number;
       prefix?: string;
       suffix?: string;
-      /** "compact" = "440 triệu" (440 million), "full" = "440.000.000". Default compact. */
+      /** "compact" = "440 million", "full" = "440,000,000". Default compact. */
       format?: "compact" | "full";
       /** Color the number red when it is damage caused by the failure. Defaults to the accent color. */
       tone?: "accent" | "error";
     };
-    /** Small line of text below the number, e.g. "trong 45 phút" (in 45 minutes). */
+    /** Small line of text below the number, e.g. "in 45 minutes". */
     subline?: string;
     /** Large icon above the number (optional). */
     icon?: IconSpec;

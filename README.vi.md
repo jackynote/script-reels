@@ -51,7 +51,7 @@ Mỗi cảnh có `type`, `section`, `text` (lời thoại) và `visual` (hình).
 {
   "id": "02-bangladesh-bank",
   "title": "Tiêu đề tập",
-  "unverified": true,            // true = bản nháp, video có dải "SỐ LIỆU CHƯA KIỂM CHỨNG"
+  "unverified": true,            // true = bản nháp, video có dải "DRAFT · UNVERIFIED FIGURES"
   "background": "network",       // nền mặc định cả tập, xem mục "Nền chuyển động"
   "scenes": [
     { "type": "hook", "section": "hook",
@@ -87,7 +87,7 @@ Các trường của `visual`:
 | Cảnh | Trường | Ý nghĩa |
 |---|---|---|
 | `hook` | `counter.to`, `from`, `prefix`, `suffix` | Con số đếm chạy trong 1,6 giây |
-| | `counter.format` | `compact` (mặc định, "460 triệu") hoặc `full` ("460.000.000") |
+| | `counter.format` | `compact` (mặc định, "460 million") hoặc `full` ("460,000,000") |
 | | `counter.tone` | `error` để tô đỏ khi con số là thiệt hại |
 | | `subline` | Dòng chữ nhỏ dưới con số |
 | `diagram` | `boxes` | Tối đa 5 hộp, xếp dọc, nối bằng mũi tên |
@@ -129,7 +129,7 @@ Icon lấy từ [Lucide](https://lucide.dev) (gói `lucide-react`, giấy phép 
 
 ### Signature của kênh
 
-Ngay sau hook, mọi tập tự có một cảnh chào khán giả: tên kênh **HỘP ĐEN IT**, tagline gõ chữ và vệt dấu chân. Lời thoại đọc trong giọng và hiện trong phụ đề, không cần viết vào `script.json`.
+Ngay sau hook, mọi tập tự có một cảnh chào khán giả: tên kênh **BLACK BOX IT**, tagline gõ chữ và vệt dấu chân. Lời thoại đọc trong giọng và hiện trong phụ đề, không cần viết vào `script.json`.
 
 - Đổi tên kênh, tagline hoặc lời chào: sửa `src/series.ts`, rồi chạy lại `npm run tts` cho các tập cần render lại.
 - Tắt cho một tập: thêm `"signature": false` vào đầu `script.json`.
@@ -207,7 +207,7 @@ npm run check -- 02-bangladesh-bank
 
 Báo câu dài từ 20 từ trở lên, hook dài hơn khoảng 3 giây, thời lượng ngoài 60–90 giây, `error`/`highlight` không khớp hộp, tên `icon` không có trong bộ icon, nguồn chưa mở mà tập không đánh dấu `unverified`, `broll` sai định dạng hoặc chưa có file clip (chỉ cảnh báo, vì clip không nằm trên repo; render sẽ báo lỗi nếu thiếu).
 
-Xem trước ngay bằng `npm run dev` (chưa có giọng thì phụ đề và mốc thời gian dùng ước tính khoảng 3,5 âm tiết/giây).
+Xem trước ngay bằng `npm run dev` (chưa có giọng thì phụ đề và mốc thời gian dùng ước tính khoảng 2,5 từ/giây).
 
 ### 4. Tạo giọng đọc
 
@@ -216,8 +216,9 @@ npm run tts -- 02-bangladesh-bank --dry-run   # in lời thoại sẽ gửi đi
 npm run tts -- 02-bangladesh-bank             # gọi ElevenLabs
 ```
 
-- Giọng cố định của series: `7S3KNdLDL7aRgBVRQb1z` (đổi được qua `ELEVENLABS_VOICE_ID`).
-- Model mặc định `eleven_v3`. Đổi bằng `--model eleven_flash_v2_5` hoặc `ELEVENLABS_MODEL_ID`. Multilingual v2 không hỗ trợ tiếng Việt.
+- Giọng mặc định: `JBFqnCBsd6RMkjVDRZzb` ("George", một giọng tiếng Anh có sẵn của ElevenLabs). Đổi được qua `ELEVENLABS_VOICE_ID`.
+- Model mặc định `eleven_v3`. Đổi bằng `--model eleven_flash_v2_5` hoặc `ELEVENLABS_MODEL_ID`.
+- Ngôn ngữ mặc định là tiếng Anh. Muốn đọc tiếng Việt thì dùng `--language vi` hoặc `ELEVENLABS_LANGUAGE` (gửi kèm `language_code` cho các model v2.5). Multilingual v2 không hỗ trợ tiếng Việt.
 - Script gọi endpoint `POST /v1/text-to-speech/{voice_id}/with-timestamps`, nối lời thoại các cảnh thành một bài đọc, rồi ghi ra thư mục tập:
   - `voice.mp3`: giọng đọc.
   - `captions.json`: từng từ kèm thời gian + mốc bắt đầu/kết thúc từng cảnh.
@@ -310,9 +311,9 @@ Khai báo trong `src/theme.ts` (`SAFE`): trên 220 px, dưới 420 px, trái 72 
 
 ## Tập mẫu
 
-`public/episodes/01-knight-capital` là **bản nháp để render thử**. Số liệu trong đó (460 triệu đô, 45 phút, 8 server, các mốc giờ, "hàng triệu lệnh") là placeholder, **chưa kiểm chứng**. Phải đối chiếu với hồ sơ SEC trước khi đăng, rồi bỏ `"unverified": true`.
-
-`public/episodes/03-travel-hoi-an` là bản demo ngoài khuôn sự cố: lịch trình du lịch Hội An 3 ngày bằng tiếng Anh. Tập này tắt cảnh chào của kênh (`"signature": false`) và tự đặt `sectionLabels`. Lời thoại khoảng 156 từ, đọc mất khoảng 60 giây; `npm run check` ước tính theo tốc độ đọc tiếng Việt nên báo khoảng 45 giây.
+- `public/episodes/01-knight-capital` và `public/episodes/02-bangladesh-bank` là các tập về sự cố, nguồn ghi trong `script.json`. Hãy đối chiếu số liệu với các nguồn đó trước khi đăng nội dung dựa trên chúng.
+- `public/episodes/03-travel-hoi-an` là bản demo ngoài khuôn sự cố: lịch trình du lịch Hội An 3 ngày (khoảng 60 giây). Tập này tắt cảnh chào của kênh (`"signature": false`) và tự đặt `sectionLabels`.
+- Các tập mẫu không kèm giọng đọc. Chạy `npm run tts -- <slug>` để tạo `voice.mp3` và `captions.json`, rồi `npm run render -- <slug>`.
 
 ## Lệnh khác
 

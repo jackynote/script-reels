@@ -23,7 +23,7 @@ export const Signature: React.FC<{ scene: SignatureScene; durationInFrames: numb
   const typed = Math.floor(interpolate(frame, [1.0 * fps, 2.4 * fps], [0, tagline.length], clamp));
   const cursorOn = Math.floor(frame / (fps / 2)) % 2 === 0;
 
-  // Footprints appear in the second half of the scene, when the narration reaches "theo dấu chân" (follow the footprints).
+  // Footprints appear in the second half of the scene, when the narration reaches "follow my footsteps".
   const steps = 7;
   const trailStart = Math.max(2.4 * fps, durationInFrames * 0.55);
   const trailEnd = Math.max(trailStart + fps, durationInFrames - 0.4 * fps);

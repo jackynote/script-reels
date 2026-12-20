@@ -1,6 +1,6 @@
 {
   "id": "03-travel-hoi-an",
-  "title": "3 days in Hội An",
+  "title": "3 days in Hoi An",
   "unverified": false,
   "signature": false,
   "background": "aurora",
@@ -15,12 +15,12 @@
     {
       "type": "hook",
       "section": "hook",
-      "text": "Three days in Hoi An. Here is how to spend them.",
+      "text": "Three days in Hoi An. Here's the plan.",
       "background": "grid",
       "visual": {
         "counter": { "to": 3, "suffix": " days" },
         "icon": "map-pin",
-        "subline": "Hội An · central Vietnam"
+        "subline": "Hoi An · central Vietnam"
       }
     },
     {
@@ -30,8 +30,8 @@
       "visual": {
         "boxes": [
           { "label": "Da Nang", "sub": "Fly in here", "icon": "plane" },
-          { "label": "Hội An", "sub": "UNESCO old town", "icon": "map-pin" },
-          { "label": "An Bàng", "sub": "Nearby beach", "icon": "waves" }
+          { "label": "Hoi An", "sub": "UNESCO old town", "icon": "map-pin" },
+          { "label": "An Bang", "sub": "Nearby beach", "icon": "waves" }
         ]
       }
     },
@@ -43,7 +43,7 @@
         "boxes": [
           { "label": "Old town walk", "sub": "Go early", "icon": "sun" },
           { "label": "Covered Bridge", "sub": "Wooden, with a pagoda", "icon": "landmark" },
-          { "label": "Lantern boat", "sub": "Thu Bồn River at dusk", "icon": "sailboat" }
+          { "label": "Lantern boat", "sub": "Thu Bon River at dusk", "icon": "sailboat" }
         ],
         "timeline": { "marks": ["DAY 1", "DAY 2", "DAY 3"], "active": 0 }
       }
@@ -55,7 +55,7 @@
       "visual": {
         "boxes": [
           { "label": "Bike ride", "sub": "Past the rice fields", "icon": "bike" },
-          { "label": "Beach time", "sub": "An Bàng", "icon": "waves" },
+          { "label": "Beach time", "sub": "An Bang", "icon": "waves" },
           { "label": "Tailor shop", "sub": "Made to measure", "icon": "store" }
         ],
         "timeline": { "marks": ["DAY 1", "DAY 2", "DAY 3"], "active": 1 }
@@ -67,7 +67,7 @@
       "text": "Day three: visit the temple towers of My Son, about an hour away. Learn a local dish at a cooking class. End at the night market.",
       "visual": {
         "boxes": [
-          { "label": "Mỹ Sơn", "sub": "Cham temple towers", "icon": "mountain" },
+          { "label": "My Son", "sub": "Cham temple towers", "icon": "mountain" },
           { "label": "Cooking class", "sub": "Start at the market", "icon": "utensils" },
           { "label": "Night market", "sub": "Lanterns, street food", "icon": "lamp" }
         ],
@@ -82,7 +82,7 @@
         "boxes": [
           { "label": "Old town walk", "sub": "Go early", "icon": "sun" },
           { "label": "Covered Bridge", "sub": "Wooden, with a pagoda", "icon": "landmark" },
-          { "label": "Lantern boat", "sub": "Thu Bồn River at dusk", "icon": "sailboat" }
+          { "label": "Lantern boat", "sub": "Thu Bon River at dusk", "icon": "sailboat" }
         ],
         "highlight": "Lantern boat",
         "flow": false,
@@ -95,9 +95,9 @@
       "text": "Before you go: try cao lau noodles, carry some cash, visit My Son early, and pack light clothes. Which day would you start with?",
       "visual": {
         "checklist": [
-          { "text": "Try cao lầu noodles", "icon": "utensils" },
+          { "text": "Try cao lau noodles", "icon": "utensils" },
           { "text": "Carry some cash", "icon": "banknote" },
-          { "text": "Visit Mỹ Sơn early", "icon": "sun" },
+          { "text": "Visit My Son early", "icon": "sun" },
           { "text": "Pack light clothes", "icon": "luggage" }
         ],
         "question": "Which day would you start with?"
@@ -108,5 +108,5 @@
     { "title": "UNESCO World Heritage Centre: Hoi An Ancient Town (property data)", "url": "https://whc.unesco.org/document/217504", "opened": true },
     { "title": "UNESCO World Heritage Centre: My Son Sanctuary (property data)", "url": "https://whc.unesco.org/document/217506", "opened": true }
   ],
-  "estimates": ["Travel times (Da Nang to Hội An, Hội An to Mỹ Sơn) are approximate"]
+  "estimates": ["Travel times (Da Nang to Hoi An, Hoi An to My Son) are approximate"]
 }

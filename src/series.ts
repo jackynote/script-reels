@@ -6,12 +6,12 @@ import type { EpisodeScript, SignatureScene } from "./types";
 
 export const SERIES = {
   /** Channel name shown large on the signature frame. */
-  name: "HỘP ĐEN IT",
+  name: "BLACK BOX IT",
   /** Small line of text below the channel name. */
-  tagline: "Sự thật luôn để lại dấu vết",
+  tagline: "Every incident leaves a trace",
   /** Signature narration, read right after the hook of every episode. */
   signature:
-    "Chào mừng bạn đến với Hộp Đen IT, nơi sự thật trong ngành công nghệ luôn để lại dấu vết và bị phơi bày. Nào, giờ thì cùng theo dấu chân của tôi nhé.",
+    "Welcome to Black Box IT, where the truth behind every tech incident leaves a trace. Now, follow my footsteps.",
 } as const;
 
 /**

@@ -41,9 +41,9 @@ export const FONTS = {
 } as const;
 
 export const SECTION_LABELS: Record<string, string> = {
-  hook: "SỰ CỐ",
-  context: "BỐI CẢNH",
-  events: "DIỄN BIẾN",
-  rootcause: "NGUYÊN NHÂN GỐC",
-  lesson: "BÀI HỌC",
+  hook: "INCIDENT",
+  context: "CONTEXT",
+  events: "WHAT HAPPENED",
+  rootcause: "ROOT CAUSE",
+  lesson: "LESSON",
 };

@@ -1,42 +1,42 @@
 {
   "id": "01-knight-capital",
-  "title": "Knight Capital: 45 phút mất hơn 460 triệu đô",
+  "title": "Knight Capital: Over 460 Million Dollars Lost in 45 Minutes",
   "unverified": false,
   "background": "network",
   "scenes": [
     {
       "type": "hook",
       "section": "hook",
-      "text": "45 phút. Mất hơn 460 triệu đô. Đó là thiệt hại từ một sự cố phần mềm tại Knight Capital năm 2012.",
+      "text": "45 minutes. Over 460 million dollars gone.",
       "visual": {
         "counter": {
           "to": 460000000,
           "prefix": "$",
           "tone": "error"
         },
-        "subline": "trong khoảng 45 phút"
+        "subline": "in about 45 minutes"
       },
       "background": "grid"
     },
     {
       "type": "diagram",
       "section": "context",
-      "text": "Knight Capital là một market maker lớn tại Mỹ. Trong giai đoạn 2011–2012, hoạt động của họ chiếm khoảng 10% tổng giao dịch cổ phiếu niêm yết tại Mỹ.",
+      "text": "Knight Capital was a major US market maker. In 2011 and 2012, it handled about 10% of all US listed stock trading.",
       "visual": {
         "boxes": [
-          "Khách hàng",
+          "Clients",
           {
             "label": "Knight Capital",
             "sub": "Market maker · ~10% trading volume"
           },
-          "Thị trường Mỹ"
+          "US Market"
         ]
       }
     },
     {
       "type": "diagram",
       "section": "context",
-      "text": "SMARS là hệ thống order router. Nó nhận lệnh, chia thành các child orders rồi gửi lên thị trường.",
+      "text": "SMARS was its order router. It took orders, split them into child orders, and sent them to the market.",
       "visual": {
         "boxes": [
           "Parent Orders",
@@ -51,7 +51,7 @@
     {
       "type": "diagram",
       "section": "events",
-      "text": "Năm 2012, Knight chuẩn bị code mới để tham gia Retail Liquidity Program của NYSE. Code được triển khai lên 8 server.",
+      "text": "In 2012, Knight prepared new code for the NYSE Retail Liquidity Program. The code was deployed to 8 servers.",
       "visual": {
         "boxes": [
           {
@@ -76,7 +76,7 @@
     {
       "type": "diagram",
       "section": "events",
-      "text": "Một technician đã bỏ sót server thứ 8. Không có người thứ hai kiểm tra lại toàn bộ quá trình triển khai.",
+      "text": "A technician missed the eighth server. No second person reviewed the whole deployment.",
       "visual": {
         "boxes": [
           {
@@ -102,7 +102,7 @@
     {
       "type": "diagram",
       "section": "events",
-      "text": "Server thứ 8 vẫn giữ Power Peg, một chức năng Knight đã ngừng sử dụng từ năm 2003 nhưng code vẫn còn trong production.",
+      "text": "Server 8 still had Power Peg. Knight stopped using that feature in 2003, but its code remained in production.",
       "visual": {
         "boxes": [
           {
@@ -120,7 +120,7 @@
     {
       "type": "diagram",
       "section": "events",
-      "text": "Vấn đề bắt đầu khi feature flag cũ được tái sử dụng cho chương trình RLP. Server chạy code cũ hiểu flag đó là lệnh kích hoạt Power Peg.",
+      "text": "The trouble started when an old feature flag was reused for RLP. Server 8, running old code, read that flag as a command to activate Power Peg.",
       "visual": {
         "boxes": [
           "RLP Feature Flag",
@@ -139,7 +139,7 @@
     {
       "type": "diagram",
       "section": "events",
-      "text": "Power Peg có logic đếm số cổ phiếu đã khớp bị di chuyển từ năm 2005. Code cũ không còn hoạt động như dự kiến.",
+      "text": "Power Peg's logic for counting filled shares had been moved in 2005. The old code no longer worked as intended.",
       "visual": {
         "boxes": [
           {
@@ -161,13 +161,13 @@
     {
       "type": "diagram",
       "section": "events",
-      "text": "Ngày 1/8/2012, NYSE mở cửa lúc 9:30 sáng. Server lỗi liên tục gửi child orders mà không nhận biết parent orders đã hoàn thành.",
+      "text": "On August 1, 2012, the NYSE opened at 9:30 AM. The faulty server kept sending child orders. It never saw that the parent orders were already filled.",
       "visual": {
         "boxes": [
           "Parent Orders",
           {
             "label": "Server 8",
-            "sub": "Power Peg · lặp child orders"
+            "sub": "Power Peg · repeating child orders"
           },
           "NYSE"
         ],
@@ -186,32 +186,32 @@
     {
       "type": "hook",
       "section": "impact",
-      "text": "Chỉ 212 lệnh khách hàng ban đầu đã tạo ra hàng triệu child orders, hơn 4 triệu executions và hơn 397 triệu cổ phiếu được giao dịch.",
+      "text": "Just 212 original customer orders produced millions of child orders. That meant over 4 million executions and over 397 million shares traded.",
       "visual": {
         "counter": {
           "to": 397000000,
           "prefix": ">",
           "tone": "error"
         },
-        "subline": "cổ phiếu giao dịch · từ 212 lệnh gốc"
+        "subline": "shares traded · from 212 original orders"
       }
     },
     {
       "type": "hook",
       "section": "events",
-      "text": "Điều đáng sợ hơn: trước khi thị trường mở cửa, hệ thống đã gửi 97 email cảnh báo liên quan đến Power Peg. Nhưng không ai xử lý chúng.",
+      "text": "Worse still, the system sent 97 warning emails about Power Peg before the market opened. Nobody acted on them.",
       "visual": {
         "counter": {
           "to": 97,
           "tone": "error"
         },
-        "subline": "Email cảnh báo trước giờ mở cửa"
+        "subline": "Warning emails before the open"
       }
     },
     {
       "type": "diagram",
       "section": "events",
-      "text": "Khi sự cố xảy ra, đội kỹ thuật cố gắng khắc phục trực tiếp trên production. Nhưng một lần rollback đã khiến tình hình tệ hơn.",
+      "text": "When the incident hit, engineers tried to fix it directly in production. But a rollback made things worse.",
       "visual": {
         "boxes": [
           {
@@ -233,7 +233,7 @@
     {
       "type": "diagram",
       "section": "events",
-      "text": "Khi code mới bị gỡ khỏi 7 server đang hoạt động đúng, chúng cũng kích hoạt Power Peg cũ. Sự cố không còn giới hạn ở một server.",
+      "text": "Removing the new code from the 7 healthy servers activated the old Power Peg there too. The problem was no longer limited to one server.",
       "visual": {
         "boxes": [
           {
@@ -251,7 +251,7 @@
     {
       "type": "diagram",
       "section": "events",
-      "text": "SMARS không có cơ chế tự động ngắt giao dịch phù hợp khi phát hiện hoạt động bất thường. Đội vận hành phải xử lý thủ công trong khi hệ thống tiếp tục tạo ra rủi ro.",
+      "text": "SMARS had no proper automatic kill switch for abnormal trading. Operators had to respond manually while the system kept creating risk.",
       "visual": {
         "boxes": [
           "SMARS",
@@ -270,7 +270,7 @@
     {
       "type": "hook",
       "section": "impact",
-      "text": "Sau khoảng 45 phút, Knight đã tích lũy các vị thế chứng khoán ngoài ý muốn. SEC ghi nhận thiệt hại hơn 460 triệu đô.",
+      "text": "After about 45 minutes, Knight had built up unwanted stock positions. The SEC recorded losses of over 460 million dollars.",
       "visual": {
         "counter": {
           "to": 460000000,
@@ -284,7 +284,7 @@
     {
       "type": "diagram",
       "section": "rootcause",
-      "text": "Đây không chỉ là một bug. Đó là sự kết hợp của nhiều thất bại: triển khai thiếu kiểm tra, dead code, feature flag không an toàn, cảnh báo bị bỏ qua và thiếu risk controls.",
+      "text": "This was not just one bug. It was several failures combined. Unverified deployment, dead code, an unsafe feature flag, ignored alerts, and missing risk controls.",
       "visual": {
         "boxes": [
           {
@@ -312,17 +312,17 @@
     {
       "type": "lesson",
       "section": "lesson",
-      "text": "Bài học không đơn giản là phải deploy tự động. Hệ thống production cần nhiều lớp bảo vệ độc lập.",
+      "text": "The lesson is not simply to automate deployment. Production systems need multiple independent layers of protection.",
       "visual": {
         "checklist": [
-          "Deployment verification: xác minh mọi server chạy đúng phiên bản",
-          "Legacy code management: loại bỏ dead code an toàn",
-          "Feature flag governance: không tái sử dụng flag thiếu kiểm soát",
-          "Monitoring and alerting: cảnh báo phải được xử lý",
-          "Automated risk controls: giới hạn và ngắt giao dịch bất thường",
-          "Incident response: có quy trình rollback và kill switch an toàn"
+          "Deployment verification: confirm every server runs the right version",
+          "Legacy code management: remove dead code safely",
+          "Feature flag governance: never reuse flags without control",
+          "Monitoring and alerting: alerts must be acted on",
+          "Automated risk controls: limit and halt abnormal trading",
+          "Incident response: safe rollback procedures and a kill switch"
         ],
-        "question": "Nếu một server chạy sai phiên bản, hệ thống của bạn có ngăn được thảm họa không?"
+        "question": "If one server ran the wrong version, could your system prevent disaster?"
       },
       "background": "aurora"
     }
