@@ -1,19 +1,19 @@
 import type { BackgroundSpec, BrollSpec, EpisodeScript } from "../types";
 
-/** Thư mục con chứa b-roll trong mỗi tập: public/episodes/<tập>/broll/. */
+/** Subfolder holding b-roll in each episode: public/episodes/<episode>/broll/. */
 export const BROLL_DIR = "broll";
-/** Định dạng video Remotion đọc được ổn định. */
+/** Video formats Remotion reads reliably. */
 export const BROLL_EXTS = [".mp4", ".mov", ".webm", ".m4v"] as const;
 export const BROLL_DIM = 0.55;
 export const BROLL_BLUR = 3;
 
 const srcOf = (spec: BrollSpec) => (typeof spec === "string" ? spec : spec?.src);
 
-/** Đường dẫn trong public/ của một clip b-roll. */
+/** Path under public/ of a b-roll clip. */
 export const brollPath = (episode: string, src: string) =>
   `episodes/${episode}/${BROLL_DIR}/${src.replace(/^\.?\/+/, "")}`;
 
-/** Đổi khai báo b-roll của cảnh thành nền video (cùng cơ chế với background.video). */
+/** Turn a scene's b-roll declaration into a video background (same mechanism as background.video). */
 export const brollToBackground = (episode: string, spec: BrollSpec): BackgroundSpec => {
   const o = typeof spec === "string" ? { src: spec } : spec;
   return {
@@ -24,13 +24,13 @@ export const brollToBackground = (episode: string, spec: BrollSpec): BackgroundS
   };
 };
 
-/** Gán nền video cho các cảnh có `broll`. Cảnh không khai báo giữ nguyên. */
+/** Assign video backgrounds to scenes with `broll`. Scenes without one are left unchanged. */
 export const applyBroll = (script: EpisodeScript, episode: string): EpisodeScript => ({
   ...script,
   scenes: script.scenes.map((s) => (s.broll ? { ...s, background: brollToBackground(episode, s.broll) } : s)),
 });
 
-/** Lỗi khai báo (không kiểm tra file có tồn tại hay không). Rỗng = hợp lệ. */
+/** Declaration errors (does not check whether the file exists). Empty = valid. */
 export const brollProblems = (spec: unknown): string[] => {
   const out: string[] = [];
   if (typeof spec !== "string" && (typeof spec !== "object" || spec === null || Array.isArray(spec))) {

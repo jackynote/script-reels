@@ -4,18 +4,18 @@ import { COLORS, FONTS, VIDEO } from "../theme";
 import type { BackgroundSpec } from "../types";
 
 /**
- * Nền chuyển động. Các kiểu vẽ bằng code (không dùng clip bên thứ ba):
- *  - "network": các node trôi chậm, nối dây, gói dữ liệu chạy trên dây
- *  - "grid":    lưới phối cảnh trôi về phía người xem
- *  - "logs":    các dòng log mờ cuộn lên như màn hình terminal
- *  - "aurora":  các mảng màu mờ chuyển động chậm, hợp phần bài học
- *  - "plain":   nền tối tĩnh
- * Hoặc video của bạn: { "video": "backgrounds/ten-file.mp4" } (đặt trong public/).
- * B-roll của cảnh ("broll" trong script.json) cũng đi qua đây dưới dạng nền video.
+ * Animated background. Code-drawn styles (no third-party clips):
+ *  - "network": slowly drifting nodes linked by wires, with data packets running along them
+ *  - "grid":    perspective grid drifting toward the viewer
+ *  - "logs":    faint log lines scrolling up like a terminal screen
+ *  - "aurora":  slow-moving soft color blobs, suited to the lesson section
+ *  - "plain":   static dark background
+ * Or your own video: { "video": "backgrounds/file-name.mp4" } (placed in public/).
+ * A scene's B-roll ("broll" in script.json) also goes through here as a video background.
  */
 export const Background: React.FC<{
   spec: BackgroundSpec;
-  /** Độ dài (giây) của các video nền, do calculateMetadata đo sẵn, để lặp video. */
+  /** Durations (seconds) of the background videos, pre-measured by calculateMetadata, used for looping. */
   videoDurations?: Record<string, number>;
 }> = ({ spec, videoDurations }) => {
   return (
@@ -37,7 +37,7 @@ export const Background: React.FC<{
       ) : spec === "aurora" ? (
         <AuroraBg />
       ) : null}
-      {/* Tối viền để chữ ở giữa luôn nổi */}
+      {/* Vignette so the centered text always stands out */}
       <AbsoluteFill
         style={{ background: "radial-gradient(ellipse at 45% 42%, transparent 35%, rgba(0,0,0,0.6) 100%)" }}
       />
@@ -45,13 +45,13 @@ export const Background: React.FC<{
   );
 };
 
-/** Số frame hiện dần khi đổi sang một nền video (tránh cắt cứng giữa các b-roll). */
+/** Fade-in frames when switching to a video background (avoids hard cuts between b-roll clips). */
 const VIDEO_FADE_FRAMES = 8;
 
 /**
- * Video nền lặp lại, tắt tiếng, làm mờ và tối để không tranh với nội dung.
- * Clip ngắn hơn đoạn nền thì lặp lại; dài hơn thì bị cắt khi hết đoạn (Sequence bên ngoài).
- * `from` (giây) bỏ qua phần đầu clip; mỗi vòng lặp cũng bắt đầu lại từ đó.
+ * Looping background video, muted, blurred and dimmed so it doesn't compete with the content.
+ * Clips shorter than the segment loop; longer ones are cut when the segment ends (outer Sequence).
+ * `from` (seconds) skips the start of the clip; each loop also restarts from there.
  */
 const VideoBg: React.FC<{ src: string; seconds?: number; dim: number; blur: number; from: number }> = ({
   src,
@@ -145,18 +145,18 @@ const GridBg: React.FC = () => {
   const horizon = 760;
   const rows = 16;
   const lines: React.ReactNode[] = [];
-  // Đường ngang: dồn dần về chân trời, trôi về phía người xem.
+  // Horizontal lines: bunching up toward the horizon, drifting toward the viewer.
   for (let i = 0; i < rows; i++) {
     const z = ((i + (t * 0.6) % 1) / rows);
     const y = horizon + Math.pow(z, 2.2) * (VIDEO.height - horizon + 400);
     lines.push(<line key={`h${i}`} x1={0} x2={VIDEO.width} y1={y} y2={y} stroke={COLORS.accent} strokeOpacity={0.08 + 0.32 * z} strokeWidth={2} />);
   }
-  // Đường dọc hội tụ về một điểm ở giữa chân trời.
+  // Vertical lines converging on a point at the center of the horizon.
   for (let i = -12; i <= 12; i++) {
     const xb = VIDEO.width / 2 + i * 220;
     lines.push(<line key={`v${i}`} x1={VIDEO.width / 2 + i * 8} y1={horizon} x2={xb} y2={VIDEO.height + 400} stroke={COLORS.accent} strokeOpacity={0.2} strokeWidth={2} />);
   }
-  // Lưới trần đối xứng phía trên, mờ hơn.
+  // Mirrored ceiling grid above, fainter.
   return (
     <AbsoluteFill>
       <svg width={VIDEO.width} height={VIDEO.height} style={{ position: "absolute" }}>
@@ -179,7 +179,7 @@ const GridBg: React.FC = () => {
   );
 };
 
-/** Mẫu log chung chung, không chứa lệnh hay mã khai thác. */
+/** Generic log templates, with no commands or exploit code. */
 const LOG_TEMPLATES = [
   "GET /api/orders 200 {n}ms",
   "POST /v1/payments 201 {n}ms",
@@ -250,7 +250,7 @@ const AuroraBg: React.FC = () => {
   );
 };
 
-/** Viền đỏ nhịp chậm khi cảnh đang có lỗi (đỏ chỉ dành cho lỗi). */
+/** Slowly pulsing red vignette while the scene shows an error (red is reserved for errors). */
 export const AlarmVignette: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();

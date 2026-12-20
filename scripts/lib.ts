@@ -12,11 +12,11 @@ export const readScript = (slug: string): EpisodeScript => {
   return withSignature(JSON.parse(readFileSync(p, "utf8")) as EpisodeScript);
 };
 
-/** Đã gồm cảnh signature tự chèn (xem src/series.ts). */
-/** Các cảnh được nối bằng một khoảng trắng thành một bài đọc liền mạch. */
+/** Already includes the auto-inserted signature scene (see src/series.ts). */
+/** Scenes are joined with a single space into one continuous narration. */
 export const narrationOf = (script: EpisodeScript) => script.scenes.map((s) => s.text.trim()).join(" ");
 
-/** Nhận response đầy đủ của /with-timestamps, hoặc chỉ object alignment. */
+/** Accepts the full /with-timestamps response, or just the alignment object. */
 export const pickAlignment = (json: any): ElevenLabsAlignment => {
   const a = json?.alignment ?? (json?.characters ? json : null);
   if (!a?.characters) {

@@ -1,18 +1,18 @@
-// Render một tập: npm run render -- 01-knight-capital [--speed 1.25] [--music <file|none>] [--music-volume 0.12]
-//                 [thêm cờ của remotion render]
+// Render an episode: npm run render -- 01-knight-capital [--speed 1.25] [--music <file|none>] [--music-volume 0.12]
+//                    [extra remotion render flags]
 //
-// --speed <số>  sau khi render xong, tạo thêm out/<slug>-<số>x.mp4 chạy nhanh (hoặc chậm) hơn,
-//               hình và tiếng cùng tốc độ, tiếng giữ nguyên cao độ. File render gốc vẫn giữ.
-//               Nhận từ 0.5 đến 2.0. Dùng ffmpeg trên máy; nếu không có thì dùng ffmpeg đi kèm Remotion.
-//               Nhạc nền nằm sẵn trong file render nên cũng nhanh theo.
+// --speed <n>   after rendering, also create out/<slug>-<n>x.mp4 that plays faster (or slower);
+//               video and audio change speed together, audio keeps its pitch. The original render is kept.
+//               Accepts 0.5 to 2.0. Uses the system ffmpeg; falls back to the ffmpeg bundled with Remotion.
+//               Background music is already baked into the render, so it speeds up too.
 //
-// Nhạc nền (chạy nhỏ dưới giọng đọc, fade vào/ra, tự lặp, tự cắt khi hết video):
-//   không ghi cờ      tự dùng public/episodes/<slug>/music.mp3, nếu không có thì public/music/default.mp3,
-//                     không có file nào thì render không nhạc như cũ.
-//   --music <file>    chọn file khác: đường dẫn trong public/ (music/abc.mp3) hoặc file bất kỳ trên máy
-//                     (được chép tạm vào public/.music-cache/, đã gitignore).
-//   --music none      tắt nhạc nền.
-//   --music-volume x  âm lượng 0..1, mặc định 0.12.
+// Background music (plays quietly under the voiceover, fades in/out, loops, cut off when the video ends):
+//   no flag           uses public/episodes/<slug>/music.mp3, else public/music/default.mp3;
+//                     if neither exists, renders without music as before.
+//   --music <file>    pick another file: a path inside public/ (music/abc.mp3) or any file on disk
+//                     (copied temporarily into public/.music-cache/, which is gitignored).
+//   --music none      disable background music.
+//   --music-volume x  volume 0..1, default 0.12.
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { basename, isAbsolute, relative, resolve } from "node:path";
@@ -26,7 +26,7 @@ if (!slug || slug.startsWith("--")) {
   process.exit(1);
 }
 
-// Tách các cờ của script này ra khỏi các cờ chuyển cho remotion render.
+// Separate this script's own flags from the flags passed through to remotion render.
 const OWN_FLAGS = { "--speed": "1.25", "--music": "music/default.mp3", "--music-volume": "0.12" };
 const own = {};
 const rest = [];
@@ -63,7 +63,7 @@ if (!existsSync(`public/episodes/${slug}/voice.mp3`)) {
   console.warn("Chưa có voice.mp3: video sẽ không có tiếng, phụ đề dùng thời gian ước tính.");
 }
 
-// Nhạc nền: đổi thành đường dẫn trong public/ để Remotion đọc được.
+// Background music: convert to a path inside public/ so Remotion can read it.
 let musicVolume = null;
 if (own["--music-volume"] !== undefined) {
   musicVolume = Number(own["--music-volume"]);
@@ -72,7 +72,7 @@ if (own["--music-volume"] !== undefined) {
     process.exit(1);
   }
 }
-let music = null; // null = không có nhạc
+let music = null; // null = no music
 const musicArg = own["--music"];
 if (musicArg === "none") {
   music = null;
@@ -88,7 +88,7 @@ if (musicArg === "none") {
   if (rel && !rel.startsWith("..") && !isAbsolute(rel)) {
     music = rel.split("\\").join("/");
   } else {
-    // File nằm ngoài public/: chép tạm vào public/.music-cache/ (đã gitignore).
+    // File is outside public/: copy it temporarily into public/.music-cache/ (gitignored).
     mkdirSync("public/.music-cache", { recursive: true });
     copyFileSync(file, `public/.music-cache/${basename(file)}`);
     music = `.music-cache/${basename(file)}`;
@@ -101,7 +101,7 @@ console.log(
     ? `Nhạc nền: public/${music} (âm lượng ${musicVolume ?? 0.12})`
     : "Không có nhạc nền" + (musicArg === "none" ? " (--music none)." : "."),
 );
-// Ghi props ra file để tránh lỗi trích dẫn JSON trên Windows.
+// Write props to a file to avoid JSON quoting issues on Windows.
 mkdirSync("out", { recursive: true });
 const propsFile = `out/${slug}.props.json`;
 writeFileSync(
@@ -117,7 +117,7 @@ const r = spawnSync(
 if (r.status !== 0) process.exit(r.status ?? 1);
 if (speed === null || speed === 1) process.exit(0);
 
-// Đổi tốc độ file đã render: setpts cho hình, atempo cho tiếng (giữ cao độ).
+// Change the speed of the rendered file: setpts for video, atempo for audio (keeps pitch).
 const fast = `out/${slug}-${speed}x.mp4`;
 const ffArgs = [
   "-y", "-i", output,

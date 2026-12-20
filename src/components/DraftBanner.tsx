@@ -1,6 +1,6 @@
 import { COLORS, FONTS, SAFE, VIDEO } from "../theme";
 
-/** Dải cảnh báo cho bản nháp có số liệu chưa kiểm chứng. */
+/** Warning strip for drafts containing unverified figures. */
 export const DraftBanner: React.FC = () => (
   <div
     style={{

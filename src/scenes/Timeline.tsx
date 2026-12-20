@@ -4,7 +4,7 @@ import { COLORS, FONTS, STAGE } from "../theme";
 
 export { TIMELINE_HEIGHT };
 
-/** Thanh mốc thời gian phía trên khung, mốc đang diễn ra sáng lên. */
+/** Timeline bar of time points above the frame; the current point lights up. */
 export const Timeline: React.FC<{ marks: string[]; active: number; animate: boolean }> = ({
   marks,
   active,

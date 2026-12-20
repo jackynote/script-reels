@@ -1,3 +1,3 @@
-Đặt nhạc nền chung của kênh ở đây với tên `default.mp3`: mọi tập không có `music.mp3` riêng sẽ dùng file này.
-Nhạc riêng cho một tập: `public/episodes/<tập>/music.mp3`. Các file nhạc trong thư mục này đã gitignore.
-Chỉ dùng nhạc bạn có quyền dùng (tự làm, mua giấy phép, hoặc thư viện miễn phí bản quyền cho video).
+Put the channel's shared background music here, named `default.mp3`: every episode without its own `music.mp3` uses this file.
+Music for a single episode: `public/episodes/<episode>/music.mp3`. Music files in this folder are gitignored.
+Only use music you have the right to use (your own, licensed, or a royalty-free library for video).

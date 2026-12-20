@@ -1,6 +1,6 @@
 /**
- * Vẽ bảng tra toàn bộ icon dùng được trong script.json ra docs/icons.svg
- * (GitHub hiển thị thẳng file này trong README):
+ * Draws a reference sheet of every icon usable in script.json to docs/icons.svg
+ * (GitHub renders this file directly in the README):
  *   npm run icons
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -27,7 +27,7 @@ const cells = ICON_NAMES.map((name, i) => {
   const x = PAD + (i % COLS) * CELL_W;
   const y = PAD + 60 + Math.floor(i / COLS) * CELL_H;
   const svg = renderToStaticMarkup(createElement(ICONS[name], { size: ICON, color: ACCENT, strokeWidth: 2 }));
-  // Bỏ thẻ <svg> ngoài, giữ các nét bên trong, đặt vào khung 24×24 đã phóng to.
+  // Strip the outer <svg> tag, keep the inner strokes, and place them in a scaled-up 24×24 frame.
   const inner = svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
   const s = ICON / 24;
   const ix = x + (CELL_W - ICON) / 2;
