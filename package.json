@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "license": "MIT",
-  "description": "Template Remotion cho series Reels về sập hệ thống và tấn công ngân hàng",
+  "description": "Remotion template for a Reels series about system outages and bank attacks",
   "type": "module",
   "scripts": {
     "dev": "remotion studio",

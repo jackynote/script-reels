@@ -1,220 +1,220 @@
 # reels-template
 
-Tiếng Việt | [English](README_en.md)
+English | [Tiếng Việt](README.vi.md)
 
-Template Remotion cho series Facebook Reels về các vụ sập hệ thống và tấn công ngân hàng.
-Code animation nằm cố định ở đây. Mỗi tập mới chỉ cần **viết `script.json`**, **tạo giọng đọc** rồi **render**.
+A Remotion template for a Facebook Reels series about system outages and bank attacks.
+The animation code stays fixed here. Each new episode only needs you to **write `script.json`**, **generate the voiceover**, then **render**.
 
-- Khung dọc 1080 × 1920, 30 fps, thời lượng tự tính theo giọng đọc.
-- Khuôn 5 phần: hook (con số đếm chạy) → bối cảnh (sơ đồ hộp + dữ liệu chạy) → diễn biến (timeline trên khung, hộp chuyển đỏ khi lỗi) → nguyên nhân gốc (khoanh điểm lỗi) → bài học (checklist + câu hỏi cuối).
-- Phụ đề cứng bám theo timestamp từng ký tự của ElevenLabs, từ đang đọc đổi màu.
-- Nền chuyển động (mạng node, lưới phối cảnh, log cuộn, mảng màu, hoặc video của bạn), một màu nhấn xanh, **màu đỏ chỉ dùng cho lỗi** (cảnh có lỗi thì viền khung nhấp nháy đỏ). Font Be Vietnam Pro (chữ) và JetBrains Mono (số), đóng gói sẵn trong `public/fonts` (giấy phép OFL), render không cần mạng.
-- Chừa vùng an toàn phía trên, phía dưới và mép phải cho giao diện Reels.
-- Không dùng logo, ảnh chụp hay clip của bên thứ ba: mọi hình đều vẽ bằng code. Icon minh hoạ là icon nét của Lucide (ISC), không có icon thương hiệu.
+- Vertical 1080 × 1920 frame, 30 fps, duration calculated automatically from the voiceover.
+- 5-part structure: hook (counting number) → context (box diagram + flowing data) → events (timeline at the top, boxes turn red on failure) → root cause (circle the failure point) → lesson (checklist + closing question).
+- Burned-in subtitles follow ElevenLabs' per-character timestamps; the word being spoken changes color.
+- Animated backgrounds (node network, perspective grid, scrolling logs, color blobs, or your own video), one blue accent color, **red is used only for errors** (scenes with an error get a flashing red frame border). Fonts Be Vietnam Pro (text) and JetBrains Mono (numbers) are bundled in `public/fonts` (OFL license), so rendering needs no network.
+- Safe areas are left at the top, bottom and right edge for the Reels UI.
+- No third-party logos, screenshots or clips: every visual is drawn in code. Illustration icons are Lucide line icons (ISC), with no brand icons.
 
-## Cài đặt
+## Setup
 
-Cần Node.js 18 trở lên.
+Requires Node.js 18 or later.
 
 ```bash
 npm install
-cp .env.example .env      # rồi điền ELEVENLABS_API_KEY
-npm run dev               # mở Remotion Studio để xem trước
+cp .env.example .env      # then fill in ELEVENLABS_API_KEY
+npm run dev               # open Remotion Studio to preview
 ```
 
-`.env` đã nằm trong `.gitignore`. Không bao giờ commit API key.
+`.env` is already in `.gitignore`. Never commit your API key.
 
-## Quy trình làm một tập mới
+## Making a new episode
 
-### 1. Tạo thư mục tập
+### 1. Create the episode folder
 
 ```bash
 cp -r public/episodes/01-knight-capital public/episodes/02-bangladesh-bank
 rm -f public/episodes/02-bangladesh-bank/{voice.mp3,captions.json,tts-response.json}
 ```
 
-Tên thư mục (slug) là tên dùng cho mọi lệnh bên dưới.
+The folder name (slug) is the name used in every command below.
 
-### 2. Viết `script.json`
+### 2. Write `script.json`
 
-Mỗi cảnh có `type`, `section`, `text` (lời thoại) và `visual` (hình). Không cần ghi mốc thời gian: sau khi tạo giọng, mốc từng cảnh được lấy từ giọng đọc thật.
+Each scene has a `type`, a `section`, `text` (the narration) and `visual` (the picture). You don't need to write timings: once the voice is generated, each scene's timing is taken from the actual voiceover.
 
 ```jsonc
 {
   "id": "02-bangladesh-bank",
-  "title": "Tiêu đề tập",
-  "unverified": true,            // true = bản nháp, video có dải "SỐ LIỆU CHƯA KIỂM CHỨNG"
-  "background": "network",       // nền mặc định cả tập, xem mục "Nền chuyển động"
+  "title": "Episode title",
+  "unverified": true,            // true = draft; the video shows a "SỐ LIỆU CHƯA KIỂM CHỨNG" (unverified figures) banner
+  "background": "network",       // default background for the whole episode, see "Animated backgrounds"
   "scenes": [
     { "type": "hook", "section": "hook",
-      "text": "Câu hook khoảng 3 giây.",
-      "visual": { "counter": { "to": 81000000, "prefix": "$", "tone": "error" }, "subline": "dòng phụ" } },
+      "text": "A hook line of about 3 seconds.",
+      "visual": { "counter": { "to": 81000000, "prefix": "$", "tone": "error" }, "subline": "sub line" } },
 
     { "type": "diagram", "section": "context",
-      "text": "Lời thoại bối cảnh.",
-      "visual": { "boxes": ["Hộp A", { "label": "Hộp B", "sub": "dòng nhỏ" }, "Hộp C"] } },
+      "text": "Context narration.",
+      "visual": { "boxes": ["Box A", { "label": "Box B", "sub": "small line" }, "Box C"] } },
 
     { "type": "diagram", "section": "events",
-      "text": "Lời thoại diễn biến.",
-      "visual": { "boxes": ["Hộp A", { "label": "Hộp B", "sub": "dòng nhỏ" }, "Hộp C"],
-                  "error": "Hộp B",
+      "text": "Events narration.",
+      "visual": { "boxes": ["Box A", { "label": "Box B", "sub": "small line" }, "Box C"],
+                  "error": "Box B",
                   "timeline": { "marks": ["T-1", "08:00", "09:15"], "active": 1 } } },
 
     { "type": "diagram", "section": "rootcause",
-      "text": "Nguyên nhân gốc trong một câu.",
-      "visual": { "boxes": ["Hộp A", { "label": "Hộp B", "sub": "dòng nhỏ" }, "Hộp C"],
-                  "error": "Hộp B", "highlight": "Hộp B", "flow": false, "note": "một dòng nhấn" } },
+      "text": "The root cause in one sentence.",
+      "visual": { "boxes": ["Box A", { "label": "Box B", "sub": "small line" }, "Box C"],
+                  "error": "Box B", "highlight": "Box B", "flow": false, "note": "one emphasis line" } },
 
     { "type": "lesson", "section": "lesson",
-      "text": "Bài học... Câu hỏi cho khán giả?",
-      "visual": { "checklist": ["Việc 1", "Việc 2", "Việc 3"], "question": "Câu hỏi kéo bình luận?" } }
+      "text": "The lesson... A question for the audience?",
+      "visual": { "checklist": ["Action 1", "Action 2", "Action 3"], "question": "A question that draws comments?" } }
   ],
-  "sources": [{ "title": "Tên nguồn", "url": "https://...", "opened": true }],
-  "estimates": ["Số liệu nào còn là ước tính"]
+  "sources": [{ "title": "Source name", "url": "https://...", "opened": true }],
+  "estimates": ["Which figures are still estimates"]
 }
 ```
 
-Các trường của `visual`:
+`visual` fields:
 
-| Cảnh | Trường | Ý nghĩa |
+| Scene | Field | Meaning |
 |---|---|---|
-| `hook` | `counter.to`, `from`, `prefix`, `suffix` | Con số đếm chạy trong 1,6 giây |
-| | `counter.format` | `compact` (mặc định, "460 triệu") hoặc `full` ("460.000.000") |
-| | `counter.tone` | `error` để tô đỏ khi con số là thiệt hại |
-| | `subline` | Dòng chữ nhỏ dưới con số |
-| `diagram` | `boxes` | Tối đa 5 hộp, xếp dọc, nối bằng mũi tên |
-| | `flow` | Chấm dữ liệu chạy giữa các hộp (mặc định `true`) |
-| | `error` | Nhãn hộp bị lỗi: hộp chuyển đỏ, mũi tên phía sau chuyển đỏ |
-| | `highlight` | Nhãn hộp cần khoanh tròn (nguyên nhân gốc) |
-| | `timeline` | `marks` (các mốc) và `active` (mốc đang diễn ra, đếm từ 0) |
-| | `note` | Một dòng chữ nhấn dưới sơ đồ |
-| `lesson` | `checklist` | Tối đa 4 dòng, hiện lần lượt. Mỗi dòng là chuỗi, hoặc `{ "text", "icon" }` |
-| | `question` | Câu hỏi cuối video |
+| `hook` | `counter.to`, `from`, `prefix`, `suffix` | A number that counts up over 1.6 seconds |
+| | `counter.format` | `compact` (default, "460 triệu") or `full` ("460.000.000") |
+| | `counter.tone` | `error` to color it red when the number is a loss |
+| | `subline` | Small text under the number |
+| `diagram` | `boxes` | Up to 5 boxes, stacked vertically, joined by arrows |
+| | `flow` | Data dots moving between boxes (default `true`) |
+| | `error` | Label of the failing box: the box turns red, and the arrows after it turn red |
+| | `highlight` | Label of the box to circle (the root cause) |
+| | `timeline` | `marks` (the time points) and `active` (the current point, counting from 0) |
+| | `note` | One emphasis line under the diagram |
+| `lesson` | `checklist` | Up to 4 lines, shown one by one. Each line is a string, or `{ "text", "icon" }` |
+| | `question` | The closing question of the video |
 
-### Icon minh hoạ
+### Illustration icons
 
-Gắn icon để hình bớt chữ. Không bắt buộc: chỗ nào không khai báo `icon` thì hiển thị như cũ, nên các tập cũ render ra không đổi.
+Add icons so the visuals carry less text. They are optional: anywhere you don't set `icon` looks the same as before, so older episodes render unchanged.
 
-| Chỗ gắn | Cách khai báo | Hiển thị |
+| Where | How to set it | Look |
 |---|---|---|
-| Hộp sơ đồ | `{ "label": "...", "sub": "...", "icon": "database" }` | Icon trong ô vuông bên trái chữ, hiện cùng hộp. Hộp bị `error` thì icon chuyển đỏ theo |
-| Hook | `"visual": { "counter": {...}, "icon": "skull" }` | Icon lớn phía trên con số, cùng màu con số |
-| Checklist | `"checklist": [{ "text": "...", "icon": "key-round" }, "dòng không icon"]` | Icon nhỏ giữa ô tick và chữ |
+| Diagram box | `{ "label": "...", "sub": "...", "icon": "database" }` | Icon in a square to the left of the text, appears with the box. A box in `error` turns its icon red |
+| Hook | `"visual": { "counter": {...}, "icon": "skull" }` | Large icon above the number, in the number's color |
+| Checklist | `"checklist": [{ "text": "...", "icon": "key-round" }, "line without icon"]` | Small icon between the tick and the text |
 
 ```jsonc
 { "type": "diagram", "section": "context",
-  "text": "Lời thoại.",
+  "text": "Narration.",
   "visual": { "boxes": [
-    { "label": "Coding agent", "sub": "Việc thường ngày", "icon": "bot" },
-    { "label": "API token", "sub": "Quyền cả tài khoản", "icon": "key-round" },
-    "Hộp không icon"
+    { "label": "Coding agent", "sub": "Daily work", "icon": "bot" },
+    { "label": "API token", "sub": "Account-wide access", "icon": "key-round" },
+    "Box without icon"
   ] } }
 ```
 
-Icon bật lên rồi vẽ dần từng nét. Cảnh nối tiếp cùng `boxes` thì icon giữ nguyên, không vẽ lại.
+Icons pop in, then draw stroke by stroke. Consecutive scenes with the same `boxes` keep their icons without redrawing.
 
-Tên icon dùng được: xem bảng [`docs/icons.svg`](docs/icons.svg) (111 icon: hạ tầng, dữ liệu, bảo mật, AI, cảnh báo, tiền, người, thời gian). Gõ sai tên thì `npm run check` báo lỗi và gợi ý tên gần giống; khi render, icon sai tên chỉ bị bỏ qua.
+Available icon names: see [`docs/icons.svg`](docs/icons.svg) (111 icons: infrastructure, data, security, AI, alerts, money, people, time). A misspelled name is flagged by `npm run check` with close suggestions; at render time an unknown icon is simply skipped.
 
-Thêm icon: tìm trên [lucide.dev](https://lucide.dev/icons), thêm một dòng vào `ICONS` trong `src/icons.ts` (tên kebab-case → component PascalCase của `lucide-react`), rồi chạy `npm run icons` để vẽ lại bảng tra. Không thêm icon thương hiệu hay logo của bên thứ ba.
+To add an icon: find it on [lucide.dev](https://lucide.dev/icons), add one line to `ICONS` in `src/icons.ts` (kebab-case name → PascalCase `lucide-react` component), then run `npm run icons` to redraw the reference sheet. Don't add brand icons or third-party logos.
 
-Icon lấy từ [Lucide](https://lucide.dev) (gói `lucide-react`, giấy phép ISC: dùng thương mại và phân phối lại được, chỉ cần giữ thông báo bản quyền đi kèm gói).
+Icons come from [Lucide](https://lucide.dev) (the `lucide-react` package, ISC license: commercial use and redistribution allowed, just keep the copyright notice that ships with the package).
 
-### Signature của kênh
+### Channel signature
 
-Ngay sau hook, mọi tập tự có một cảnh chào khán giả: tên kênh **HỘP ĐEN IT**, tagline gõ chữ và vệt dấu chân. Lời thoại đọc trong giọng và hiện trong phụ đề, không cần viết vào `script.json`.
+Right after the hook, every episode automatically gets a scene greeting the audience: the channel name **HỘP ĐEN IT**, a typed-out tagline and a trail of footprints. Its narration is read in the voiceover and shown in the subtitles; you don't need to write it in `script.json`.
 
-- Đổi tên kênh, tagline hoặc lời chào: sửa `src/series.ts`, rồi chạy lại `npm run tts` cho các tập cần render lại.
-- Tắt cho một tập: thêm `"signature": false` vào đầu `script.json`.
-- Lời chào riêng cho một tập: tự viết cảnh `{ "type": "signature", "text": "..." }` ở vị trí muốn đặt, khi đó cảnh tự chèn bị bỏ qua.
+- To change the channel name, tagline or greeting: edit `src/series.ts`, then run `npm run tts` again for the episodes you want to re-render.
+- To turn it off for one episode: add `"signature": false` at the top of `script.json`.
+- For a custom greeting in one episode: write a `{ "type": "signature", "text": "..." }` scene yourself where you want it; the automatic scene is then skipped.
 
-### Nền chuyển động
+### Animated backgrounds
 
-Đặt `background` ở đầu file (cho cả tập) hoặc trong từng cảnh (ghi đè). Các cảnh liền nhau cùng nền thì nền chạy liên tục, không giật.
+Set `background` at the top of the file (for the whole episode) or inside a scene (overrides). Consecutive scenes with the same background keep it running smoothly, without a jump.
 
-| Giá trị | Hình |
+| Value | Look |
 |---|---|
-| `"network"` (mặc định) | Các node trôi chậm, nối dây, gói dữ liệu chạy trên dây |
-| `"grid"` | Lưới phối cảnh trôi về phía người xem, hợp với hook |
-| `"logs"` | Các dòng log mờ cuộn lên như terminal, hợp với nguyên nhân gốc |
-| `"aurora"` | Mảng màu mờ chuyển động chậm, hợp với bài học |
-| `"plain"` | Nền tối tĩnh |
-| `{ "video": "backgrounds/ten-file.mp4", "dim": 0.55, "blur": 3 }` | Video của bạn, tự lặp, tắt tiếng, phủ tối (`dim` 0–1) và làm mờ (`blur` px) |
+| `"network"` (default) | Slowly drifting nodes joined by wires, with data packets moving along them |
+| `"grid"` | A perspective grid moving toward the viewer, good for the hook |
+| `"logs"` | Faint log lines scrolling up like a terminal, good for the root cause |
+| `"aurora"` | Soft color blobs moving slowly, good for the lesson |
+| `"plain"` | Static dark background |
+| `{ "video": "backgrounds/file-name.mp4", "dim": 0.55, "blur": 3 }` | Your own video, looped, muted, darkened (`dim` 0–1) and blurred (`blur` px) |
 
-Video nền đặt trong `public/backgrounds/`. Chỉ dùng video bạn tự quay, tự dựng, hoặc có giấy phép rõ ràng. Không dùng clip, logo hay ảnh chụp màn hình của bên thứ ba.
+Put background videos in `public/backgrounds/`. Only use video you shot or made yourself, or that has a clear license. Don't use third-party clips, logos or screenshots.
 
 ### B-roll
 
-Mỗi cảnh có thể gắn một clip video ngắn (phòng server, bàn phím, màn hình code...) chạy làm nền phía sau khung chữ. Clip được làm tối và mờ để chữ vẫn dễ đọc. Cảnh không khai báo thì hiện nền như cũ.
+Each scene can have a short video clip (server room, keyboard, code on a screen...) playing behind the text. The clip is darkened and blurred so the text stays readable. Scenes without it show the usual background.
 
 ```jsonc
 {
   "type": "diagram",
   "text": "...",
-  "broll": "server-room.mp4",          // ngắn gọn: tên file trong thư mục broll/ của tập
+  "broll": "server-room.mp4",          // short form: file name in the episode's broll/ folder
   "visual": { "boxes": ["..."] }
 }
 ```
 
-Muốn chỉnh thì dùng object:
+To adjust it, use an object:
 
 ```jsonc
 "broll": { "src": "keyboard.mp4", "from": 3, "dim": 0.6, "blur": 4 }
 ```
 
-| Trường | Ý nghĩa |
+| Field | Meaning |
 |---|---|
-| `src` | Tên file trong `public/episodes/<tập>/broll/` (được để trong thư mục con, ví dụ `"city/night.mp4"`) |
-| `from` | Bắt đầu từ giây thứ mấy của clip, mặc định 0 |
-| `dim` | Độ tối phủ lên, 0–1, mặc định 0.55 (cao hơn = tối hơn, chữ nổi hơn) |
-| `blur` | Độ mờ (px), mặc định 3 |
+| `src` | File name in `public/episodes/<episode>/broll/` (subfolders allowed, e.g. `"city/night.mp4"`) |
+| `from` | Start at this second of the clip, default 0 |
+| `dim` | Darkening overlay, 0–1, default 0.55 (higher = darker, text stands out more) |
+| `blur` | Blur (px), default 3 |
 
-- Đặt clip vào `public/episodes/<tập>/broll/`. Thư mục này đã gitignore, clip không lên repo (giống `music.mp3`).
-- Định dạng: `.mp4` (H.264, nên dùng), `.mov`, `.webm`, `.m4v`. Tiếng của clip luôn bị tắt.
-- Clip ngắn hơn cảnh thì tự lặp lại (mỗi vòng bắt đầu lại từ `from`), dài hơn thì bị cắt khi hết cảnh.
-- Hai cảnh liền nhau cùng một b-roll (cùng `src`, `from`, `dim`, `blur`) thì clip chạy liền mạch qua hai cảnh. Đổi clip thì nền mới hiện dần trong khoảng 0,25 giây.
-- `broll` ưu tiên hơn `background` của cảnh. Cảnh sau không có `broll` thì quay về `background` của cảnh hoặc của cả tập.
-- `--speed` tăng tốc cả file đã render, nên b-roll cũng nhanh theo, không cần chỉnh gì thêm.
-- Nguồn clip: chỉ dùng clip tự quay hoặc có giấy phép cho phép dùng thương mại (ví dụ Pexels, Pixabay), và tránh clip lộ logo hay giao diện của công ty khác.
+- Put clips in `public/episodes/<episode>/broll/`. That folder is gitignored, so clips never go into the repo (like `music.mp3`).
+- Formats: `.mp4` (H.264, recommended), `.mov`, `.webm`, `.m4v`. Clip audio is always muted.
+- A clip shorter than its scene loops (each loop restarts at `from`); a longer one is cut when the scene ends.
+- Two consecutive scenes with the same b-roll (same `src`, `from`, `dim`, `blur`) play the clip continuously across both. A new clip fades in over about 0.25 seconds.
+- `broll` takes priority over the scene's `background`. A later scene without `broll` goes back to the scene's or the episode's `background`.
+- `--speed` speeds up the whole rendered file, so b-roll speeds up too; nothing else to change.
+- Clip sources: only use clips you shot yourself or that are licensed for commercial use (for example Pexels, Pixabay), and avoid clips that show another company's logo or interface.
 
-Mẹo:
-- Các cảnh `diagram` liền nhau có **cùng `boxes`** sẽ được nối mượt (không chạy lại hiệu ứng xuất hiện, hộp đã đỏ thì giữ đỏ). Muốn sơ đồ đổi thì đổi `boxes`.
-- `error` và `highlight` phải trùng đúng nhãn hộp.
-- Nhãn hộp sơ đồ nên ngắn (khoảng 15 ký tự nếu có icon). Nhãn dài được tự thu nhỏ, quá dài thì xuống hai dòng; `npm run check` báo trước những hộp như vậy.
-- Lời thoại viết số đúng như muốn đọc. Phụ đề hiển thị đúng chữ trong `text`.
-- Với Eleven v3 có thể chèn audio tag như `[pause]` vào `text`. Tag không hiện trong phụ đề.
+Tips:
+- Consecutive `diagram` scenes with **the same `boxes`** are joined smoothly (the entrance animation doesn't replay, and a box that is already red stays red). To change the diagram, change `boxes`.
+- `error` and `highlight` must exactly match a box label.
+- Write numbers in the narration exactly as you want them read. Subtitles show exactly the words in `text`.
+- With Eleven v3 you can put audio tags such as `[pause]` in `text`. Tags don't appear in the subtitles.
+- Keep diagram box labels short (about 15 characters with an icon). Long labels shrink automatically, very long ones wrap to two lines; `npm run check` flags those boxes in advance.
 
-### 3. Kiểm tra kịch bản (không tốn credit)
+### 3. Check the script (no credits used)
 
 ```bash
 npm run check -- 02-bangladesh-bank
 ```
 
-Báo câu dài từ 20 từ trở lên, hook dài hơn khoảng 3 giây, thời lượng ngoài 60–90 giây, `error`/`highlight` không khớp hộp, tên `icon` không có trong bộ icon, nguồn chưa mở mà tập không đánh dấu `unverified`, `broll` sai định dạng hoặc chưa có file clip (chỉ cảnh báo, vì clip không nằm trên repo; render sẽ báo lỗi nếu thiếu).
+Flags sentences of 20 words or more, a hook longer than about 3 seconds, a duration outside 60–90 seconds, `error`/`highlight` that don't match a box, an `icon` name that isn't in the icon set, unopened sources in an episode not marked `unverified`, and a `broll` with a bad format or a missing clip file (a warning only, since clips aren't in the repo; render fails if one is missing).
 
-Xem trước ngay bằng `npm run dev` (chưa có giọng thì phụ đề và mốc thời gian dùng ước tính khoảng 3,5 âm tiết/giây).
+Preview right away with `npm run dev` (without a voiceover, subtitles and timings use an estimate of about 3.5 syllables per second).
 
-### 4. Tạo giọng đọc
+### 4. Generate the voiceover
 
 ```bash
-npm run tts -- 02-bangladesh-bank --dry-run   # in lời thoại sẽ gửi đi
-npm run tts -- 02-bangladesh-bank             # gọi ElevenLabs
+npm run tts -- 02-bangladesh-bank --dry-run   # print the narration that would be sent
+npm run tts -- 02-bangladesh-bank             # call ElevenLabs
 ```
 
-- Giọng cố định của series: `7S3KNdLDL7aRgBVRQb1z` (đổi được qua `ELEVENLABS_VOICE_ID`).
-- Model mặc định `eleven_v3`. Đổi bằng `--model eleven_flash_v2_5` hoặc `ELEVENLABS_MODEL_ID`. Multilingual v2 không hỗ trợ tiếng Việt.
-- Script gọi endpoint `POST /v1/text-to-speech/{voice_id}/with-timestamps`, nối lời thoại các cảnh thành một bài đọc, rồi ghi ra thư mục tập:
-  - `voice.mp3`: giọng đọc.
-  - `captions.json`: từng từ kèm thời gian + mốc bắt đầu/kết thúc từng cảnh.
-  - `tts-response.json`: response thô (đã gitignore).
+- The series' fixed voice: `7S3KNdLDL7aRgBVRQb1z` (change it with `ELEVENLABS_VOICE_ID`).
+- Default model `eleven_v3`. Change it with `--model eleven_flash_v2_5` or `ELEVENLABS_MODEL_ID`. Multilingual v2 does not support Vietnamese.
+- The script calls the `POST /v1/text-to-speech/{voice_id}/with-timestamps` endpoint, joins all scenes' narration into one reading, then writes to the episode folder:
+  - `voice.mp3`: the voiceover.
+  - `captions.json`: each word with its timing, plus each scene's start/end.
+  - `tts-response.json`: the raw response (gitignored).
 
-Nếu tạo giọng bằng cách khác (ví dụ trên web ElevenLabs) mà có response `/with-timestamps`, hoặc chỉ sửa hình trong `script.json` mà không đổi lời thoại, chạy lại phần phụ đề mà không tốn credit:
+If you generate the voice some other way (for example on the ElevenLabs website) and have a `/with-timestamps` response, or you only changed visuals in `script.json` without changing the narration, rebuild the subtitles without spending credits:
 
 ```bash
-npm run captions -- 02-bangladesh-bank                    # đọc tts-response.json
+npm run captions -- 02-bangladesh-bank                    # reads tts-response.json
 npm run captions -- 02-bangladesh-bank path/to/response.json
 ```
 
-Lưu ý: nếu sửa `text` thì phải tạo giọng lại, vì phụ đề lấy chữ từ alignment của bản đã đọc.
+Note: if you change `text` you must generate the voice again, because subtitles take their words from the alignment of the recorded reading.
 
 ### 5. Render
 
@@ -222,97 +222,97 @@ Lưu ý: nếu sửa `text` thì phải tạo giọng lại, vì phụ đề l�
 npm run render -- 02-bangladesh-bank
 ```
 
-Video ra `out/02-bangladesh-bank.mp4`. Có thể thêm cờ của `remotion render` sau slug, ví dụ `--crf=18`.
+The video goes to `out/02-bangladesh-bank.mp4`. You can add `remotion render` flags after the slug, for example `--crf=18`.
 
-Muốn video chạy nhanh hơn, thêm `--speed`:
+To make the video play faster, add `--speed`:
 
 ```bash
 npm run render -- 02-bangladesh-bank --speed 1.25
 ```
 
-Lệnh render như bình thường, rồi tạo thêm `out/02-bangladesh-bank-1.25x.mp4` (hình và tiếng cùng nhanh, giọng giữ nguyên cao độ). File gốc vẫn giữ. Nhận từ 0.5 đến 2.0. Dùng `ffmpeg` trên máy nếu có, không thì dùng ffmpeg đi kèm Remotion (`npx remotion ffmpeg`). Không đụng tới `voice.mp3` hay `captions.json`.
+This renders as usual, then also creates `out/02-bangladesh-bank-1.25x.mp4` (picture and sound sped up together, voice pitch preserved). The original file is kept. Accepts 0.5 to 2.0. Uses `ffmpeg` on your machine if present, otherwise the ffmpeg bundled with Remotion (`npx remotion ffmpeg`). It doesn't touch `voice.mp3` or `captions.json`.
 
-### Nhạc nền
+### Background music
 
-Nhạc nền chạy nhỏ dưới giọng đọc suốt video: fade vào 1 giây đầu, fade ra 2 giây cuối, tự lặp lại nếu nhạc ngắn hơn video, tự cắt khi hết video. Không có file nhạc thì render như cũ.
+Background music plays quietly under the voiceover for the whole video: fades in over the first second, fades out over the last 2 seconds, loops if the music is shorter than the video, and is cut when the video ends. With no music file, rendering works as before.
 
-Đặt file nhạc:
-- `public/episodes/<tập>/music.mp3`: nhạc riêng cho một tập (ưu tiên).
-- `public/music/default.mp3`: nhạc chung của kênh, dùng cho mọi tập không có nhạc riêng.
+Where to put the music file:
+- `public/episodes/<episode>/music.mp3`: music for one episode (takes priority).
+- `public/music/default.mp3`: the channel's shared music, used for every episode without its own.
 
-Cả hai chỗ đã nằm trong `.gitignore`, nhạc không bị đẩy lên repo. Chỉ dùng nhạc bạn có quyền dùng.
+Both locations are in `.gitignore`, so music isn't pushed to the repo. Only use music you have the right to use.
 
 ```bash
-npm run render -- 02-bangladesh-bank                                # tự tìm nhạc như trên
-npm run render -- 02-bangladesh-bank --music music/lofi.mp3         # file khác trong public/
-npm run render -- 02-bangladesh-bank --music ~/Downloads/track.mp3  # file bất kỳ trên máy
-npm run render -- 02-bangladesh-bank --music none                   # tắt nhạc
-npm run render -- 02-bangladesh-bank --music-volume 0.08            # nhỏ hơn (mặc định 0.12)
+npm run render -- 02-bangladesh-bank                                # finds music as described above
+npm run render -- 02-bangladesh-bank --music music/lofi.mp3         # another file inside public/
+npm run render -- 02-bangladesh-bank --music ~/Downloads/track.mp3  # any file on your machine
+npm run render -- 02-bangladesh-bank --music none                   # no music
+npm run render -- 02-bangladesh-bank --music-volume 0.08            # quieter (default 0.12)
 ```
 
-- `--music-volume` nhận từ 0 đến 1. Mặc định `0.12` (khoảng −18 dB). Nhạc lấn giọng thì giảm xuống 0.06–0.08, nghe không rõ thì tăng lên 0.15–0.2.
-- File nằm ngoài `public/` được chép tạm vào `public/.music-cache/` (đã gitignore) để Remotion đọc được.
-- Dùng cùng `--speed` được. Bản tăng tốc lấy từ file đã render, nên nhạc cũng nhanh theo giọng (giữ cao độ, nhịp nhạc nhanh hơn).
-- Trong `npm run dev` (Remotion Studio), nhạc được tự tìm như trên. Có thể sửa props `music` (đường dẫn trong `public/` hoặc `"none"`) và `musicVolume` ngay trong Studio.
+- `--music-volume` accepts 0 to 1. Default `0.12` (about −18 dB). If the music drowns out the voice, lower it to 0.06–0.08; if you can't hear it, raise it to 0.15–0.2.
+- A file outside `public/` is copied temporarily into `public/.music-cache/` (gitignored) so Remotion can read it.
+- Works together with `--speed`. The sped-up version is made from the rendered file, so the music speeds up along with the voice (pitch preserved, faster tempo).
+- In `npm run dev` (Remotion Studio), music is found automatically as above. You can edit the `music` prop (a path inside `public/` or `"none"`) and `musicVolume` directly in Studio.
 
-Lần render đầu Remotion tải Chrome Headless Shell. Nếu máy chặn mạng, thêm `--browser-executable=/đường/dẫn/chrome`.
-Dòng log 404 cho `captions.json` hoặc `voice.mp3` khi tập chưa có giọng là bình thường.
+The first render makes Remotion download Chrome Headless Shell. If your machine blocks the network, add `--browser-executable=/path/to/chrome`.
+A 404 log line for `captions.json` or `voice.mp3` when an episode has no voiceover yet is normal.
 
-## Cấu trúc
+## Structure
 
 ```
 src/
-  Root.tsx              composition "Episode", nạp script/captions/voice, tính thời lượng
-  Episode.tsx           xếp các cảnh theo mốc thời gian, phụ đề, audio
-  theme.ts              màu, font, kích thước khung, vùng an toàn
-  icons.ts              bộ icon dùng trong script.json (Lucide)
-  types.ts              định dạng script.json và captions.json
-  lib/captions.ts       alignment ElevenLabs → từ → dòng phụ đề, mốc cảnh
-  scenes/Hook.tsx       con số đếm chạy
-  scenes/Diagram.tsx    hộp + mũi tên + dữ liệu chạy, hộp lỗi, vòng khoanh
-  scenes/Timeline.tsx   thanh mốc thời gian phía trên
-  scenes/Lesson.tsx     checklist + câu hỏi
-  components/           nền chuyển động, nhãn phần, phụ đề, dải "bản nháp", nhạc nền, icon
+  Root.tsx              "Episode" composition, loads script/captions/voice, computes duration
+  Episode.tsx           lays out scenes on the timeline, subtitles, audio
+  theme.ts              colors, fonts, frame size, safe areas
+  icons.ts              the icon set used in script.json (Lucide)
+  types.ts              script.json and captions.json formats
+  lib/captions.ts       ElevenLabs alignment → words → subtitle lines, scene timings
+  scenes/Hook.tsx       counting number
+  scenes/Diagram.tsx    boxes + arrows + flowing data, failing box, highlight circle
+  scenes/Timeline.tsx   timeline bar at the top
+  scenes/Lesson.tsx     checklist + question
+  components/           animated backgrounds, section tags, subtitles, "draft" banner, background music, icons
 scripts/
-  tts.ts                gọi ElevenLabs, lưu voice.mp3 + captions.json
-  alignment-to-captions.ts  response with-timestamps → captions.json
-  check-episode.ts      kiểm tra kịch bản
-  render.mjs            render một tập
-  icon-sheet.ts         vẽ docs/icons.svg (npm run icons)
+  tts.ts                calls ElevenLabs, saves voice.mp3 + captions.json
+  alignment-to-captions.ts  with-timestamps response → captions.json
+  check-episode.ts      checks a script
+  render.mjs            renders one episode
+  icon-sheet.ts         draws docs/icons.svg (npm run icons)
 docs/
-  icons.svg             bảng tra tên icon
+  icons.svg             icon name reference sheet
 public/
   fonts/                Be Vietnam Pro, JetBrains Mono (OFL)
-  backgrounds/          video nền của bạn (không bắt buộc)
-  music/                default.mp3: nhạc nền chung của kênh (không bắt buộc, gitignore)
-  episodes/<slug>/      script.json, voice.mp3, captions.json, music.mp3 và broll/ (không bắt buộc, gitignore)
+  backgrounds/          your background videos (optional)
+  music/                default.mp3: the channel's shared background music (optional, gitignored)
+  episodes/<slug>/      script.json, voice.mp3, captions.json, music.mp3 and broll/ (optional, gitignored)
 ```
 
-## Vùng an toàn
+## Safe areas
 
-Khai báo trong `src/theme.ts` (`SAFE`): trên 220 px, dưới 420 px, trái 72 px, phải 150 px. Phụ đề nằm ngay trên vùng dưới. Nếu đăng tập dưới dạng quảng cáo, Meta khuyên chừa khoảng 35% phía dưới: tăng `bottom` lên khoảng 670.
+Defined in `src/theme.ts` (`SAFE`): top 220 px, bottom 420 px, left 72 px, right 150 px. Subtitles sit just above the bottom area. If you run an episode as an ad, Meta recommends leaving about 35% at the bottom: raise `bottom` to about 670.
 
-## Tập mẫu
+## Sample episode
 
-`public/episodes/01-knight-capital` là **bản nháp để render thử**. Số liệu trong đó (460 triệu đô, 45 phút, 8 server, các mốc giờ, "hàng triệu lệnh") là placeholder, **chưa kiểm chứng**. Phải đối chiếu với hồ sơ SEC trước khi đăng, rồi bỏ `"unverified": true`.
+`public/episodes/01-knight-capital` is a **draft for test renders**. Its figures (460 million dollars, 45 minutes, 8 servers, the timestamps, "millions of orders") are placeholders and **not verified**. Check them against the SEC filings before publishing, then remove `"unverified": true`.
 
-## Lệnh khác
+## Other commands
 
 ```bash
-npm test          # test phần chuyển alignment → phụ đề, bộ icon
+npm test          # tests for the alignment → subtitles conversion, icon set
+npm run icons     # redraw docs/icons.svg after adding icons
 npm run typecheck
-npm run icons     # vẽ lại docs/icons.svg sau khi thêm icon
 ```
 
-## Ảnh nhận diện fanpage (avatar, ảnh bìa)
+## Page branding images (avatar, cover)
 
-Dựng bằng Remotion Still trong `src/brand/`, dùng chung màu và font với video (`src/theme.ts`).
+Built with Remotion Still in `src/brand/`, sharing colors and fonts with the videos (`src/theme.ts`).
 
 ```bash
-npm run brand            # xuất out/brand/*.png
-# trong container cloud: npm run brand -- --browser-executable=/opt/pw-browsers/chromium_headless_shell
+npm run brand            # exports out/brand/*.png
+# in a cloud container: npm run brand -- --browser-executable=/opt/pw-browsers/chromium_headless_shell
 ```
 
-- `Avatar` 1080×1080, 3 phương án (`variant`: `pulse`, `led`, `prompt`). Facebook cắt tròn, nên giữ hình trong vòng tròn giữa.
-- `YoutubeBanner` 2560×1440 cho kênh YouTube; nội dung nằm trong vùng an toàn 1546×423 ở giữa (`YT_SAFE`). Avatar dùng chung.
-- `Cover` 1640×856. Desktop chỉ thấy dải y 116–740, mobile chỉ thấy x 59–1581; nội dung nằm trong `COVER_SAFE`. File `cover-safe-area.png` vẽ các vùng này để kiểm tra.
+- `Avatar` 1080×1080, 3 variants (`variant`: `pulse`, `led`, `prompt`). Facebook crops it to a circle, so keep the design inside the central circle.
+- `YoutubeBanner` 2560×1440 for the YouTube channel; content sits inside the 1546×423 safe area in the middle (`YT_SAFE`). Shares the avatar.
+- `Cover` 1640×856. Desktop only shows the y 116–740 band, mobile only shows x 59–1581; content sits inside `COVER_SAFE`. The `cover-safe-area.png` file draws these areas for checking.

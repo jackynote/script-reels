@@ -3,10 +3,10 @@ import { COLORS, FONTS } from "../theme";
 import { BrandBackdrop, heartbeatPath } from "./BrandBase";
 
 /**
- * Ảnh bìa fanpage 1640×856 (gấp đôi tỉ lệ 820×428 mà Facebook khuyên dùng).
- * Desktop hiển thị 820×312: cắt bớt trên/dưới, chỉ thấy khoảng y 116–740.
- * Mobile hiển thị 640×360: cắt bớt hai bên, chỉ thấy khoảng x 59–1581.
- * Avatar che góc dưới trái nên nội dung đặt giữa, lệch phải, trong vùng SAFE.
+ * Fanpage cover photo 1640×856 (double the 820×428 size Facebook recommends).
+ * Desktop shows 820×312: top/bottom cropped, only roughly y 116–740 is visible.
+ * Mobile shows 640×360: sides cropped, only roughly x 59–1581 is visible.
+ * The avatar covers the bottom-left corner, so content sits centered, offset right, inside the SAFE area.
  */
 export const COVER = { width: 1640, height: 856 } as const;
 export const COVER_SAFE = { x: 140, y: 150, width: 1360, height: 540 } as const;
@@ -29,7 +29,7 @@ export const Cover: React.FC<CoverProps> = ({ showSafeArea }) => {
     <AbsoluteFill style={{ fontFamily: FONTS.sans }}>
       <BrandBackdrop grid={48} glow="62% 40%" />
 
-      {/* log terminal mờ phía sau, như bản ghi của hộp đen */}
+      {/* faint terminal log in the background, like a black box recording */}
       <div
         style={{
           position: "absolute",
@@ -52,7 +52,7 @@ export const Cover: React.FC<CoverProps> = ({ showSafeArea }) => {
         ))}
       </div>
 
-      {/* khối chữ chính */}
+      {/* main text block */}
       <div style={{ position: "absolute", left: 330, top: 225, width: 1170 }}>
         <div style={{ fontFamily: FONTS.mono, fontSize: 30, fontWeight: 700, letterSpacing: 4, color: COLORS.accent }}>
           {"> HỘP ĐEN I-T"}
@@ -66,7 +66,7 @@ export const Cover: React.FC<CoverProps> = ({ showSafeArea }) => {
         </div>
       </div>
 
-      {/* timeline nhịp: phẳng, một nhịp sự cố đỏ, rồi phục hồi */}
+      {/* heartbeat timeline: flat, one red incident spike, then recovery */}
       <svg width={COVER.width} height={COVER.height} style={{ position: "absolute" }}>
         <defs>
           <filter id="cglow" filterUnits="userSpaceOnUse" x="0" y="0" width="1640" height="856">

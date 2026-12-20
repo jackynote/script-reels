@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { alignmentToCaptions, alignmentToWords, chunkWords, tokenize } from "../src/lib/captions.ts";
 
-/** Dựng alignment giả: mỗi ký tự 0.05s, như response của ElevenLabs. */
+/** Builds a fake alignment: 0.05s per character, like an ElevenLabs response. */
 const fakeAlignment = (text: string) => {
   const characters = [...text];
   return {

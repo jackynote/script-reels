@@ -5,8 +5,8 @@ import { COLORS, FONTS, SAFE, SUBTITLE_BAND, VIDEO } from "../theme";
 import type { CaptionWord } from "../types";
 
 /**
- * Phụ đề cứng. Hiện từng dòng ngắn, từ đang được đọc đổi sang màu nhấn.
- * Nằm ngay trên vùng an toàn phía dưới và chừa mép phải.
+ * Burned-in subtitles. Shows one short line at a time; the word being spoken switches to the accent color.
+ * Sits just above the bottom safe area and leaves room on the right edge.
  */
 export const Subtitles: React.FC<{ words: CaptionWord[] }> = ({ words }) => {
   const frame = useCurrentFrame();

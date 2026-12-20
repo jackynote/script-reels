@@ -5,7 +5,7 @@ out/
 !.env.example
 *.log
 .DS_Store
-# Response thô từ ElevenLabs (chứa audio base64, rất nặng)
+# Raw ElevenLabs responses (contain base64 audio, very large)
 public/episodes/*/tts-response.json
 *.mp3
 *.mp4
@@ -13,14 +13,14 @@ public/episodes/*/tts-response.json
 # Allow demo video
 !public/demo/02-en-fewer-vs-less.mp4
 
-# Cấu hình IDE
+# IDE settings
 .idea/
 
-# Nhạc nền do bạn tự cung cấp: không commit (bản quyền). Muốn commit nhạc có giấy phép thì dùng git add -f.
+# Your own background music: don't commit it (copyright). To commit licensed music, use git add -f.
 public/music/*
 !public/music/README.md
 public/episodes/*/music.*
 public/.music-cache/
 
-# B-roll của từng tập: clip nặng, có giấy phép riêng, không commit.
+# Per-episode b-roll: large clips with their own licenses, don't commit.
 public/episodes/*/broll/

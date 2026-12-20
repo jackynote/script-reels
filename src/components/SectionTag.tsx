@@ -2,7 +2,7 @@ import { useCurrentFrame, useVideoConfig } from "remotion";
 import { COLORS, CONTENT, FONTS, SECTION_LABELS } from "../theme";
 import type { SectionName } from "../types";
 
-/** Nhãn nhỏ kiểu prompt terminal: "> DIỄN BIẾN_" */
+/** Small terminal-prompt-style label: "> DIỄN BIẾN_" (what happened) */
 export const SectionTag: React.FC<{ section?: SectionName }> = ({ section }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();

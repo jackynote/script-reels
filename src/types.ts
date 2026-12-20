@@ -1,22 +1,22 @@
 /**
- * Định dạng file `public/episodes/<slug>/script.json`.
- * Mỗi tập chỉ cần viết file này (và tạo giọng đọc), không phải sửa code.
+ * Format of `public/episodes/<slug>/script.json`.
+ * Each episode only needs this file (plus a generated voiceover), no code changes.
  */
 
 export type SectionName = "hook" | "context" | "events" | "rootcause" | "lesson";
 
 /**
- * Tên icon trong bộ icon của series (xem src/icons.ts hoặc README),
- * ví dụ "server", "database", "bot", "key", "landmark".
+ * Icon name from the series icon set (see src/icons.ts or the README),
+ * e.g. "server", "database", "bot", "key", "landmark".
  */
 export type IconSpec = string;
 
-/** Một hộp trong sơ đồ: chuỗi ngắn, hoặc object có dòng phụ và icon. */
+/** A box in the diagram: a short string, or an object with a subline and an icon. */
 export type BoxSpec = string | { label: string; sub?: string; icon?: IconSpec };
 
 /**
- * Nền chuyển động: một kiểu vẽ bằng code, hoặc video của bạn trong public/
- * (dim = độ tối phủ lên 0..1, blur = độ mờ px).
+ * Animated background: a code-drawn style, or your own video in public/
+ * (dim = darkening overlay 0..1, blur = blur radius in px).
  */
 export type BackgroundSpec =
   | "network"
@@ -27,30 +27,30 @@ export type BackgroundSpec =
   | { video: string; dim?: number; blur?: number; from?: number };
 
 /**
- * B-roll: clip video ngắn chạy làm nền phía sau khung chữ của một cảnh.
- * `src` là tên file trong public/episodes/<tập>/broll/ (thư mục này gitignore).
- * Chuỗi ngắn gọn: "server-room.mp4". Object khi cần chỉnh:
- *  - from: bắt đầu từ giây thứ mấy của clip (mặc định 0)
- *  - dim:  độ tối phủ lên 0..1 (mặc định 0.55)
- *  - blur: độ mờ px (mặc định 3)
- * Clip tự lặp nếu ngắn hơn cảnh, tự cắt nếu dài hơn, luôn tắt tiếng.
+ * B-roll: a short video clip playing as the background behind a scene's text frame.
+ * `src` is a file name in public/episodes/<episode>/broll/ (this folder is gitignored).
+ * Short form: "server-room.mp4". Use an object when you need to tweak it:
+ *  - from: start offset into the clip, in seconds (default 0)
+ *  - dim:  darkening overlay 0..1 (default 0.55)
+ *  - blur: blur radius in px (default 3)
+ * The clip loops if shorter than the scene, is trimmed if longer, and is always muted.
  */
 export type BrollSpec = string | { src: string; from?: number; dim?: number; blur?: number };
 
 export interface BaseScene {
-  /** Lời thoại tiếng Việt của cảnh, câu dưới 20 từ. Đây cũng là nguồn phụ đề. */
+  /** The scene's Vietnamese narration, sentences under 20 words. Also the subtitle source. */
   text: string;
-  /** Phần trong khuôn 5 phần, hiển thị thành nhãn nhỏ phía trên. */
+  /** Section within the 5-part structure, shown as a small label at the top. */
   section?: SectionName;
   /**
-   * Mốc thời gian (giây). Không bắt buộc: khi đã chạy `npm run tts`,
-   * mốc thời gian lấy từ giọng đọc thật trong captions.json.
+   * Timestamps (seconds). Optional: once `npm run tts` has run,
+   * timestamps come from the real voiceover in captions.json.
    */
   start?: number;
   end?: number;
-  /** Đổi nền riêng cho cảnh này. Các cảnh liền nhau cùng nền thì nền chạy liên tục. */
+  /** Override the background for this scene. Consecutive scenes with the same background play it continuously. */
   background?: BackgroundSpec;
-  /** Clip b-roll chạy làm nền cho cảnh này (ưu tiên hơn `background`). */
+  /** B-roll clip playing as this scene's background (takes precedence over `background`). */
   broll?: BrollSpec;
 }
 
@@ -62,14 +62,14 @@ export interface HookScene extends BaseScene {
       to: number;
       prefix?: string;
       suffix?: string;
-      /** "compact" = "440 triệu", "full" = "440.000.000". Mặc định compact. */
+      /** "compact" = "440 triệu" (440 million), "full" = "440.000.000". Default compact. */
       format?: "compact" | "full";
-      /** Tô đỏ con số khi nó là thiệt hại do lỗi. Mặc định dùng màu nhấn. */
+      /** Color the number red when it is damage caused by the failure. Defaults to the accent color. */
       tone?: "accent" | "error";
     };
-    /** Dòng chữ nhỏ dưới con số, ví dụ "trong 45 phút". */
+    /** Small line of text below the number, e.g. "trong 45 phút" (in 45 minutes). */
     subline?: string;
-    /** Icon lớn phía trên con số (không bắt buộc). */
+    /** Large icon above the number (optional). */
     icon?: IconSpec;
   };
 }
@@ -77,41 +77,41 @@ export interface HookScene extends BaseScene {
 export interface DiagramScene extends BaseScene {
   type: "diagram";
   visual: {
-    /** Các hộp xếp dọc từ trên xuống, nối bằng mũi tên. Tối đa 5 hộp. */
+    /** Boxes stacked top to bottom, connected by arrows. At most 5 boxes. */
     boxes: BoxSpec[];
-    /** Chấm dữ liệu chạy giữa các hộp. Mặc định true. */
+    /** Data dots flowing between the boxes. Default true. */
     flow?: boolean;
-    /** Nhãn của hộp bị lỗi: chuyển đỏ. */
+    /** Label of the failing box: turns red. */
     error?: string | null;
-    /** Nhãn của hộp cần khoanh tròn (dùng cho phần nguyên nhân gốc). */
+    /** Label of the box to circle (used for the root cause section). */
     highlight?: string | null;
-    /** Thanh mốc thời gian phía trên khung (dùng cho phần diễn biến). */
+    /** Timeline bar above the frame (used for the events section). */
     timeline?: { marks: string[]; active: number };
-    /** Một dòng chữ nhấn dưới sơ đồ (không bắt buộc). */
+    /** One line of emphasis text below the diagram (optional). */
     note?: string;
   };
 }
 
-/** Một dòng checklist: chuỗi, hoặc object có icon đứng trước chữ. */
+/** A checklist line: a string, or an object with an icon before the text. */
 export type ChecklistItem = string | { text: string; icon?: IconSpec };
 
 export interface LessonScene extends BaseScene {
   type: "lesson";
   visual: {
     checklist: ChecklistItem[];
-    /** Câu hỏi kéo bình luận ở cuối video. */
+    /** Question at the end of the video to drive comments. */
     question: string;
   };
 }
 
 /**
- * Đoạn chào khán giả của kênh (tên kênh + tagline). Thường không cần viết:
- * được tự chèn sau hook từ src/series.ts. Viết tay khi muốn đổi lời riêng cho một tập.
+ * The channel's greeting to viewers (channel name + tagline). Usually no need to write it:
+ * it is auto-inserted after the hook from src/series.ts. Write it by hand to customize the wording for one episode.
  */
 export interface SignatureScene extends BaseScene {
   type: "signature";
   visual?: {
-    /** Mặc định lấy SERIES.name / SERIES.tagline. */
+    /** Defaults to SERIES.name / SERIES.tagline. */
     name?: string;
     tagline?: string;
   };
@@ -122,26 +122,26 @@ export type Scene = HookScene | DiagramScene | LessonScene | SignatureScene;
 export interface Source {
   title: string;
   url: string;
-  /** true khi đã mở và đọc trang nguồn. */
+  /** true once the source page has been opened and read. */
   opened?: boolean;
 }
 
 export interface EpisodeScript {
   id: string;
   title: string;
-  /** true = bản nháp, số liệu chưa kiểm chứng. Video sẽ có dải cảnh báo. */
+  /** true = draft, figures not yet verified. The video gets a warning banner. */
   unverified?: boolean;
-  /** Nền mặc định cho cả tập. Mặc định "network". */
+  /** Default background for the whole episode. Default "network". */
   background?: BackgroundSpec;
-  /** false = không tự chèn cảnh signature của kênh sau hook. Mặc định có. */
+  /** false = don't auto-insert the channel signature scene after the hook. On by default. */
   signature?: boolean;
   scenes: Scene[];
   sources?: Source[];
-  /** Những số liệu còn là ước tính. */
+  /** Figures that are still estimates. */
   estimates?: string[];
 }
 
-/** Một từ của phụ đề, thời gian tính bằng giây. */
+/** One subtitle word, times in seconds. */
 export interface CaptionWord {
   text: string;
   start: number;
@@ -149,8 +149,8 @@ export interface CaptionWord {
 }
 
 /**
- * File `captions.json` do `npm run tts` (hoặc `npm run captions`) sinh ra
- * từ timestamp ký tự của ElevenLabs.
+ * The `captions.json` file generated by `npm run tts` (or `npm run captions`)
+ * from ElevenLabs character timestamps.
  */
 export interface CaptionsFile {
   durationInSeconds: number;

@@ -1,9 +1,9 @@
 /**
- * Bộ icon dùng trong script.json. Lấy từ Lucide (https://lucide.dev, giấy phép ISC),
- * vẽ bằng nét, hợp với phong cách sơ đồ của series. Không có icon thương hiệu.
+ * Icon set used in script.json. Taken from Lucide (https://lucide.dev, ISC license),
+ * stroke-drawn to match the series' diagram style. No brand icons.
  *
- * Muốn thêm icon: tìm trên lucide.dev, import tên PascalCase từ "lucide-react",
- * rồi thêm một dòng `"ten-kebab": TenPascal` vào ICONS bên dưới.
+ * To add an icon: find it on lucide.dev, import its PascalCase name from "lucide-react",
+ * then add a `"kebab-name": PascalName` line to ICONS below.
  */
 import type { LucideIcon } from "lucide-react";
 import {
@@ -121,7 +121,7 @@ import {
 } from "lucide-react";
 
 export const ICONS = {
-  // Hệ thống, hạ tầng
+  // Systems, infrastructure
   server: Server,
   database: Database,
   "hard-drive": HardDrive,
@@ -152,7 +152,7 @@ export const ICONS = {
   gauge: Gauge,
   activity: Activity,
 
-  // Dữ liệu, file
+  // Data, files
   file: File,
   "file-text": FileText,
   "file-x": FileX,
@@ -171,7 +171,7 @@ export const ICONS = {
   unlink: Unlink,
   "list-checks": ListChecks,
 
-  // Bảo mật, tấn công
+  // Security, attacks
   shield: Shield,
   "shield-alert": ShieldAlert,
   "shield-check": ShieldCheck,
@@ -196,7 +196,7 @@ export const ICONS = {
   "wand-sparkles": WandSparkles,
   "message-square": MessageSquare,
 
-  // Lỗi, cảnh báo
+  // Errors, warnings
   "triangle-alert": TriangleAlert,
   "circle-alert": CircleAlert,
   "octagon-alert": OctagonAlert,
@@ -212,7 +212,7 @@ export const ICONS = {
   siren: Siren,
   bell: Bell,
 
-  // Tiền, ngân hàng
+  // Money, banking
   landmark: Landmark,
   banknote: Banknote,
   "dollar-sign": DollarSign,
@@ -229,7 +229,7 @@ export const ICONS = {
   scale: Scale,
   dices: Dices,
 
-  // Người, tổ chức, liên lạc
+  // People, organizations, contact
   user: User,
   users: Users,
   "user-check": UserCheck,
@@ -241,7 +241,7 @@ export const ICONS = {
   phone: Phone,
   printer: Printer,
 
-  // Thời gian
+  // Time
   clock: Clock,
   timer: Timer,
   hourglass: Hourglass,

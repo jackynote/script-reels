@@ -1,25 +1,25 @@
 /**
- * Tạo giọng đọc + timestamp từ ElevenLabs cho một tập.
+ * Generates the voiceover + timestamps from ElevenLabs for an episode.
  *
  *   npm run tts -- 01-knight-capital
  *   npm run tts -- 01-knight-capital --model eleven_flash_v2_5
- *   npm run tts -- 01-knight-capital --dry-run     # chỉ in lời thoại, không gọi API
+ *   npm run tts -- 01-knight-capital --dry-run     # only print the narration, don't call the API
  *
- * Kết quả trong public/episodes/<slug>/:
- *   voice.mp3           giọng đọc
- *   captions.json       phụ đề từng từ + mốc thời gian từng cảnh
- *   tts-response.json   response thô (gitignore), để chạy lại `npm run captions` không tốn credit
+ * Output in public/episodes/<slug>/:
+ *   voice.mp3           voiceover
+ *   captions.json       word-level subtitles + per-scene timestamps
+ *   tts-response.json   raw response (gitignored), so `npm run captions` can be rerun without spending credits
  *
- * API key lấy từ biến môi trường ELEVENLABS_API_KEY (hoặc file .env), không bao giờ commit.
+ * The API key comes from the ELEVENLABS_API_KEY environment variable (or the .env file); never commit it.
  */
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { episodeDir, loadDotEnv, narrationOf, readScript, writeCaptions } from "./lib.ts";
 
 const SERIES_VOICE_ID = "7S3KNdLDL7aRgBVRQb1z";
-/** Model hỗ trợ tiếng Việt. Multilingual v2 KHÔNG hỗ trợ tiếng Việt. */
+/** Models that support Vietnamese. Multilingual v2 does NOT support Vietnamese. */
 const VI_MODELS = ["eleven_v3", "eleven_flash_v2_5", "eleven_turbo_v2_5"];
-/** Chỉ các model v2.5 nhận tham số language_code để ép ngôn ngữ. */
+/** Only the v2.5 models accept the language_code parameter to force the language. */
 const LANGUAGE_CODE_MODELS = ["eleven_flash_v2_5", "eleven_turbo_v2_5"];
 
 const args = process.argv.slice(2);

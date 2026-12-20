@@ -1,10 +1,10 @@
-/** Toàn bộ màu, font, kích thước khung và vùng an toàn nằm ở đây. */
+/** All colors, fonts, frame dimensions and safe areas live here. */
 import { loadFont } from "@remotion/fonts";
 import { staticFile } from "remotion";
 
 /**
- * Font đóng gói sẵn trong public/fonts (giấy phép OFL) để render không cần mạng.
- * Be Vietnam Pro: thiết kế cho tiếng Việt. JetBrains Mono: cho con số và nhãn kỹ thuật.
+ * Fonts bundled in public/fonts (OFL license) so rendering needs no network.
+ * Be Vietnam Pro: designed for Vietnamese. JetBrains Mono: for numbers and technical labels.
  */
 const SANS = "Be Vietnam Pro";
 const MONO = "JetBrains Mono";
@@ -27,10 +27,10 @@ export const COLORS = {
   panelBorder: "#26323F",
   text: "#E6EDF3",
   muted: "#7D8B99",
-  /** Màu nhấn duy nhất của series. */
+  /** The series' single accent color. */
   accent: "#3DDC97",
   accentSoft: "rgba(61, 220, 151, 0.16)",
-  /** Chỉ dùng cho lỗi. */
+  /** Used for errors only. */
   error: "#FF4D4F",
   errorSoft: "rgba(255, 77, 79, 0.18)",
 } as const;

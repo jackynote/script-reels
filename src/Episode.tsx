@@ -13,21 +13,21 @@ import { Signature } from "./scenes/Signature";
 import type { BackgroundSpec, CaptionsFile, EpisodeScript, Scene } from "./types";
 
 export interface EpisodeProps extends Record<string, unknown> {
-  /** Tên thư mục trong public/episodes, ví dụ "01-knight-capital". */
+  /** Folder name under public/episodes, e.g. "01-knight-capital". */
   episode: string;
-  /** Các trường dưới do calculateMetadata tự nạp, không cần truyền. */
+  /** The fields below are loaded by calculateMetadata; no need to pass them. */
   script?: EpisodeScript | null;
   captions?: CaptionsFile | null;
   hasVoice?: boolean;
   videoDurations?: Record<string, number>;
   /**
-   * Nhạc nền: đường dẫn trong public/ (ví dụ "music/default.mp3"), hoặc "none" để tắt.
-   * Bỏ trống thì tự tìm episodes/<tập>/music.mp3, rồi music/default.mp3; không có thì không có nhạc.
+   * Background music: a path under public/ (e.g. "music/default.mp3"), or "none" to turn it off.
+   * If omitted, looks for episodes/<episode>/music.mp3, then music/default.mp3; otherwise no music.
    */
   music?: string | null;
-  /** Âm lượng nhạc nền 0..1, mặc định 0.12. */
+  /** Background music volume 0..1, default 0.12. */
   musicVolume?: number;
-  /** Do calculateMetadata tự điền: file nhạc nền thực sự dùng, null = không có nhạc. */
+  /** Filled in by calculateMetadata: the music file actually used, null = no music. */
   musicSrc?: string | null;
 }
 
@@ -50,7 +50,7 @@ export const Episode: React.FC<EpisodeProps> = ({ episode, script, captions, has
     );
   }
 
-  // Gom các cảnh liền nhau có cùng nền thành một đoạn để nền chạy liên tục, không giật.
+  // Merge consecutive scenes with the same background into one run so it plays continuously, without jumps.
   const bgRuns: { spec: BackgroundSpec; from: number; to: number }[] = [];
   timing.scenes.forEach(({ scene, start, end }, i) => {
     const spec = scene.background ?? script.background ?? "network";
@@ -103,7 +103,7 @@ export const Episode: React.FC<EpisodeProps> = ({ episode, script, captions, has
   );
 };
 
-/** Mờ dần vào đầu cảnh (bỏ qua khi cảnh nối tiếp cùng sơ đồ). */
+/** Fade in at the start of a scene (skipped when the scene continues the same diagram). */
 const SceneFrame: React.FC<{ fade: boolean; children: React.ReactNode }> = ({ fade, children }) => {
   const frame = useCurrentFrame();
   const o = fade ? interpolate(frame, [0, 6], [0, 1], { extrapolateRight: "clamp" }) : 1;

@@ -1,6 +1,6 @@
 /**
- * Xử lý phụ đề, dùng chung cho code Remotion (trình duyệt) và script Node.
- * Không import gì ngoài types để chạy được ở cả hai nơi.
+ * Subtitle processing, shared by the Remotion code (browser) and Node scripts.
+ * Imports nothing but types so it runs in both places.
  */
 import type {
   CaptionsFile,
@@ -9,7 +9,7 @@ import type {
   TimedScene,
 } from "../types";
 
-/** Phần `alignment` trong response của ElevenLabs /with-timestamps. */
+/** The `alignment` part of the ElevenLabs /with-timestamps response. */
 export interface ElevenLabsAlignment {
   characters: string[];
   character_start_times_seconds: number[];
@@ -17,8 +17,8 @@ export interface ElevenLabsAlignment {
 }
 
 /**
- * Tách lời thoại thành từ theo khoảng trắng, bỏ các audio tag dạng [pause],
- * [excited] của Eleven v3 vì chúng không được đọc thành tiếng.
+ * Split narration into words on whitespace, dropping Eleven v3 audio tags such as [pause]
+ * and [excited] since they are not spoken aloud.
  */
 export const tokenize = (text: string): string[] =>
   text
@@ -27,7 +27,7 @@ export const tokenize = (text: string): string[] =>
     .map((w) => w.normalize("NFC"))
     .filter((w) => w.length > 0);
 
-/** Gộp timestamp từng ký tự thành timestamp từng từ. */
+/** Merge per-character timestamps into per-word timestamps. */
 export const alignmentToWords = (a: ElevenLabsAlignment): CaptionWord[] => {
   const { characters, character_start_times_seconds: starts, character_end_times_seconds: ends } = a;
   if (characters.length !== starts.length || characters.length !== ends.length) {
@@ -70,8 +70,8 @@ export const alignmentToWords = (a: ElevenLabsAlignment): CaptionWord[] => {
 };
 
 /**
- * Chuyển alignment của cả bài đọc (các cảnh nối nhau bằng khoảng trắng)
- * thành captions.json: từng từ + mốc bắt đầu/kết thúc của từng cảnh.
+ * Convert the alignment of the whole read (scenes joined by whitespace)
+ * into captions.json: every word + each scene's start/end timestamps.
  */
 export const alignmentToCaptions = (
   alignment: ElevenLabsAlignment,
@@ -112,12 +112,12 @@ export const alignmentToCaptions = (
   };
 };
 
-/** Tốc độ đọc ước tính khi chưa có giọng: khoảng 3,5 âm tiết/giây. */
+/** Estimated speaking rate before a voiceover exists: about 3.5 syllables/second. */
 const WORDS_PER_SECOND = 3.5;
 
 /**
- * Xác định mốc thời gian từng cảnh. Ưu tiên captions.json (giọng thật),
- * sau đó start/end trong script.json, cuối cùng là ước tính theo số từ.
+ * Determine each scene's timestamps. Prefers captions.json (real voiceover),
+ * then start/end in script.json, and finally an estimate from the word count.
  */
 export const resolveTiming = (
   script: EpisodeScript,
@@ -140,7 +140,7 @@ export const resolveTiming = (
   return { scenes, durationInSeconds: cursor + 0.5 };
 };
 
-/** Phụ đề giả (chia đều theo độ dài từ) để xem thử khi chưa có giọng đọc. */
+/** Placeholder subtitles (spread by word length) for previewing before a voiceover exists. */
 export const estimateWords = (scenes: TimedScene[]): CaptionWord[] => {
   const out: CaptionWord[] = [];
   for (const { scene, start, end } of scenes) {
@@ -164,7 +164,7 @@ export interface CaptionLine {
   end: number;
 }
 
-/** Gom từ thành dòng phụ đề ngắn, dễ đọc trên điện thoại. */
+/** Group words into short subtitle lines that are easy to read on a phone. */
 export const chunkWords = (
   words: CaptionWord[],
   { maxWords = 8, maxChars = 38, maxGap = 0.45 } = {},
@@ -185,7 +185,7 @@ export const chunkWords = (
     if (/[.!?…:;,]$/.test(w.text)) push();
   }
   push();
-  // Giữ dòng trên màn hình tới khi dòng sau bắt đầu (tối đa 0.6s) để đỡ nhấp nháy.
+  // Keep each line on screen until the next one starts (up to 0.6s) to reduce flicker.
   for (let i = 0; i < lines.length; i++) {
     const next = lines[i + 1];
     lines[i].end = next ? Math.min(next.start, lines[i].end + 0.6) : lines[i].end + 0.6;
