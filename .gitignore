@@ -10,6 +10,9 @@ public/episodes/*/tts-response.json
 *.mp3
 *.mp4
 
+# Allow demo video
+!public/demo/02-en-fewer-vs-less.mp4
+
 # Cấu hình IDE
 .idea/
 
