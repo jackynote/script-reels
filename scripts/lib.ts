@@ -8,7 +8,7 @@ export const episodeDir = (slug: string) => join(process.cwd(), "public", "episo
 
 export const readScript = (slug: string): EpisodeScript => {
   const p = join(episodeDir(slug), "script.json");
-  if (!existsSync(p)) throw new Error(`Không thấy ${p}`);
+  if (!existsSync(p)) throw new Error(`Not found: ${p}`);
   return withSignature(JSON.parse(readFileSync(p, "utf8")) as EpisodeScript);
 };
 
@@ -20,7 +20,7 @@ export const narrationOf = (script: EpisodeScript) => script.scenes.map((s) => s
 export const pickAlignment = (json: any): ElevenLabsAlignment => {
   const a = json?.alignment ?? (json?.characters ? json : null);
   if (!a?.characters) {
-    throw new Error("JSON không có trường alignment.characters. Cần response của endpoint /with-timestamps.");
+    throw new Error("The JSON has no alignment.characters field. It must be a response from the /with-timestamps endpoint.");
   }
   return a as ElevenLabsAlignment;
 };

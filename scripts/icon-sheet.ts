@@ -41,11 +41,11 @@ const cells = ICON_NAMES.map((name, i) => {
 
 const out = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
 <rect width="100%" height="100%" fill="${BG}"/>
-<text x="${PAD + 8}" y="${PAD + 34}" font-family="JetBrains Mono, ui-monospace, monospace" font-size="26" font-weight="700" fill="${TEXT}">Icon dùng được trong script.json (${ICON_NAMES.length}) · Lucide, ISC</text>
+<text x="${PAD + 8}" y="${PAD + 34}" font-family="JetBrains Mono, ui-monospace, monospace" font-size="26" font-weight="700" fill="${TEXT}">Icons available in script.json (${ICON_NAMES.length}) · Lucide, ISC</text>
 ${cells}
 </svg>
 `;
 
 mkdirSync("docs", { recursive: true });
 writeFileSync("docs/icons.svg", out);
-console.log(`docs/icons.svg: ${ICON_NAMES.length} icon`);
+console.log(`docs/icons.svg: ${ICON_NAMES.length} icons`);

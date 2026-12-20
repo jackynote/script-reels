@@ -29,7 +29,7 @@ export const BackgroundMusic: React.FC<{ src: string; volume?: number }> = ({ sr
           extrapolateRight: "clamp",
         })
       }
-      name="Nhạc nền"
+      name="Background music"
     />
   );
 };

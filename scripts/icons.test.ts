@@ -6,7 +6,7 @@ test("mọi tên icon là kebab-case và trỏ tới một icon Lucide", () => {
   assert.ok(ICON_NAMES.length > 50);
   for (const name of ICON_NAMES) {
     assert.match(name, /^[a-z0-9]+(-[a-z0-9]+)*$/, name);
-    assert.ok(ICONS[name], `${name} không có component`);
+    assert.ok(ICONS[name], `${name} has no component`);
   }
 });
 

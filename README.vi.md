@@ -12,6 +12,14 @@ Code animation nằm cố định ở đây. Mỗi tập mới chỉ cần **vi�
 - Chừa vùng an toàn phía trên, phía dưới và mép phải cho giao diện Reels.
 - Không dùng logo, ảnh chụp hay clip của bên thứ ba: mọi hình đều vẽ bằng code. Icon minh hoạ là icon nét của Lucide (ISC), không có icon thương hiệu.
 
+## Demo
+
+Video mẹo tiếng Anh dài 45 giây làm từ template này, với nhận diện riêng. Ảnh xem trước bên dưới chạy nhanh gấp 2 và không có tiếng; bấm vào để xem video đầy đủ.
+
+<p align="center">
+  <a href="public/demo/02-en-fewer-vs-less.mp4"><img src="public/demo/02-en-fewer-vs-less.gif" width="300" alt="Demo: fewer hay less? Video mẹo tiếng Anh 45 giây render bằng template này"></a>
+</p>
+
 ## Cài đặt
 
 Cần Node.js 18 trở lên.

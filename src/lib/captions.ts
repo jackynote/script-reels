@@ -32,7 +32,7 @@ export const alignmentToWords = (a: ElevenLabsAlignment): CaptionWord[] => {
   const { characters, character_start_times_seconds: starts, character_end_times_seconds: ends } = a;
   if (characters.length !== starts.length || characters.length !== ends.length) {
     throw new Error(
-      `alignment không hợp lệ: ${characters.length} ký tự, ${starts.length} start, ${ends.length} end`,
+      `invalid alignment: ${characters.length} characters, ${starts.length} starts, ${ends.length} ends`,
     );
   }
   const words: CaptionWord[] = [];
@@ -86,8 +86,8 @@ export const alignmentToCaptions = (
   const expected = counts.reduce((s, c) => s + c, 0);
   if (expected !== words.length) {
     console.warn(
-      `[captions] Số từ trong kịch bản (${expected}) khác số từ trong alignment (${words.length}). ` +
-        "Chia cảnh theo tỉ lệ, nên kiểm tra lại mốc thời gian trong Studio.",
+      `[captions] The script has ${expected} words but the alignment has ${words.length}. ` +
+        "Scenes are split proportionally; check the scene timings in Studio.",
     );
   }
 

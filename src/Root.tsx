@@ -28,7 +28,7 @@ const resolveMusic = async (episode: string, music: string | null | undefined): 
   if (music === null || music === "none") return null;
   if (music) {
     const path = music.replace(/^\.?\/?public\//, "");
-    if (!(await exists(path))) throw new Error(`Không tìm thấy nhạc nền public/${path}`);
+    if (!(await exists(path))) throw new Error(`Background music not found: public/${path}`);
     return path;
   }
   for (const path of [`episodes/${episode}/music.mp3`, "music/default.mp3"]) {
@@ -44,7 +44,7 @@ const resolveMusic = async (episode: string, music: string | null | undefined): 
 const calculateMetadata: CalculateMetadataFunction<EpisodeProps> = async ({ props }) => {
   const dir = `episodes/${props.episode}`;
   const raw = await fetchJson<EpisodeScript>(`${dir}/script.json`);
-  if (!raw) throw new Error(`Không tìm thấy public/${dir}/script.json`);
+  if (!raw) throw new Error(`Not found: public/${dir}/script.json`);
   // Scenes with "broll" are turned into video backgrounds pointing at public/episodes/<episode>/broll/.
   const script = applyBroll(withSignature(raw), props.episode);
   const captions = await fetchJson<CaptionsFile>(`${dir}/captions.json`);
@@ -61,25 +61,25 @@ const calculateMetadata: CalculateMetadataFunction<EpisodeProps> = async ({ prop
   );
   for (const src of new Set(videos.map((b) => b.video))) {
     const isBroll = src.startsWith(`${dir}/broll/`);
-    const what = isBroll ? "b-roll" : "video nền";
-    if (!(await exists(src))) throw new Error(`Không tìm thấy ${what} public/${src}`);
+    const what = isBroll ? "b-roll" : "background video";
+    if (!(await exists(src))) throw new Error(`${what} not found: public/${src}`);
     try {
       const meta = await parseMedia({ src: staticFile(src), fields: { slowDurationInSeconds: true }, acknowledgeRemotionLicense: true });
       videoDurations[src] = meta.slowDurationInSeconds;
     } catch (e) {
-      throw new Error(`Không đọc được ${what} public/${src} (nên dùng .mp4 H.264): ${(e as Error).message}`);
+      throw new Error(`Could not read ${what} public/${src} (use .mp4 H.264): ${(e as Error).message}`);
     }
   }
   for (const b of videos) {
     const secs = videoDurations[b.video];
     if (b.from && secs && b.from >= secs) {
-      throw new Error(`public/${b.video} chỉ dài ${secs.toFixed(1)}s, "from": ${b.from} vượt quá độ dài clip.`);
+      throw new Error(`public/${b.video} is only ${secs.toFixed(1)}s long; "from": ${b.from} is past the end of the clip.`);
     }
   }
 
   const musicSrc = await resolveMusic(props.episode, props.music);
   const musicVolume = props.musicVolume ?? DEFAULT_MUSIC_VOLUME;
-  if (!(musicVolume >= 0 && musicVolume <= 1)) throw new Error(`musicVolume phải từ 0 đến 1 (nhận được: ${props.musicVolume})`);
+  if (!(musicVolume >= 0 && musicVolume <= 1)) throw new Error(`musicVolume must be from 0 to 1 (got: ${props.musicVolume})`);
 
   const timing = resolveTiming(script, captions);
   const seconds = Math.max(timing.durationInSeconds, audioSeconds + 0.5);
