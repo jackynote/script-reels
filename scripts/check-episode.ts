@@ -12,7 +12,7 @@ import { gridTextFit } from "../src/lib/textFit.ts";
 import { tokenize } from "../src/lib/captions.ts";
 import { BACKGROUNDS } from "../src/styles/check.ts";
 import { isStyleName, STYLES } from "../src/styles/index.ts";
-import type { BoxSpec } from "../src/types.ts";
+import { SCENE_TYPES, type BoxSpec } from "../src/types.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { episodeDir, readScript } from "./lib.ts";
@@ -105,11 +105,36 @@ s.scenes.forEach((sc, i) => {
   const secs = tokenize(sc.text).length / WPS;
   total += secs;
   if (sc.type === "hook" && secs > 3.5) warns.push(`${at}: hook is about ${secs.toFixed(1)}s, aim for about 3s.`);
-  if (!["hook", "diagram", "lesson", "signature", "photo", "gallery", "route"].includes(sc.type)) {
-    errors.push(`${at}: invalid type, must be hook | diagram | lesson | signature | photo | gallery | route (this scene will render empty).`);
+  if (!(SCENE_TYPES as readonly string[]).includes(sc.type)) {
+    errors.push(`${at}: invalid type, must be ${SCENE_TYPES.join(" | ")} (this scene will render empty).`);
     return;
   }
-  if (sc.type === "hook" && typeof sc.visual?.counter?.to !== "number") errors.push(`${at}: hook is missing visual.counter.to.`);
+  if (sc.type === "hook" && typeof sc.visual?.counter?.to !== "number" && !sc.visual?.headline?.trim())
+    errors.push(`${at}: hook needs visual.counter.to (a number) or visual.headline (text).`);
+  if (sc.type === "hook" && sc.visual?.highlight && sc.visual.headline && !sc.visual.headline.toLowerCase().includes(sc.visual.highlight.toLowerCase()))
+    warns.push(`${at}: highlight "${sc.visual.highlight}" is not in the headline, so nothing is colored.`);
+  if (sc.type === "list") {
+    const items = sc.visual?.items;
+    if (!Array.isArray(items) || !items.length) errors.push(`${at}: a list needs visual.items: [{ "label": "...", "sub": "..." }].`);
+    else {
+      if (items.length > 4) warns.push(`${at}: only the first 4 list items are drawn.`);
+      items.forEach((it, k) => {
+        if (!it?.label?.trim()) errors.push(`${at}: list item ${k + 1} is missing a label.`);
+        checkIcon(at, `list item ${k + 1}`, it?.icon);
+      });
+      const { reveal, active } = sc.visual;
+      if (reveal !== undefined && (reveal < 1 || reveal > items.length)) errors.push(`${at}: reveal must be from 1 to ${items.length}.`);
+      if (active !== undefined && (active < 0 || active >= (reveal ?? items.length))) errors.push(`${at}: active must point at a visible item (0 to ${(reveal ?? items.length) - 1}).`);
+    }
+  }
+  if (sc.type === "vocab" && (!sc.visual?.word?.trim() || !sc.visual?.meaning?.trim())) errors.push(`${at}: a vocab card needs visual.word and visual.meaning.`);
+  if (sc.type === "quiz") {
+    const { question, options, answer } = sc.visual ?? {};
+    if (!question?.trim()) errors.push(`${at}: a quiz needs visual.question (write ___ for the blank).`);
+    if (!Array.isArray(options) || options.length < 2 || options.length > 4) errors.push(`${at}: a quiz needs 2 to 4 options.`);
+    else if (typeof answer !== "number" || answer < 0 || answer >= options.length) errors.push(`${at}: answer must be the index of the right option (0 to ${options.length - 1}).`);
+  }
+  if (sc.type === "compare" && (!sc.visual?.wrong?.trim() || !sc.visual?.right?.trim())) errors.push(`${at}: compare needs visual.wrong and visual.right.`);
   if (sc.type === "hook") checkIcon(at, "visual", sc.visual?.icon);
   if (sc.type === "diagram" && !Array.isArray(sc.visual?.boxes)) {
     errors.push(`${at}: diagram is missing visual.boxes (rendering will fail).`);
@@ -164,8 +189,8 @@ s.scenes.forEach((sc, i) => {
     });
     checkIcon(at, "vehicle", sc.visual?.vehicle);
   }
-  if (sc.type === "lesson" && !sc.visual.question?.trim()) errors.push(`${at}: missing the closing question.`);
-  if (sc.type === "lesson")
+  if ((sc.type === "lesson" || sc.type === "recap") && !sc.visual.question?.trim()) errors.push(`${at}: missing the closing question.`);
+  if (sc.type === "lesson" || sc.type === "recap")
     (sc.visual.checklist ?? []).forEach((it, k) => {
       if (typeof it === "string") return;
       if (!it.text?.trim()) errors.push(`${at}: checklist line ${k + 1} is missing text.`);
@@ -182,7 +207,7 @@ if (existsSync(capPath)) {
 const brollCount = s.scenes.filter((sc) => sc.broll !== undefined).length;
 if (brollCount) console.log(`B-roll: ${brollCount} scenes, files go in public/episodes/${slug}/${BROLL_DIR}/`);
 if (s.scenes[0]?.type !== "hook") warns.push("The first scene should be a hook.");
-if (s.scenes[s.scenes.length - 1]?.type !== "lesson") warns.push("The last scene should be a lesson (lesson + question).");
+if (!["lesson", "recap"].includes(s.scenes[s.scenes.length - 1]?.type)) warns.push("The last scene should be a lesson or recap (checklist + question).");
 if (total < 55 || total > 90) warns.push(`Estimated duration ${total.toFixed(0)}s, target 60–90s.`);
 const unopened = (s.sources ?? []).filter((x) => !x.opened);
 if (!s.unverified && unopened.length) errors.push(`${unopened.length} sources are not opened yet, but the episode is not marked unverified.`);

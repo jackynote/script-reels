@@ -194,3 +194,24 @@ export const chunkWords = (
 };
 
 const round = (n: number) => Math.round(n * 1000) / 1000;
+
+/** Lowercase word without punctuation, for matching keywords. */
+const norm = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}']/gu, "");
+
+/**
+ * The caption words to emphasize: every run of words spoken during a scene that matches one of its
+ * keywords as a whole phrase ("fewer people" marks "fewer people", not "people" alone).
+ * Returns the words themselves, so Subtitles can test them by identity.
+ */
+export const emphasizedWords = (words: CaptionWord[], scenes: { start: number; end: number; keywords?: string[] }[]) => {
+  const out = new Set<CaptionWord>();
+  for (const sc of scenes) {
+    const phrases = (sc.keywords ?? []).map((k) => k.split(/\s+/).map(norm).filter(Boolean)).filter((p) => p.length);
+    if (!phrases.length) continue;
+    const inScene = words.filter((w) => w.start >= sc.start && w.start < sc.end);
+    for (let i = 0; i < inScene.length; i++)
+      for (const p of phrases)
+        if (p.every((tok, k) => inScene[i + k] && norm(inScene[i + k].text) === tok)) p.forEach((_, k) => out.add(inScene[i + k]));
+  }
+  return out;
+};

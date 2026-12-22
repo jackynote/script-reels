@@ -24,7 +24,7 @@ Hai video làm từ template này, mỗi video một phong cách theo lĩnh vự
     <td align="center"><a href="public/demo/03-travel-hoi-an.mp4"><img src="public/demo/03-travel-hoi-an.gif" width="280" alt="Demo: 3 ngày ở Hội An, video du lịch một phút có ảnh, bản đồ lộ trình và bộ ảnh"></a></td>
   </tr>
   <tr>
-    <td align="center"><b>Mẹo ngôn ngữ</b> · 45 giây<br>kênh có nhận diện riêng</td>
+    <td align="center"><b>Mẹo ngôn ngữ</b> · 45 giây · phong cách <code>language</code><br>headline, danh sách, thẻ từ vựng, câu đố, sai và đúng (<a href="public/episodes/02-en-fewer-vs-less/script.json">script</a>)</td>
     <td align="center"><b>Du lịch</b> · 63 giây · phong cách <code>travel</code><br>ảnh, lộ trình, thẻ, bộ ảnh (<a href="public/episodes/03-travel-hoi-an/script.json">script</a>)</td>
   </tr>
 </table>
@@ -41,6 +41,13 @@ npm run dev               # mở Remotion Studio để xem trước
 ```
 
 `.env` đã nằm trong `.gitignore`. Không bao giờ commit API key.
+
+Thử ngay: hai tập demo có sẵn giọng đọc, nên render được mà không cần API key.
+
+```bash
+npm run render -- 02-en-fewer-vs-less     # → out/02-en-fewer-vs-less.mp4
+npm run render -- 03-travel-hoi-an        # tự tải ảnh từ Wikimedia Commons trước
+```
 
 ## Biến template thành kênh của bạn
 
@@ -70,7 +77,7 @@ Mỗi cảnh có `type`, `section`, `text` (lời thoại) và `visual` (hình).
 
 ```jsonc
 {
-  "id": "02-bangladesh-bank",
+  "id": "04-tap-cua-ban",
   "title": "Tiêu đề tập",
   "style": "tech",               // phong cách hình ảnh theo lĩnh vực của tập, xem mục "Phong cách hình ảnh"
   "unverified": true,            // true = bản nháp, video có dải "DRAFT · UNVERIFIED FIGURES"
@@ -111,6 +118,7 @@ Các trường của `visual`:
 | `hook` | `counter.to`, `from`, `prefix`, `suffix` | Con số đếm chạy trong 1,6 giây |
 | | `counter.format` | `compact` (mặc định, "460 million") hoặc `full` ("460,000,000") |
 | | `counter.tone` | `error` để tô đỏ khi con số là thiệt hại |
+| | `headline`, `highlight` | Thay cho `counter`: một dòng chữ ngắn hiện từng từ, cụm `highlight` tô màu nhấn |
 | | `subline` | Dòng chữ nhỏ dưới con số |
 | `diagram` | `boxes` | Tối đa 5 hộp, xếp dọc, nối bằng mũi tên |
 | | `flow` | Chấm dữ liệu chạy giữa các hộp (mặc định `true`) |
@@ -143,6 +151,20 @@ Xen kẽ các bố cục này để các cảnh không giống hệt nhau. Như 
 ```
 
 Tập mẫu Hội An dùng tất cả các bố cục này. Muốn xem mọi loại cảnh trong phong cách của bạn cùng lúc, mở composition **StyleSheet** trong Studio.
+
+### Cảnh cho bài học và mẹo: danh sách, thẻ từ vựng, câu đố
+
+Dành cho bài học và mẹo (ngôn ngữ, hướng dẫn, kiến thức nhanh). Phong cách `language` có sẵn nhãn cho chúng (`section` là `tip`, `vocab`, `quiz`, `answer`, `mistake`, `recap`); tên phần khác sẽ hiện bằng chữ in hoa. Demo fewer/less dùng tất cả.
+
+| Gì | Cách viết | Hình ảnh |
+|---|---|---|
+| Hook dạng headline | `{ "type": "hook", "visual": { "headline": "fewer or less?", "highlight": "fewer", "subline": "..." } }` | Từng từ bật lên, cụm highlight tô màu nhấn |
+| Danh sách | `{ "type": "list", "visual": { "items": [ { "label", "sub", "icon" } ], "reveal": 1, "active": 0 } }` | Tối đa 4 thẻ đánh số. `reveal` hiện n thẻ đầu, `active` làm sáng một thẻ. Lặp lại cùng items ở cảnh sau với `reveal: 2` thì danh sách dài thêm, không chớp |
+| Thẻ từ vựng | `{ "type": "vocab", "visual": { "word", "ipa", "pos", "meaning", "example", "note" } }` | Thẻ kiểu từ điển; câu ví dụ tô màu từ đang học |
+| Câu đố | `{ "type": "quiz", "visual": { "question": "There are ___ cars...", "options": ["less", "fewer"], "answer": 1, "reveal": false } }` | Các lựa chọn bật lên, vòng đếm ngược chạy. Lặp lại với `"reveal": true` và `"explain"` cho cảnh đáp án: chỗ trống được điền, lựa chọn đúng có dấu tick |
+| Sai và đúng | `{ "type": "compare", "visual": { "wrong": "less people", "right": "fewer people", "why": "..." } }` | Bản sai bị gạch, bản đúng trượt vào bên dưới |
+| Tổng kết | `{ "type": "recap", ... }` | Giống `lesson` (checklist + câu hỏi) |
+| Từ khoá | `"keywords": ["fewer"]` trên cảnh bất kỳ | Các từ đó được gạch chân trong phụ đề khi cảnh đang chạy |
 
 ### Icon minh hoạ
 
@@ -303,7 +325,7 @@ Mẹo:
 ### 3. Kiểm tra kịch bản (không tốn credit)
 
 ```bash
-npm run check -- 02-bangladesh-bank
+npm run check -- 01-knight-capital
 ```
 
 Báo câu dài từ 20 từ trở lên, hook dài hơn khoảng 3 giây, thời lượng ngoài 60–90 giây, `error`/`highlight` không khớp hộp, tên `icon` không có trong bộ icon, nguồn chưa mở mà tập không đánh dấu `unverified`, `broll` sai định dạng hoặc chưa có file clip (chỉ cảnh báo, vì clip không nằm trên repo; render sẽ báo lỗi nếu thiếu).
@@ -313,8 +335,8 @@ Xem trước ngay bằng `npm run dev` (chưa có giọng thì phụ đề và m
 ### 4. Tạo giọng đọc
 
 ```bash
-npm run tts -- 02-bangladesh-bank --dry-run   # in lời thoại sẽ gửi đi
-npm run tts -- 02-bangladesh-bank             # gọi ElevenLabs
+npm run tts -- 01-knight-capital --dry-run   # in lời thoại sẽ gửi đi
+npm run tts -- 01-knight-capital             # gọi ElevenLabs
 ```
 
 - Giọng mặc định: `JBFqnCBsd6RMkjVDRZzb` ("George", một giọng tiếng Anh có sẵn của ElevenLabs). Đổi được qua `ELEVENLABS_VOICE_ID`.
@@ -328,8 +350,8 @@ npm run tts -- 02-bangladesh-bank             # gọi ElevenLabs
 Nếu tạo giọng bằng cách khác (ví dụ trên web ElevenLabs) mà có response `/with-timestamps`, hoặc chỉ sửa hình trong `script.json` mà không đổi lời thoại, chạy lại phần phụ đề mà không tốn credit:
 
 ```bash
-npm run captions -- 02-bangladesh-bank                    # đọc tts-response.json
-npm run captions -- 02-bangladesh-bank path/to/response.json
+npm run captions -- 01-knight-capital                    # đọc tts-response.json
+npm run captions -- 01-knight-capital path/to/response.json
 ```
 
 Lưu ý: nếu sửa `text` thì phải tạo giọng lại, vì phụ đề lấy chữ từ alignment của bản đã đọc.
@@ -337,18 +359,18 @@ Lưu ý: nếu sửa `text` thì phải tạo giọng lại, vì phụ đề l�
 ### 5. Render
 
 ```bash
-npm run render -- 02-bangladesh-bank
+npm run render -- 01-knight-capital
 ```
 
-Video ra `out/02-bangladesh-bank.mp4`. Có thể thêm cờ của `remotion render` sau slug, ví dụ `--crf=18`.
+Video ra `out/01-knight-capital.mp4`. Có thể thêm cờ của `remotion render` sau slug, ví dụ `--crf=18`.
 
 Muốn video chạy nhanh hơn, thêm `--speed`:
 
 ```bash
-npm run render -- 02-bangladesh-bank --speed 1.25
+npm run render -- 01-knight-capital --speed 1.25
 ```
 
-Lệnh render như bình thường, rồi tạo thêm `out/02-bangladesh-bank-1.25x.mp4` (hình và tiếng cùng nhanh, giọng giữ nguyên cao độ). File gốc vẫn giữ. Nhận từ 0.5 đến 2.0. Dùng `ffmpeg` trên máy nếu có, không thì dùng ffmpeg đi kèm Remotion (`npx remotion ffmpeg`). Không đụng tới `voice.mp3` hay `captions.json`.
+Lệnh render như bình thường, rồi tạo thêm `out/01-knight-capital-1.25x.mp4` (hình và tiếng cùng nhanh, giọng giữ nguyên cao độ). File gốc vẫn giữ. Nhận từ 0.5 đến 2.0. Dùng `ffmpeg` trên máy nếu có, không thì dùng ffmpeg đi kèm Remotion (`npx remotion ffmpeg`). Không đụng tới `voice.mp3` hay `captions.json`.
 
 ### Nhạc nền
 
@@ -361,11 +383,11 @@ Nhạc nền chạy nhỏ dưới giọng đọc suốt video: fade vào 1 giây
 Cả hai chỗ đã nằm trong `.gitignore`, nhạc không bị đẩy lên repo. Chỉ dùng nhạc bạn có quyền dùng.
 
 ```bash
-npm run render -- 02-bangladesh-bank                                # tự tìm nhạc như trên
-npm run render -- 02-bangladesh-bank --music music/lofi.mp3         # file khác trong public/
-npm run render -- 02-bangladesh-bank --music ~/Downloads/track.mp3  # file bất kỳ trên máy
-npm run render -- 02-bangladesh-bank --music none                   # tắt nhạc
-npm run render -- 02-bangladesh-bank --music-volume 0.08            # nhỏ hơn (mặc định 0.12)
+npm run render -- 01-knight-capital                                # tự tìm nhạc như trên
+npm run render -- 01-knight-capital --music music/lofi.mp3         # file khác trong public/
+npm run render -- 01-knight-capital --music ~/Downloads/track.mp3  # file bất kỳ trên máy
+npm run render -- 01-knight-capital --music none                   # tắt nhạc
+npm run render -- 01-knight-capital --music-volume 0.08            # nhỏ hơn (mặc định 0.12)
 ```
 
 - `--music-volume` nhận từ 0 đến 1. Mặc định `0.12` (khoảng −18 dB). Nhạc lấn giọng thì giảm xuống 0.06–0.08, nghe không rõ thì tăng lên 0.15–0.2.
@@ -419,9 +441,10 @@ Khai báo trong `src/theme.ts` (`SAFE`): trên 220 px, dưới 420 px, trái 72 
 
 ## Tập mẫu
 
-- `public/episodes/01-knight-capital` và `public/episodes/02-bangladesh-bank` là các tập về sự cố, nguồn ghi trong `script.json`. Hãy đối chiếu số liệu với các nguồn đó trước khi đăng nội dung dựa trên chúng.
-- `public/episodes/03-travel-hoi-an` là bản demo ngoài khuôn sự cố: lịch trình du lịch Hội An 3 ngày (khoảng 60 giây). Tập này dùng `"style": "travel"`, mười ảnh CC0 / CC BY từ Wikimedia Commons, và mọi bố cục: lộ trình, thẻ, ảnh trong hộp, bộ ảnh, ảnh toàn khung (chạy `npm run photos -- 03-travel-hoi-an` một lần để tải về), và tắt cảnh chào của kênh (`"signature": false`).
-- Các tập mẫu không kèm giọng đọc. Chạy `npm run tts -- <slug>` để tạo `voice.mp3` và `captions.json`, rồi `npm run render -- <slug>`.
+- `public/episodes/01-knight-capital` là tập về sự cố (phong cách `tech`), nguồn ghi trong `script.json`. Hãy đối chiếu số liệu với các nguồn đó trước khi đăng nội dung dựa trên chúng. Tập này chưa có giọng đọc: `npm run render` cho ra video không tiếng, thời gian ước lượng, cho tới khi bạn chạy `npm run tts -- 01-knight-capital`.
+- `public/episodes/02-en-fewer-vs-less` là mẹo tiếng Anh (khoảng 45 giây, phong cách `language`): hook dạng headline, danh sách dài dần, thẻ từ vựng, câu đố và đáp án, sai và đúng, tổng kết. Tập có cảnh chào riêng ("Helik") thay cho cảnh chào của kênh.
+- `public/episodes/03-travel-hoi-an` là lịch trình du lịch Hội An 3 ngày (khoảng 60 giây, phong cách `travel`) với mười ảnh CC0 / CC BY từ Wikimedia Commons và mọi bố cục ảnh: lộ trình, thẻ, ảnh trong hộp, bộ ảnh, ảnh toàn khung. Tập này tắt cảnh chào của kênh (`"signature": false`).
+- Tập 02 và 03 có sẵn giọng đọc (`voice.mp3`, `captions.json`), nên `npm run render -- <slug>` chạy được ngay sau khi clone. Ảnh không nằm trong git: `npm run render` tự tải về trước (hoặc chạy `npm run photos -- 03-travel-hoi-an`).
 
 ## Lệnh khác
 

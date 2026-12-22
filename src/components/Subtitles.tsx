@@ -7,9 +7,10 @@ import { useStyle } from "./StyleContext";
 
 /**
  * Burned-in subtitles. Shows one short line at a time; the word being spoken switches to the accent color.
+ * Words from the current scene's `keywords` are underlined in the accent color.
  * Sits just above the bottom safe area and leaves room on the right edge.
  */
-export const Subtitles: React.FC<{ words: CaptionWord[] }> = ({ words }) => {
+export const Subtitles: React.FC<{ words: CaptionWord[]; emphasis?: Set<CaptionWord> }> = ({ words, emphasis }) => {
   const { colors: COLORS, fonts: FONTS } = useStyle();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -53,8 +54,17 @@ export const Subtitles: React.FC<{ words: CaptionWord[] }> = ({ words }) => {
       >
         {line.words.map((w, i) => {
           const active = t >= w.start && t < w.end + 0.05;
+          const key = !!emphasis?.has(w);
           return (
-            <span key={i} style={{ color: active ? COLORS.accent : COLORS.text }}>
+            <span
+              key={i}
+              style={{
+                color: active || key ? COLORS.accent : COLORS.text,
+                textDecoration: key ? "underline" : undefined,
+                textDecorationThickness: key ? 6 : undefined,
+                textUnderlineOffset: key ? 10 : undefined,
+              }}
+            >
               {w.text}
               {i < line.words.length - 1 ? " " : ""}
             </span>

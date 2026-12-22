@@ -24,7 +24,7 @@ Two videos built on this template, each in its own domain style. The previews ru
     <td align="center"><a href="public/demo/03-travel-hoi-an.mp4"><img src="public/demo/03-travel-hoi-an.gif" width="280" alt="Demo: 3 days in Hoi An, a one-minute travel video with photos, a route map and a photo gallery"></a></td>
   </tr>
   <tr>
-    <td align="center"><b>Language tip</b> · 45 s<br>a channel with its own branding</td>
+    <td align="center"><b>Language tip</b> · 45 s · <code>language</code> style<br>headline, list, vocab card, quiz, wrong vs right (<a href="public/episodes/02-en-fewer-vs-less/script.json">script</a>)</td>
     <td align="center"><b>Travel</b> · 63 s · <code>travel</code> style<br>photos, route map, cards, gallery (<a href="public/episodes/03-travel-hoi-an/script.json">script</a>)</td>
   </tr>
 </table>
@@ -41,6 +41,13 @@ npm run dev               # open Remotion Studio to preview
 ```
 
 `.env` is already in `.gitignore`. Never commit your API key.
+
+Try it right away: the two demo episodes come with their voiceover, so they render without an API key.
+
+```bash
+npm run render -- 02-en-fewer-vs-less     # → out/02-en-fewer-vs-less.mp4
+npm run render -- 03-travel-hoi-an        # downloads its photos from Wikimedia Commons first
+```
 
 ## Make it yours
 
@@ -70,7 +77,7 @@ Each scene has a `type`, a `section`, `text` (the narration) and `visual` (the p
 
 ```jsonc
 {
-  "id": "02-bangladesh-bank",
+  "id": "04-my-episode",
   "title": "Episode title",
   "style": "tech",               // visual style for the episode's domain, see "Visual styles"
   "unverified": true,            // true = draft; the video shows a "DRAFT · UNVERIFIED FIGURES" banner
@@ -111,6 +118,7 @@ Each scene has a `type`, a `section`, `text` (the narration) and `visual` (the p
 | `hook` | `counter.to`, `from`, `prefix`, `suffix` | A number that counts up over 1.6 seconds |
 | | `counter.format` | `compact` (default, "460 million") or `full` ("460,000,000") |
 | | `counter.tone` | `error` to color it red when the number is a loss |
+| | `headline`, `highlight` | Instead of `counter`: a short line of text popping in word by word, with the `highlight` phrase in the accent color |
 | | `subline` | Small text under the number |
 | `diagram` | `boxes` | Up to 5 boxes, stacked vertically, joined by arrows |
 | | `flow` | Data dots moving between boxes (default `true`) |
@@ -143,6 +151,20 @@ Mix these in so every scene doesn't look the same. Like the other scene types, e
 ```
 
 The Hoi An sample episode uses all of them. To see every scene type in your style at once, open the **StyleSheet** composition in Studio.
+
+### Language and tip scenes: lists, vocab cards, quizzes
+
+For lessons and tips (languages, how-to, quick facts). The `language` style has labels for them (`tip`, `vocab`, `quiz`, `answer`, `mistake`, `recap` as `section`); any other section name shows in capitals. The fewer-vs-less demo uses all of them.
+
+| What | How | Look |
+|---|---|---|
+| Headline hook | `{ "type": "hook", "visual": { "headline": "fewer or less?", "highlight": "fewer", "subline": "..." } }` | Words pop in one by one, the highlight in the accent color |
+| List | `{ "type": "list", "visual": { "items": [ { "label", "sub", "icon" } ], "reveal": 1, "active": 0 } }` | Up to 4 numbered cards. `reveal` shows the first n, `active` lights one. Repeat the same items in the next scene with `reveal: 2` and it builds up without a fade |
+| Vocab card | `{ "type": "vocab", "visual": { "word", "ipa", "pos", "meaning", "example", "note" } }` | Dictionary card; the example sentence highlights the word |
+| Quiz | `{ "type": "quiz", "visual": { "question": "There are ___ cars...", "options": ["less", "fewer"], "answer": 1, "reveal": false } }` | Options pop in, a countdown ring runs. Repeat it with `"reveal": true` and `"explain"` for the answer: the blank fills in, the right option gets a tick |
+| Wrong vs right | `{ "type": "compare", "visual": { "wrong": "less people", "right": "fewer people", "why": "..." } }` | The wrong version is struck through, the right one slides in below |
+| Recap | `{ "type": "recap", ... }` | Same as `lesson` (checklist + question) |
+| Keywords | `"keywords": ["fewer"]` on any scene | Those words are underlined in the subtitles while the scene plays |
 
 ### Illustration icons
 
@@ -303,7 +325,7 @@ Tips:
 ### 3. Check the script (no credits used)
 
 ```bash
-npm run check -- 02-bangladesh-bank
+npm run check -- 01-knight-capital
 ```
 
 Flags sentences of 20 words or more, a hook longer than about 3 seconds, a duration outside 60–90 seconds, `error`/`highlight` that don't match a box, an `icon` name that isn't in the icon set, unopened sources in an episode not marked `unverified`, and a `broll` with a bad format or a missing clip file (a warning only, since clips aren't in the repo; render fails if one is missing).
@@ -313,8 +335,8 @@ Preview right away with `npm run dev` (without a voiceover, subtitles and timing
 ### 4. Generate the voiceover
 
 ```bash
-npm run tts -- 02-bangladesh-bank --dry-run   # print the narration that would be sent
-npm run tts -- 02-bangladesh-bank             # call ElevenLabs
+npm run tts -- 01-knight-capital --dry-run   # print the narration that would be sent
+npm run tts -- 01-knight-capital             # call ElevenLabs
 ```
 
 - Default voice: `JBFqnCBsd6RMkjVDRZzb` ("George", one of ElevenLabs' default English voices). Change it with `ELEVENLABS_VOICE_ID`.
@@ -328,8 +350,8 @@ npm run tts -- 02-bangladesh-bank             # call ElevenLabs
 If you generate the voice some other way (for example on the ElevenLabs website) and have a `/with-timestamps` response, or you only changed visuals in `script.json` without changing the narration, rebuild the subtitles without spending credits:
 
 ```bash
-npm run captions -- 02-bangladesh-bank                    # reads tts-response.json
-npm run captions -- 02-bangladesh-bank path/to/response.json
+npm run captions -- 01-knight-capital                    # reads tts-response.json
+npm run captions -- 01-knight-capital path/to/response.json
 ```
 
 Note: if you change `text` you must generate the voice again, because subtitles take their words from the alignment of the recorded reading.
@@ -337,18 +359,18 @@ Note: if you change `text` you must generate the voice again, because subtitles 
 ### 5. Render
 
 ```bash
-npm run render -- 02-bangladesh-bank
+npm run render -- 01-knight-capital
 ```
 
-The video goes to `out/02-bangladesh-bank.mp4`. You can add `remotion render` flags after the slug, for example `--crf=18`.
+The video goes to `out/01-knight-capital.mp4`. You can add `remotion render` flags after the slug, for example `--crf=18`.
 
 To make the video play faster, add `--speed`:
 
 ```bash
-npm run render -- 02-bangladesh-bank --speed 1.25
+npm run render -- 01-knight-capital --speed 1.25
 ```
 
-This renders as usual, then also creates `out/02-bangladesh-bank-1.25x.mp4` (picture and sound sped up together, voice pitch preserved). The original file is kept. Accepts 0.5 to 2.0. Uses `ffmpeg` on your machine if present, otherwise the ffmpeg bundled with Remotion (`npx remotion ffmpeg`). It doesn't touch `voice.mp3` or `captions.json`.
+This renders as usual, then also creates `out/01-knight-capital-1.25x.mp4` (picture and sound sped up together, voice pitch preserved). The original file is kept. Accepts 0.5 to 2.0. Uses `ffmpeg` on your machine if present, otherwise the ffmpeg bundled with Remotion (`npx remotion ffmpeg`). It doesn't touch `voice.mp3` or `captions.json`.
 
 ### Background music
 
@@ -361,11 +383,11 @@ Where to put the music file:
 Both locations are in `.gitignore`, so music isn't pushed to the repo. Only use music you have the right to use.
 
 ```bash
-npm run render -- 02-bangladesh-bank                                # finds music as described above
-npm run render -- 02-bangladesh-bank --music music/lofi.mp3         # another file inside public/
-npm run render -- 02-bangladesh-bank --music ~/Downloads/track.mp3  # any file on your machine
-npm run render -- 02-bangladesh-bank --music none                   # no music
-npm run render -- 02-bangladesh-bank --music-volume 0.08            # quieter (default 0.12)
+npm run render -- 01-knight-capital                                # finds music as described above
+npm run render -- 01-knight-capital --music music/lofi.mp3         # another file inside public/
+npm run render -- 01-knight-capital --music ~/Downloads/track.mp3  # any file on your machine
+npm run render -- 01-knight-capital --music none                   # no music
+npm run render -- 01-knight-capital --music-volume 0.08            # quieter (default 0.12)
 ```
 
 - `--music-volume` accepts 0 to 1. Default `0.12` (about −18 dB). If the music drowns out the voice, lower it to 0.06–0.08; if you can't hear it, raise it to 0.15–0.2.
@@ -419,9 +441,10 @@ Defined in `src/theme.ts` (`SAFE`): top 220 px, bottom 420 px, left 72 px, right
 
 ## Sample episodes
 
-- `public/episodes/01-knight-capital` and `public/episodes/02-bangladesh-bank` are incident episodes, with their sources listed in `script.json`. Check the figures against those sources before publishing anything based on them.
-- `public/episodes/03-travel-hoi-an` is a demo outside the incident format: a 3-day travel itinerary for Hoi An (about 60 seconds). It uses `"style": "travel"`, ten CC0 / CC BY photos from Wikimedia Commons, and every layout: route, cards, photo thumbnails, gallery, full-frame photo (run `npm run photos -- 03-travel-hoi-an` once to download them), and turns off the channel signature (`"signature": false`).
-- The sample episodes ship without a voiceover. Run `npm run tts -- <slug>` to generate `voice.mp3` and `captions.json`, then `npm run render -- <slug>`.
+- `public/episodes/01-knight-capital` is an incident episode (`tech` style), with its sources listed in `script.json`. Check the figures against those sources before publishing anything based on them. It has no voiceover: `npm run render` gives a silent video with estimated timings until you run `npm run tts -- 01-knight-capital`.
+- `public/episodes/02-en-fewer-vs-less` is an English tip (about 45 seconds, `language` style): headline hook, a list that builds up, a vocab card, a quiz and its answer, wrong vs right, recap. It has its own signature scene ("Helik") in place of the channel's.
+- `public/episodes/03-travel-hoi-an` is a 3-day travel itinerary for Hoi An (about 60 seconds, `travel` style) with ten CC0 / CC BY photos from Wikimedia Commons and every photo layout: route, cards, photo thumbnails, gallery, full-frame photo. It turns off the channel signature (`"signature": false`).
+- 02 and 03 ship with their voiceover (`voice.mp3`, `captions.json`), so `npm run render -- <slug>` works right after cloning. Photos aren't in git: `npm run render` downloads them first (or run `npm run photos -- 03-travel-hoi-an`).
 
 ## Other commands
 

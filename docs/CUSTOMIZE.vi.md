@@ -136,7 +136,7 @@ Lệnh này ghi `public/episodes/<slug>/script.json` với đủ các phần và
 
 ## Recipe: tập mẫu cho từng lĩnh vực
 
-Video trông một màu khi cảnh nào cũng là một chồng hộp giống nhau. Template có chín bố cục; mỗi recipe là một cách phối chúng đã thử cho một kiểu chủ đề. Khi làm tập mẫu cho lĩnh vực mới, bắt đầu từ recipe gần nhất rồi đổi cảnh tuỳ ý: loại cảnh nào cũng dùng được ở phần nào.
+Video trông một màu khi cảnh nào cũng là một chồng hộp giống nhau. Template có hơn chục bố cục; mỗi recipe là một cách phối chúng đã thử cho một kiểu chủ đề. Khi làm tập mẫu cho lĩnh vực mới, bắt đầu từ recipe gần nhất rồi đổi cảnh tuỳ ý: loại cảnh nào cũng dùng được ở phần nào.
 
 ### Ba recipe
 
@@ -161,7 +161,7 @@ Video trông một màu khi cảnh nào cũng là một chồng hộp giống nh
 | Du lịch | `places` | `travel` (có sẵn) | "3 days" | Lộ trình từ sân bay | Thẻ ngày 1, bộ ảnh ngày 3 | MUST DO: ảnh toàn khung | TIPS |
 | Ẩm thực | `places` | màu nhấn đỏ cam ấm, `--labels "FOOD,WHERE,THE DISHES,MUST TRY,TIPS"`, decor `utensils, soup, coffee` | "5 dishes" | Lộ trình qua các quán | Thẻ ảnh món ăn, rồi bộ ảnh | MUST TRY: một món toàn khung | Mẹo gọi món |
 | Tài chính cá nhân | `explainer` | màu nhấn xanh lá hoặc xanh ngọc, decor `coins, piggy-bank, wallet` | "20%" | Tình huống của bạn | 4 lựa chọn dạng thẻ, rồi kế hoạch | THE KEY MOVE được khoanh | CHECKLIST |
-| Mẹo ngôn ngữ | `explainer` | xanh dương hoặc tím sáng | "2 words" | Quy tắc | Thẻ ví dụ, rồi sai và đúng | THE TRAP được khoanh | REMEMBER |
+| Mẹo ngôn ngữ | `explainer`, hoặc các cảnh bài học (xem tập mẫu `02-en-fewer-vs-less`) | `language` (có sẵn) | headline "fewer or less?" | `list` quy tắc, thẻ `vocab` | `quiz`, rồi đáp án | `compare`: sai và đúng | `recap` |
 | Thể hình / sức khoẻ | `explainer` | cam hoặc xanh chanh tươi | "15 minutes" | Dành cho ai | Thẻ bài tập, rồi lịch tập | Lỗi hay gặp nhất | Checklist hằng tuần |
 | Lịch sử | `story` kèm ảnh | màu nhấn nâu vàng, `terminal: false` | một năm hoặc một con số | Bản đồ: `route` qua các địa danh | Sự kiện trên timeline | THE TURNING POINT | Điều gì đã thay đổi |
 | Review sản phẩm | `explainer` + ảnh trong hộp | màu nhấn trung tính | giá hoặc điểm | Dùng để làm gì | Thẻ ưu/nhược kèm ảnh sản phẩm | DEAL BREAKER | Ai nên mua |

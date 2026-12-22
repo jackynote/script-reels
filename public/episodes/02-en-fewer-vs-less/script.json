@@ -2,6 +2,7 @@
   "id": "02-en-fewer-vs-less",
   "title": "Fewer or less?",
   "lang": "en",
+  "style": "language",
   "scenes": [
     {
       "type": "hook",
@@ -12,6 +13,14 @@
         "highlight": "fewer",
         "subline": "The rule in 30 seconds",
         "icon": "spell-check"
+      }
+    },
+    {
+      "type": "signature",
+      "text": "Hi, this is Helik, with one short IELTS tip a day.",
+      "visual": {
+        "name": "HELIK",
+        "tagline": "One short IELTS tip a day"
       }
     },
     {

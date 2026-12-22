@@ -136,7 +136,7 @@ This writes `public/episodes/<slug>/script.json` with every section in place and
 
 ## Recipes: a sample episode for each domain
 
-A video looks monotonous when every scene is the same stack of boxes. The template has nine layouts; a recipe is a tested mix of them for one kind of subject. Start a sample episode for a new domain from the closest recipe, then swap scenes as you like: any scene type works in any section.
+A video looks monotonous when every scene is the same stack of boxes. The template has over a dozen layouts; a recipe is a tested mix of them for one kind of subject. Start a sample episode for a new domain from the closest recipe, then swap scenes as you like: any scene type works in any section.
 
 ### The three recipes
 
@@ -161,7 +161,7 @@ Starting points for a sample episode in each domain: recipe, a style to create w
 | Travel | `places` | `travel` (built in) | "3 days" | Route from the airport | Cards for day 1, gallery for day 3 | MUST DO: full-frame photo | TIPS |
 | Food | `places` | warm red/orange accent, `--labels "FOOD,WHERE,THE DISHES,MUST TRY,TIPS"`, decor `utensils, soup, coffee` | "5 dishes" | Route through the stalls | Dish photo cards, then a gallery | MUST TRY: one dish full-frame | Ordering tips |
 | Personal finance | `explainer` | green or teal accent, decor `coins, piggy-bank, wallet` | "20%" | Your situation | 4 options as cards, then the plan | THE KEY MOVE circled | CHECKLIST |
-| Language tips | `explainer` | bright blue or violet accent | "2 words" | The rule | Example cards, then wrong vs right | THE TRAP circled | REMEMBER |
+| Language tips | `explainer`, or the lesson scenes (see the `02-en-fewer-vs-less` sample) | `language` (built in) | headline "fewer or less?" | `list` of the rule, `vocab` card | `quiz`, then its answer | `compare`: wrong vs right | `recap` |
 | Fitness / health | `explainer` | energetic orange or lime | "15 minutes" | Who it's for | Exercise cards, then the routine | Most common mistake | Weekly checklist |
 | History | `story` with photos | sepia/gold accent, `terminal: false` | a year or a number | Map: `route` of the places | Events on a timeline | THE TURNING POINT | What changed |
 | Product reviews | `explainer` + box photos | neutral accent | price or score | What it's for | Pros/cons cards with product photos | DEAL BREAKER | Who should buy |

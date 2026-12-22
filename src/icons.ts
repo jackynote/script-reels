@@ -7,6 +7,10 @@
  */
 import type { LucideIcon } from "lucide-react";
 import {
+  ArrowDown,
+  BookOpen,
+  Languages,
+  SpellCheck,
   Bus,
   Footprints,
   Image as ImageIcon,
@@ -301,6 +305,10 @@ export const ICONS = {
   shirt: Shirt,
   soup: Soup,
   image: ImageIcon,
+  "arrow-down": ArrowDown,
+  "book-open": BookOpen,
+  languages: Languages,
+  "spell-check": SpellCheck,
 } as const satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;
