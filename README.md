@@ -54,6 +54,8 @@ npm run render -- 03-travel-hoi-an        # downloads its photos from Wikimedia 
 
 ## Make it yours
 
+**Using Claude?** Open this repo in Claude Code and say: *"Set up this repo as a channel about [your topic], in [language], then suggest the first episodes."* Claude follows [CLAUDE.md](CLAUDE.md): it makes a matching style, names the channel and proposes five videos to start with.
+
 The template ships set up for a tech-incident channel. To adapt it to your own subject (channel name, a visual style for your domain, section labels, a starter episode), follow **[docs/CUSTOMIZE.md](docs/CUSTOMIZE.md)**. In short:
 
 ```bash
