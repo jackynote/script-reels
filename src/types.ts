@@ -23,6 +23,8 @@ export type BackgroundSpec =
   | "grid"
   | "logs"
   | "aurora"
+  | "bokeh"
+  | "waves"
   | "plain"
   | { video: string; dim?: number; blur?: number; from?: number };
 
@@ -129,15 +131,20 @@ export interface Source {
 export interface EpisodeScript {
   id: string;
   title: string;
+  /**
+   * Visual style preset for the episode's domain, e.g. "tech" (default) or "travel".
+   * Sets colors, fonts, label look, default background and section labels. See src/styles/.
+   */
+  style?: string;
   /** true = draft, figures not yet verified. The video gets a warning banner. */
   unverified?: boolean;
-  /** Default background for the whole episode. Default "network". */
+  /** Default background for the whole episode. Defaults to the style's background ("network" for tech). */
   background?: BackgroundSpec;
   /** false = don't auto-insert the channel signature scene after the hook. On by default. */
   signature?: boolean;
   /**
    * Override the small section labels for this episode, e.g. { "hook": "3 DAYS" }.
-   * Sections you leave out keep the series labels from SECTION_LABELS in src/theme.ts.
+   * Sections you leave out keep the labels of the episode's style (src/styles/).
    */
   sectionLabels?: Partial<Record<SectionName, string>>;
   scenes: Scene[];

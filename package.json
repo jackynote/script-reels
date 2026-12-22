@@ -12,6 +12,9 @@
     "tts": "tsx scripts/tts.ts",
     "captions": "tsx scripts/alignment-to-captions.ts",
     "check": "tsx scripts/check-episode.ts",
+    "new:episode": "tsx scripts/new-episode.ts",
+    "new:style": "tsx scripts/new-style.ts",
+    "style:sheet": "node scripts/style-sheet.mjs",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test scripts/*.test.ts",
     "icons": "tsx scripts/icon-sheet.ts"

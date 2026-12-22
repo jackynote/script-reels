@@ -4,12 +4,14 @@ import { AlarmVignette, Background } from "./components/Background";
 import { BackgroundMusic } from "./components/BackgroundMusic";
 import { DraftBanner } from "./components/DraftBanner";
 import { SectionTag } from "./components/SectionTag";
+import { StyleProvider } from "./components/StyleContext";
 import { Subtitles } from "./components/Subtitles";
 import { estimateWords, resolveTiming } from "./lib/captions";
 import { Diagram } from "./scenes/Diagram";
 import { Hook } from "./scenes/Hook";
 import { Lesson } from "./scenes/Lesson";
 import { Signature } from "./scenes/Signature";
+import { resolveStyle } from "./styles";
 import type { BackgroundSpec, CaptionsFile, EpisodeScript, Scene } from "./types";
 
 export interface EpisodeProps extends Record<string, unknown> {
@@ -42,6 +44,8 @@ export const Episode: React.FC<EpisodeProps> = ({ episode, script, captions, has
     [captions, timing],
   );
 
+  const style = resolveStyle(script?.style);
+
   if (!script || !timing) {
     return (
       <AbsoluteFill style={{ background: "#000", color: "#fff", fontSize: 40, padding: 80 }}>
@@ -53,7 +57,7 @@ export const Episode: React.FC<EpisodeProps> = ({ episode, script, captions, has
   // Merge consecutive scenes with the same background into one run so it plays continuously, without jumps.
   const bgRuns: { spec: BackgroundSpec; from: number; to: number }[] = [];
   timing.scenes.forEach(({ scene, start, end }, i) => {
-    const spec = scene.background ?? script.background ?? "network";
+    const spec = scene.background ?? script.background ?? style.background;
     const last = bgRuns[bgRuns.length - 1];
     const from = i === 0 ? 0 : Math.round(start * fps);
     const to = i === timing.scenes.length - 1 ? durationInFrames : Math.round(end * fps);
@@ -62,6 +66,7 @@ export const Episode: React.FC<EpisodeProps> = ({ episode, script, captions, has
   });
 
   return (
+    <StyleProvider value={style}>
     <AbsoluteFill>
       {bgRuns.map((r, i) => (
         <Sequence key={`bg${i}`} from={r.from} durationInFrames={Math.max(1, r.to - r.from)} name={`Background: ${typeof r.spec === "string" ? r.spec : r.spec.video}`}>
@@ -100,6 +105,7 @@ export const Episode: React.FC<EpisodeProps> = ({ episode, script, captions, has
       {hasVoice ? <Audio src={staticFile(`episodes/${episode}/voice.mp3`)} /> : null}
       {musicSrc ? <BackgroundMusic src={musicSrc} volume={musicVolume} /> : null}
     </AbsoluteFill>
+    </StyleProvider>
   );
 };
 

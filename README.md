@@ -8,7 +8,8 @@ The animation code stays fixed here. Each new episode only needs you to **write 
 - Vertical 1080 × 1920 frame, 30 fps, duration calculated automatically from the voiceover.
 - 5-part structure: hook (counting number) → context (box diagram + flowing data) → events (timeline at the top, boxes turn red on failure) → root cause (circle the failure point) → lesson (checklist + closing question).
 - Burned-in subtitles follow ElevenLabs' per-character timestamps; the word being spoken changes color.
-- Animated backgrounds (node network, perspective grid, scrolling logs, color blobs, or your own video), one blue accent color, **red is used only for errors** (scenes with an error get a flashing red frame border). Fonts Be Vietnam Pro (text) and JetBrains Mono (numbers) are bundled in `public/fonts` (OFL license), so rendering needs no network.
+- **A visual style per domain** (`"style"` in `script.json`): `tech` (dark terminal look, green accent) or `travel` (warm dusk palette, lantern amber, rounded shapes). Add your own with `npm run new:style`.
+- Animated backgrounds (node network, perspective grid, scrolling logs, color blobs, drifting lights, rolling waves, or your own video), one accent color per style, **red is used only for errors** (scenes with an error get a flashing red frame border). Fonts Be Vietnam Pro (text) and JetBrains Mono (numbers) are bundled in `public/fonts` (OFL license), so rendering needs no network.
 - Safe areas are left at the top, bottom and right edge for the Reels UI.
 - No third-party logos, screenshots or clips: every visual is drawn in code. Illustration icons are Lucide line icons (ISC), with no brand icons.
 
@@ -32,14 +33,25 @@ npm run dev               # open Remotion Studio to preview
 
 `.env` is already in `.gitignore`. Never commit your API key.
 
+## Make it yours
+
+The template ships set up for a tech-incident channel. To adapt it to your own subject (channel name, a visual style for your domain, section labels, a starter episode), follow **[docs/CUSTOMIZE.md](docs/CUSTOMIZE.md)**. In short:
+
+```bash
+npm run new:style -- food --accent "#FFB000" --labels "FOOD,WHERE,THE DISHES,MUST TRY,TIPS" --default
+npm run dev                                   # open "StyleSheet", set style = food, tune src/styles/food.ts live
+npm run new:episode -- 01-street-food-saigon  # starter script.json with TODOs
+```
+
 ## Making a new episode
 
 ### 1. Create the episode folder
 
 ```bash
-cp -r public/episodes/01-knight-capital public/episodes/02-bangladesh-bank
-rm -f public/episodes/02-bangladesh-bank/{voice.mp3,captions.json,tts-response.json}
+npm run new:episode -- 04-my-episode [--style travel]
 ```
+
+This creates `public/episodes/04-my-episode/script.json` with all five sections and `TODO` placeholders. You can also copy an existing episode folder (then delete its `voice.mp3`, `captions.json` and `tts-response.json`).
 
 The folder name (slug) is the name used in every command below.
 
@@ -51,8 +63,9 @@ Each scene has a `type`, a `section`, `text` (the narration) and `visual` (the p
 {
   "id": "02-bangladesh-bank",
   "title": "Episode title",
+  "style": "tech",               // visual style for the episode's domain, see "Visual styles"
   "unverified": true,            // true = draft; the video shows a "DRAFT · UNVERIFIED FIGURES" banner
-  "background": "network",       // default background for the whole episode, see "Animated backgrounds"
+  "background": "network",       // optional; default background for the whole episode, see "Animated backgrounds"
   "scenes": [
     { "type": "hook", "section": "hook",
       "text": "A hook line of about 3 seconds.",
@@ -135,12 +148,25 @@ Right after the hook, every episode automatically gets a scene greeting the audi
 - To turn it off for one episode: add `"signature": false` at the top of `script.json`.
 - For a custom greeting in one episode: write a `{ "type": "signature", "text": "..." }` scene yourself where you want it; the automatic scene is then skipped.
 
+### Visual styles
+
+The look of a video should match its domain: a travel itinerary shouldn't look like a tech postmortem. Set `"style"` at the top of `script.json`:
+
+| Style | Look | Default background | Section labels |
+|---|---|---|---|
+| `"tech"` (default) | Dark terminal look, green accent, monospace labels (`> ROOT CAUSE_`), black-box signature, red highlight circle | `network` | INCIDENT · CONTEXT · WHAT HAPPENED · ROOT CAUSE · LESSON |
+| `"travel"` | Warm dusk palette, lantern-amber accent, no monospace, rounded pill labels and boxes, amber highlight circle | `bokeh` | TRAVEL · WHERE · ITINERARY · MUST DO · TIPS |
+
+A style sets the colors, fonts, label look, box corners, default background, section labels and the signature scene's look. `background` and `sectionLabels` in `script.json` still override it. Episodes without `"style"` use `defaultStyle` from `src/series.ts`.
+
+To add a domain (food, finance, fitness...): `npm run new:style -- <name>`, then tune `src/styles/<name>.ts` while watching the **StyleSheet** composition in Studio. Step by step: [docs/CUSTOMIZE.md](docs/CUSTOMIZE.md). `npm test` checks every style for contrast, and `npm run check` reports unknown style names.
+
 ### Section labels
 
-Each scene shows a small label at the top for its `section` (the series labels live in `SECTION_LABELS` in `src/theme.ts`). To use different labels for one episode, for example a video that isn't about an incident, add `sectionLabels` at the top of `script.json`. Sections you leave out keep the series labels.
+Each scene shows a small label at the top for its `section`; the labels come from the episode's style. To change some of them for one episode, add `sectionLabels` at the top of `script.json`. Sections you leave out keep the style's labels.
 
 ```jsonc
-"sectionLabels": { "hook": "TRAVEL", "context": "WHERE", "events": "ITINERARY", "rootcause": "MUST DO", "lesson": "TIPS" }
+"sectionLabels": { "rootcause": "DON'T MISS" }
 ```
 
 ### Animated backgrounds
@@ -149,11 +175,13 @@ Set `background` at the top of the file (for the whole episode) or inside a scen
 
 | Value | Look |
 |---|---|
-| `"network"` (default) | Slowly drifting nodes joined by wires, with data packets moving along them |
+| `"network"` (`tech` default) | Slowly drifting nodes joined by wires, with data packets moving along them |
 | `"grid"` | A perspective grid moving toward the viewer, good for the hook |
 | `"logs"` | Faint log lines scrolling up like a terminal, good for the root cause |
 | `"aurora"` | Soft color blobs moving slowly, good for the lesson |
-| `"plain"` | Static dark background |
+| `"bokeh"` | Soft out-of-focus lights drifting upward (lanterns, city lights), the `travel` default |
+| `"waves"` | Layered waves rolling slowly under a low sun, good for a travel hook |
+| `"plain"` | Static background in the style's color |
 | `{ "video": "backgrounds/file-name.mp4", "dim": 0.55, "blur": 3 }` | Your own video, looped, muted, darkened (`dim` 0–1) and blurred (`blur` px) |
 
 Put background videos in `public/backgrounds/`. Only use video you shot or made yourself, or that has a clear license. Don't use third-party clips, logos or screenshots.
@@ -281,7 +309,10 @@ A 404 log line for `captions.json` or `voice.mp3` when an episode has no voiceov
 src/
   Root.tsx              "Episode" composition, loads script/captions/voice, computes duration
   Episode.tsx           lays out scenes on the timeline, subtitles, audio
-  theme.ts              colors, fonts, frame size, safe areas
+  styles/               visual style presets per domain (tech.ts, travel.ts, yours), registry, readability checks
+  StyleSheet.tsx        "StyleSheet" composition: every scene type in one style, for designing styles
+  series.ts             channel name, tagline, greeting, default style
+  theme.ts              font loading, frame size, safe areas
   icons.ts              the icon set used in script.json (Lucide)
   types.ts              script.json and captions.json formats
   lib/captions.ts       ElevenLabs alignment → words → subtitle lines, scene timings
@@ -312,20 +343,23 @@ Defined in `src/theme.ts` (`SAFE`): top 220 px, bottom 420 px, left 72 px, right
 ## Sample episodes
 
 - `public/episodes/01-knight-capital` and `public/episodes/02-bangladesh-bank` are incident episodes, with their sources listed in `script.json`. Check the figures against those sources before publishing anything based on them.
-- `public/episodes/03-travel-hoi-an` is a demo outside the incident format: a 3-day travel itinerary for Hoi An (about 60 seconds). It turns off the channel signature (`"signature": false`) and sets its own `sectionLabels`.
+- `public/episodes/03-travel-hoi-an` is a demo outside the incident format: a 3-day travel itinerary for Hoi An (about 60 seconds). It uses `"style": "travel"` and turns off the channel signature (`"signature": false`).
 - The sample episodes ship without a voiceover. Run `npm run tts -- <slug>` to generate `voice.mp3` and `captions.json`, then `npm run render -- <slug>`.
 
 ## Other commands
 
 ```bash
-npm test          # tests for the alignment → subtitles conversion, icon set
+npm run new:episode -- <slug> [--style <name>]   # starter script.json
+npm run new:style -- <name> [--from travel] [--accent "#RRGGBB"] [--labels "A,B,C,D,E"] [--default]
+npm run style:sheet -- <name>   # out/style-<name>.png: every scene type in that style
+npm test          # tests for the alignment → subtitles conversion, icon set, style readability
 npm run icons     # redraw docs/icons.svg after adding icons
 npm run typecheck
 ```
 
 ## Page branding images (avatar, cover)
 
-Built with Remotion Still in `src/brand/`, sharing colors and fonts with the videos (`src/theme.ts`).
+Built with Remotion Still in `src/brand/`, using the colors and fonts of the `tech` style (`src/styles/tech.ts`). The artwork is specific to Black Box IT: redo it for your channel (see [docs/CUSTOMIZE.md](docs/CUSTOMIZE.md)).
 
 ```bash
 npm run brand            # exports out/brand/*.png

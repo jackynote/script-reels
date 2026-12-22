@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { AbsoluteFill, interpolate, Loop, OffthreadVideo, random, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import { COLORS, FONTS, VIDEO } from "../theme";
+import { VIDEO } from "../theme";
 import type { BackgroundSpec } from "../types";
+import { useStyle } from "./StyleContext";
 
 /**
  * Animated background. Code-drawn styles (no third-party clips):
@@ -9,6 +10,8 @@ import type { BackgroundSpec } from "../types";
  *  - "grid":    perspective grid drifting toward the viewer
  *  - "logs":    faint log lines scrolling up like a terminal screen
  *  - "aurora":  slow-moving soft color blobs, suited to the lesson section
+ *  - "bokeh":   soft out-of-focus lights drifting upward (lanterns, city lights), suited to travel
+ *  - "waves":   layered soft waves rolling slowly (sea, horizon), suited to travel
  *  - "plain":   static dark background
  * Or your own video: { "video": "backgrounds/file-name.mp4" } (placed in public/).
  * A scene's B-roll ("broll" in script.json) also goes through here as a video background.
@@ -18,6 +21,7 @@ export const Background: React.FC<{
   /** Durations (seconds) of the background videos, pre-measured by calculateMetadata, used for looping. */
   videoDurations?: Record<string, number>;
 }> = ({ spec, videoDurations }) => {
+  const { colors: COLORS } = useStyle();
   return (
     <AbsoluteFill style={{ backgroundColor: COLORS.bg }}>
       {typeof spec === "object" ? (
@@ -36,6 +40,10 @@ export const Background: React.FC<{
         <LogsBg />
       ) : spec === "aurora" ? (
         <AuroraBg />
+      ) : spec === "bokeh" ? (
+        <BokehBg />
+      ) : spec === "waves" ? (
+        <WavesBg />
       ) : null}
       {/* Vignette so the centered text always stands out */}
       <AbsoluteFill
@@ -60,6 +68,7 @@ const VideoBg: React.FC<{ src: string; seconds?: number; dim: number; blur: numb
   blur,
   from,
 }) => {
+  const { colors } = useStyle();
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const trimBefore = Math.max(0, Math.round(from * fps));
@@ -76,7 +85,7 @@ const VideoBg: React.FC<{ src: string; seconds?: number; dim: number; blur: numb
   return (
     <AbsoluteFill style={{ opacity }}>
       {loopFrames < durationInFrames ? <Loop durationInFrames={loopFrames}>{video}</Loop> : video}
-      <AbsoluteFill style={{ backgroundColor: `rgba(10, 14, 19, ${dim})` }} />
+      <AbsoluteFill style={{ backgroundColor: `rgba(${colors.shade}, ${dim})` }} />
     </AbsoluteFill>
   );
 };
@@ -84,6 +93,7 @@ const VideoBg: React.FC<{ src: string; seconds?: number; dim: number; blur: numb
 const NODE_COUNT = 34;
 
 const NetworkBg: React.FC = () => {
+  const { colors: COLORS } = useStyle();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
@@ -139,6 +149,7 @@ const NetworkBg: React.FC = () => {
 };
 
 const GridBg: React.FC = () => {
+  const { colors: COLORS } = useStyle();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
@@ -194,6 +205,7 @@ const LOG_TEMPLATES = [
 ];
 
 const LogsBg: React.FC = () => {
+  const { colors: COLORS, fonts: FONTS } = useStyle();
   const frame = useCurrentFrame();
   const lineH = 40;
   const total = Math.ceil(VIDEO.height / lineH) + 2;
@@ -205,7 +217,7 @@ const LogsBg: React.FC = () => {
       .replace(/\{d\}/g, () => String(Math.floor(random(`d${k}`) * 9) + 1))
       .replace(/\{h\}/g, () => Math.floor(random(`h${k}`) * 0xffffff).toString(16).padStart(6, "0"));
   return (
-    <AbsoluteFill style={{ fontFamily: FONTS.mono, fontSize: 26, color: COLORS.accent }}>
+    <AbsoluteFill style={{ fontFamily: FONTS.label, fontSize: 26, color: COLORS.accent }}>
       {Array.from({ length: total }, (_, r) => {
         const k = first + r;
         const y = r * lineH - (scroll % lineH);
@@ -222,12 +234,13 @@ const LogsBg: React.FC = () => {
 };
 
 const AuroraBg: React.FC = () => {
+  const { colors: COLORS } = useStyle();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
   const blobs = [
     { x: 300, y: 500, r: 520, c: COLORS.accent, sp: 0.12 },
-    { x: 800, y: 1100, r: 600, c: "#2B6CB0", sp: 0.09 },
+    { x: 800, y: 1100, r: 600, c: COLORS.accent2, sp: 0.09 },
     { x: 400, y: 1500, r: 480, c: COLORS.accent, sp: 0.15 },
   ];
   return (
@@ -246,6 +259,99 @@ const AuroraBg: React.FC = () => {
           }}
         />
       ))}
+    </AbsoluteFill>
+  );
+};
+
+const BOKEH_COUNT = 26;
+
+/** Soft blurred lights of mixed size drifting slowly upward and twinkling, in the two accent colors. */
+const BokehBg: React.FC = () => {
+  const { colors } = useStyle();
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = frame / fps;
+  const lights = useMemo(
+    () =>
+      Array.from({ length: BOKEH_COUNT }, (_, i) => ({
+        x: random(`bx${i}`) * VIDEO.width,
+        y: random(`by${i}`) * (VIDEO.height + 400),
+        r: 40 + random(`br${i}`) * 130,
+        sp: 12 + random(`bs${i}`) * 30,
+        ph: random(`bp${i}`) * Math.PI * 2,
+        warm: random(`bc${i}`) < 0.7,
+      })),
+    [],
+  );
+  const span = VIDEO.height + 400;
+  return (
+    <AbsoluteFill>
+      {/* Warm glow rising from the bottom, like a dusk sky */}
+      <AbsoluteFill style={{ background: `linear-gradient(180deg, transparent 40%, ${colors.accent2}22 100%)` }} />
+      {lights.map((l, i) => {
+        const y = ((((l.y - t * l.sp) % span) + span) % span) - 200;
+        const x = l.x + Math.sin(t * 0.3 + l.ph) * 30;
+        const twinkle = 0.55 + 0.45 * Math.sin(t * 0.8 + l.ph);
+        const c = l.warm ? colors.accent : colors.accent2;
+        return (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              left: x - l.r,
+              top: y - l.r,
+              width: l.r * 2,
+              height: l.r * 2,
+              borderRadius: "50%",
+              background: `radial-gradient(circle, ${c}55 0%, ${c}22 55%, transparent 72%)`,
+              filter: `blur(${l.r > 120 ? 10 : 4}px)`,
+              opacity: twinkle * (l.r > 120 ? 0.5 : 0.8),
+            }}
+          />
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
+
+/** Layered translucent waves rolling slowly across the lower half of the frame. */
+const WavesBg: React.FC = () => {
+  const { colors } = useStyle();
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = frame / fps;
+  const layers = [
+    { base: 1050, amp: 38, len: 900, sp: 0.25, c: colors.accent2, o: 0.1 },
+    { base: 1250, amp: 46, len: 760, sp: -0.32, c: colors.accent, o: 0.1 },
+    { base: 1450, amp: 52, len: 640, sp: 0.4, c: colors.accent2, o: 0.12 },
+    { base: 1650, amp: 58, len: 560, sp: -0.48, c: colors.accent, o: 0.14 },
+  ];
+  const step = 30;
+  return (
+    <AbsoluteFill>
+      {/* Sun low on the horizon */}
+      <div
+        style={{
+          position: "absolute",
+          left: VIDEO.width / 2 - 360,
+          top: 560,
+          width: 720,
+          height: 720,
+          borderRadius: "50%",
+          background: `radial-gradient(circle, ${colors.accent}33 0%, ${colors.accent}11 45%, transparent 70%)`,
+        }}
+      />
+      <svg width={VIDEO.width} height={VIDEO.height} style={{ position: "absolute" }}>
+        {layers.map((l, i) => {
+          let d = `M 0 ${VIDEO.height}`;
+          for (let x = 0; x <= VIDEO.width + step; x += step) {
+            const y = l.base + Math.sin((x / l.len) * Math.PI * 2 + t * l.sp * Math.PI) * l.amp;
+            d += ` L ${x} ${y.toFixed(1)}`;
+          }
+          d += ` L ${VIDEO.width + step} ${VIDEO.height} Z`;
+          return <path key={i} d={d} fill={l.c} fillOpacity={l.o} />;
+        })}
+      </svg>
     </AbsoluteFill>
   );
 };

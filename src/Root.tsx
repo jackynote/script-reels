@@ -6,6 +6,8 @@ import { getAudioDurationInSeconds } from "@remotion/media-utils";
 import { parseMedia } from "@remotion/media-parser";
 import { DEFAULT_MUSIC_VOLUME } from "./components/BackgroundMusic";
 import { Episode, EpisodeProps } from "./Episode";
+import { STYLE_SHEET, StyleSheet, StyleSheetProps } from "./StyleSheet";
+import { DEFAULT_STYLE } from "./styles";
 import { applyBroll } from "./lib/broll";
 import { resolveTiming } from "./lib/captions";
 import { withSignature } from "./series";
@@ -100,6 +102,16 @@ export const RemotionRoot: React.FC = () => (
     durationInFrames={VIDEO.fps * 60}
     defaultProps={{ episode: "01-knight-capital" } as EpisodeProps}
     calculateMetadata={calculateMetadata}
+  />
+  {/* All scene types in one style, for designing a style: npm run style:sheet -- <name> */}
+  <Composition
+    id="StyleSheet"
+    component={StyleSheet}
+    width={STYLE_SHEET.width}
+    height={STYLE_SHEET.height}
+    fps={VIDEO.fps}
+    durationInFrames={STYLE_SHEET.frames}
+    defaultProps={{ style: DEFAULT_STYLE } as StyleSheetProps}
   />
   {/* Fanpage branding images: npm run brand */}
   <Still id="Avatar" component={Avatar} width={1080} height={1080} defaultProps={{ variant: "pulse" } as AvatarProps} />

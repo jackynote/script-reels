@@ -2,21 +2,14 @@
   "id": "03-travel-hoi-an",
   "title": "3 days in Hoi An",
   "unverified": false,
+  "style": "travel",
   "signature": false,
-  "background": "aurora",
-  "sectionLabels": {
-    "hook": "TRAVEL",
-    "context": "WHERE",
-    "events": "ITINERARY",
-    "rootcause": "MUST DO",
-    "lesson": "TIPS"
-  },
   "scenes": [
     {
       "type": "hook",
       "section": "hook",
       "text": "Three days in Hoi An. Here's the plan.",
-      "background": "grid",
+      "background": "waves",
       "visual": {
         "counter": { "to": 3, "suffix": " days" },
         "icon": "map-pin",

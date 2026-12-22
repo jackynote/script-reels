@@ -7,6 +7,8 @@ import { diagramLayout } from "../src/layout.ts";
 import { boxTextFit } from "../src/lib/textFit.ts";
 import { BROLL_DIR, brollPath, brollProblems } from "../src/lib/broll.ts";
 import { tokenize } from "../src/lib/captions.ts";
+import { BACKGROUNDS } from "../src/styles/check.ts";
+import { isStyleName, STYLES } from "../src/styles/index.ts";
 import type { BoxSpec } from "../src/types.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -41,6 +43,15 @@ const checkVideoFile = (at: string, what: string, pathInPublic: string) => {
   if (!existsSync(join(process.cwd(), "public", pathInPublic)))
     warns.push(`${at}: ${what} public/${pathInPublic} is missing; rendering will fail until the file is in place.`);
 };
+if (s.style !== undefined && !isStyleName(s.style))
+  errors.push(`Top of file: style "${String(s.style)}" is unknown, so the episode will use the channel default. Styles: ${Object.keys(STYLES).join(", ")} (src/styles/).`);
+
+/** Reports code-drawn background names that don't exist (they would render as a plain background). */
+const checkBackgroundName = (at: string, bg: unknown) => {
+  if (typeof bg === "string" && !BACKGROUNDS.includes(bg))
+    errors.push(`${at}: background "${bg}" is unknown, it will render plain. Use one of: ${BACKGROUNDS.join(", ")}, or { "video": ... }.`);
+};
+checkBackgroundName("Top of file", s.background);
 if (typeof s.background === "object" && s.background) checkVideoFile("Top of file", "background video", s.background.video);
 
 let total = 0;
@@ -54,10 +65,13 @@ s.scenes.forEach((sc, i) => {
       checkVideoFile(at, "b-roll", brollPath(slug, src));
     }
     if (sc.background !== undefined) warns.push(`${at}: has both broll and background; the scene will use broll.`);
+  } else if (typeof sc.background === "string") {
+    checkBackgroundName(at, sc.background);
   } else if (typeof sc.background === "object" && sc.background) {
     checkVideoFile(at, "background video", sc.background.video);
   }
   if (!sc.text?.trim()) errors.push(`${at}: missing narration.`);
+  if (JSON.stringify(sc).includes("TODO")) warns.push(`${at}: still has TODO placeholders (from npm run new:episode).`);
   for (const sentence of sc.text.split(/(?<=[.!?])\s+/)) {
     const n = tokenize(sentence).length;
     if (n >= 20) warns.push(`${at}: sentence has ${n} words (keep it under 20): "${sentence}"`);

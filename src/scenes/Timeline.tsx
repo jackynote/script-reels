@@ -1,6 +1,7 @@
 import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { TIMELINE_HEIGHT } from "../layout";
-import { COLORS, FONTS, STAGE } from "../theme";
+import { STAGE } from "../theme";
+import { useStyle } from "../components/StyleContext";
 
 export { TIMELINE_HEIGHT };
 
@@ -10,6 +11,7 @@ export const Timeline: React.FC<{ marks: string[]; active: number; animate: bool
   active,
   animate,
 }) => {
+  const { colors: COLORS, fonts: FONTS } = useStyle();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const n = marks.length;
@@ -55,7 +57,7 @@ export const Timeline: React.FC<{ marks: string[]; active: number; animate: bool
                 width: 200,
                 top: 58,
                 textAlign: "center",
-                fontFamily: FONTS.mono,
+                fontFamily: FONTS.label,
                 fontWeight: 700,
                 fontSize: isActive ? 34 : 26,
                 color: isActive ? COLORS.text : COLORS.muted,

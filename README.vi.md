@@ -8,7 +8,8 @@ Code animation nằm cố định ở đây. Mỗi tập mới chỉ cần **vi�
 - Khung dọc 1080 × 1920, 30 fps, thời lượng tự tính theo giọng đọc.
 - Khuôn 5 phần: hook (con số đếm chạy) → bối cảnh (sơ đồ hộp + dữ liệu chạy) → diễn biến (timeline trên khung, hộp chuyển đỏ khi lỗi) → nguyên nhân gốc (khoanh điểm lỗi) → bài học (checklist + câu hỏi cuối).
 - Phụ đề cứng bám theo timestamp từng ký tự của ElevenLabs, từ đang đọc đổi màu.
-- Nền chuyển động (mạng node, lưới phối cảnh, log cuộn, mảng màu, hoặc video của bạn), một màu nhấn xanh, **màu đỏ chỉ dùng cho lỗi** (cảnh có lỗi thì viền khung nhấp nháy đỏ). Font Be Vietnam Pro (chữ) và JetBrains Mono (số), đóng gói sẵn trong `public/fonts` (giấy phép OFL), render không cần mạng.
+- **Phong cách hình ảnh theo từng lĩnh vực** (`"style"` trong `script.json`): `tech` (giao diện terminal tối, màu nhấn xanh lá) hoặc `travel` (bảng màu hoàng hôn ấm, vàng đèn lồng, khối bo tròn). Tự thêm phong cách mới bằng `npm run new:style`.
+- Nền chuyển động (mạng node, lưới phối cảnh, log cuộn, mảng màu, đốm sáng trôi, sóng, hoặc video của bạn), mỗi phong cách một màu nhấn, **màu đỏ chỉ dùng cho lỗi** (cảnh có lỗi thì viền khung nhấp nháy đỏ). Font Be Vietnam Pro (chữ) và JetBrains Mono (số), đóng gói sẵn trong `public/fonts` (giấy phép OFL), render không cần mạng.
 - Chừa vùng an toàn phía trên, phía dưới và mép phải cho giao diện Reels.
 - Không dùng logo, ảnh chụp hay clip của bên thứ ba: mọi hình đều vẽ bằng code. Icon minh hoạ là icon nét của Lucide (ISC), không có icon thương hiệu.
 
@@ -32,14 +33,25 @@ npm run dev               # mở Remotion Studio để xem trước
 
 `.env` đã nằm trong `.gitignore`. Không bao giờ commit API key.
 
+## Biến template thành kênh của bạn
+
+Template được dựng sẵn cho một kênh về sự cố công nghệ. Muốn chuyển sang chủ đề của bạn (tên kênh, phong cách hình ảnh theo lĩnh vực, nhãn phần, tập khởi đầu), làm theo **[docs/CUSTOMIZE.vi.md](docs/CUSTOMIZE.vi.md)**. Tóm tắt:
+
+```bash
+npm run new:style -- food --accent "#FFB000" --labels "FOOD,WHERE,THE DISHES,MUST TRY,TIPS" --default
+npm run dev                                   # mở "StyleSheet", đặt style = food, chỉnh src/styles/food.ts và xem ngay
+npm run new:episode -- 01-street-food-saigon  # script.json khởi đầu với các TODO
+```
+
 ## Quy trình làm một tập mới
 
 ### 1. Tạo thư mục tập
 
 ```bash
-cp -r public/episodes/01-knight-capital public/episodes/02-bangladesh-bank
-rm -f public/episodes/02-bangladesh-bank/{voice.mp3,captions.json,tts-response.json}
+npm run new:episode -- 04-tap-cua-ban [--style travel]
 ```
+
+Lệnh này tạo `public/episodes/04-tap-cua-ban/script.json` với đủ năm phần và chỗ trống ghi `TODO`. Cũng có thể chép thư mục một tập có sẵn (rồi xoá `voice.mp3`, `captions.json`, `tts-response.json` của nó).
 
 Tên thư mục (slug) là tên dùng cho mọi lệnh bên dưới.
 
@@ -51,8 +63,9 @@ Mỗi cảnh có `type`, `section`, `text` (lời thoại) và `visual` (hình).
 {
   "id": "02-bangladesh-bank",
   "title": "Tiêu đề tập",
+  "style": "tech",               // phong cách hình ảnh theo lĩnh vực của tập, xem mục "Phong cách hình ảnh"
   "unverified": true,            // true = bản nháp, video có dải "DRAFT · UNVERIFIED FIGURES"
-  "background": "network",       // nền mặc định cả tập, xem mục "Nền chuyển động"
+  "background": "network",       // tuỳ chọn; nền mặc định cả tập, xem mục "Nền chuyển động"
   "scenes": [
     { "type": "hook", "section": "hook",
       "text": "Câu hook khoảng 3 giây.",
@@ -135,12 +148,25 @@ Ngay sau hook, mọi tập tự có một cảnh chào khán giả: tên kênh *
 - Tắt cho một tập: thêm `"signature": false` vào đầu `script.json`.
 - Lời chào riêng cho một tập: tự viết cảnh `{ "type": "signature", "text": "..." }` ở vị trí muốn đặt, khi đó cảnh tự chèn bị bỏ qua.
 
+### Phong cách hình ảnh
+
+Giao diện video nên hợp với lĩnh vực: lịch trình du lịch không nên trông như bài phân tích sự cố IT. Đặt `"style"` ở đầu `script.json`:
+
+| Phong cách | Hình | Nền mặc định | Nhãn phần |
+|---|---|---|---|
+| `"tech"` (mặc định) | Terminal tối, màu nhấn xanh lá, nhãn chữ mono (`> ROOT CAUSE_`), signature hộp đen, vòng khoanh màu đỏ | `network` | INCIDENT · CONTEXT · WHAT HAPPENED · ROOT CAUSE · LESSON |
+| `"travel"` | Bảng màu hoàng hôn ấm, màu nhấn vàng đèn lồng, không dùng chữ mono, nhãn dạng viên thuốc và hộp bo tròn, vòng khoanh màu vàng | `bokeh` | TRAVEL · WHERE · ITINERARY · MUST DO · TIPS |
+
+Phong cách quyết định màu, font, kiểu nhãn, độ bo góc hộp, nền mặc định, nhãn phần và kiểu cảnh signature. `background` và `sectionLabels` trong `script.json` vẫn ghi đè được. Tập không ghi `"style"` thì dùng `defaultStyle` trong `src/series.ts`.
+
+Thêm lĩnh vực mới (ẩm thực, tài chính, thể hình...): `npm run new:style -- <tên>`, rồi chỉnh `src/styles/<tên>.ts` trong khi xem composition **StyleSheet** trong Studio. Hướng dẫn từng bước: [docs/CUSTOMIZE.vi.md](docs/CUSTOMIZE.vi.md). `npm test` kiểm tra độ tương phản của mọi phong cách, `npm run check` báo tên phong cách không tồn tại.
+
 ### Nhãn phần
 
-Mỗi cảnh có nhãn nhỏ phía trên theo `section` (nhãn của series nằm trong `SECTION_LABELS` ở `src/theme.ts`). Muốn dùng nhãn khác cho một tập, ví dụ video không nói về sự cố, thêm `sectionLabels` vào đầu `script.json`. Phần nào không khai báo thì giữ nhãn của series.
+Mỗi cảnh có nhãn nhỏ phía trên theo `section`, lấy từ phong cách của tập. Muốn đổi vài nhãn cho một tập, thêm `sectionLabels` vào đầu `script.json`. Phần nào không khai báo thì giữ nhãn của phong cách.
 
 ```jsonc
-"sectionLabels": { "hook": "TRAVEL", "context": "WHERE", "events": "ITINERARY", "rootcause": "MUST DO", "lesson": "TIPS" }
+"sectionLabels": { "rootcause": "DON'T MISS" }
 ```
 
 ### Nền chuyển động
@@ -149,11 +175,13 @@ Mỗi cảnh có nhãn nhỏ phía trên theo `section` (nhãn của series nằ
 
 | Giá trị | Hình |
 |---|---|
-| `"network"` (mặc định) | Các node trôi chậm, nối dây, gói dữ liệu chạy trên dây |
+| `"network"` (mặc định của `tech`) | Các node trôi chậm, nối dây, gói dữ liệu chạy trên dây |
 | `"grid"` | Lưới phối cảnh trôi về phía người xem, hợp với hook |
 | `"logs"` | Các dòng log mờ cuộn lên như terminal, hợp với nguyên nhân gốc |
 | `"aurora"` | Mảng màu mờ chuyển động chậm, hợp với bài học |
-| `"plain"` | Nền tối tĩnh |
+| `"bokeh"` | Đốm sáng mờ trôi lên (đèn lồng, đèn phố), mặc định của `travel` |
+| `"waves"` | Các lớp sóng lăn chậm dưới mặt trời thấp, hợp với hook du lịch |
+| `"plain"` | Nền tĩnh theo màu của phong cách |
 | `{ "video": "backgrounds/ten-file.mp4", "dim": 0.55, "blur": 3 }` | Video của bạn, tự lặp, tắt tiếng, phủ tối (`dim` 0–1) và làm mờ (`blur` px) |
 
 Video nền đặt trong `public/backgrounds/`. Chỉ dùng video bạn tự quay, tự dựng, hoặc có giấy phép rõ ràng. Không dùng clip, logo hay ảnh chụp màn hình của bên thứ ba.
@@ -281,7 +309,10 @@ Dòng log 404 cho `captions.json` hoặc `voice.mp3` khi tập chưa có giọng
 src/
   Root.tsx              composition "Episode", nạp script/captions/voice, tính thời lượng
   Episode.tsx           xếp các cảnh theo mốc thời gian, phụ đề, audio
-  theme.ts              màu, font, kích thước khung, vùng an toàn
+  styles/               preset phong cách theo lĩnh vực (tech.ts, travel.ts, của bạn), danh sách đăng ký, kiểm tra độ dễ đọc
+  StyleSheet.tsx        composition "StyleSheet": mọi loại cảnh trong một phong cách, dùng khi thiết kế phong cách
+  series.ts             tên kênh, tagline, lời chào, phong cách mặc định
+  theme.ts              nạp font, kích thước khung, vùng an toàn
   icons.ts              bộ icon dùng trong script.json (Lucide)
   types.ts              định dạng script.json và captions.json
   lib/captions.ts       alignment ElevenLabs → từ → dòng phụ đề, mốc cảnh
@@ -312,20 +343,23 @@ Khai báo trong `src/theme.ts` (`SAFE`): trên 220 px, dưới 420 px, trái 72 
 ## Tập mẫu
 
 - `public/episodes/01-knight-capital` và `public/episodes/02-bangladesh-bank` là các tập về sự cố, nguồn ghi trong `script.json`. Hãy đối chiếu số liệu với các nguồn đó trước khi đăng nội dung dựa trên chúng.
-- `public/episodes/03-travel-hoi-an` là bản demo ngoài khuôn sự cố: lịch trình du lịch Hội An 3 ngày (khoảng 60 giây). Tập này tắt cảnh chào của kênh (`"signature": false`) và tự đặt `sectionLabels`.
+- `public/episodes/03-travel-hoi-an` là bản demo ngoài khuôn sự cố: lịch trình du lịch Hội An 3 ngày (khoảng 60 giây). Tập này dùng `"style": "travel"` và tắt cảnh chào của kênh (`"signature": false`).
 - Các tập mẫu không kèm giọng đọc. Chạy `npm run tts -- <slug>` để tạo `voice.mp3` và `captions.json`, rồi `npm run render -- <slug>`.
 
 ## Lệnh khác
 
 ```bash
-npm test          # test phần chuyển alignment → phụ đề, bộ icon
+npm run new:episode -- <slug> [--style <tên>]   # tạo script.json khởi đầu
+npm run new:style -- <tên> [--from travel] [--accent "#RRGGBB"] [--labels "A,B,C,D,E"] [--default]
+npm run style:sheet -- <tên>   # out/style-<tên>.png: mọi loại cảnh trong phong cách đó
+npm test          # test phần chuyển alignment → phụ đề, bộ icon, độ dễ đọc của phong cách
 npm run typecheck
 npm run icons     # vẽ lại docs/icons.svg sau khi thêm icon
 ```
 
 ## Ảnh nhận diện fanpage (avatar, ảnh bìa)
 
-Dựng bằng Remotion Still trong `src/brand/`, dùng chung màu và font với video (`src/theme.ts`).
+Dựng bằng Remotion Still trong `src/brand/`, dùng màu và font của phong cách `tech` (`src/styles/tech.ts`). Hình vẽ này riêng cho Black Box IT: hãy làm lại cho kênh của bạn (xem [docs/CUSTOMIZE.vi.md](docs/CUSTOMIZE.vi.md)).
 
 ```bash
 npm run brand            # xuất out/brand/*.png

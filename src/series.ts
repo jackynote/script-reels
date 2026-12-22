@@ -1,10 +1,15 @@
 /**
- * Series-wide info: the channel name and the signature greeting to viewers.
+ * Channel-wide settings: the default visual style, the channel name and the signature greeting to viewers.
  * Changes here apply to every episode (remember to re-run `npm run tts` so the voiceover matches).
  */
 import type { EpisodeScript, SignatureScene } from "./types";
 
 export const SERIES = {
+  /**
+   * Style used by episodes that don't set `"style"` in script.json: "tech", "travel",
+   * or one you made with `npm run new:style` (see src/styles/).
+   */
+  defaultStyle: "tech",
   /** Channel name shown large on the signature frame. */
   name: "BLACK BOX IT",
   /** Small line of text below the channel name. */

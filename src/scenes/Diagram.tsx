@@ -2,9 +2,10 @@ import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { SceneIcon } from "../components/Icon";
 import { diagramLayout } from "../layout";
 import { BOX_BORDER, BOX_ICON_GAP, BOX_PAD_X, boxTextFit } from "../lib/textFit";
-import { COLORS, FONTS, STAGE } from "../theme";
+import { STAGE } from "../theme";
 import type { BoxSpec, DiagramScene } from "../types";
 import { Timeline } from "./Timeline";
+import { useStyle } from "../components/StyleContext";
 
 const labelOf = (b: BoxSpec) => (typeof b === "string" ? b : b.label);
 const subOf = (b: BoxSpec) => (typeof b === "string" ? undefined : b.sub);
@@ -22,6 +23,7 @@ export const Diagram: React.FC<{
   /** The previous scene's error; if it matches, the box starts red and doesn't flash again. */
   prevError: string | null;
 }> = ({ scene, continued, prevActive, prevError }) => {
+  const { colors: COLORS, fonts: FONTS, radius } = useStyle();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const v = scene.visual;
@@ -119,7 +121,7 @@ export const Diagram: React.FC<{
             {sub ? (
               <div
                 style={{
-                  fontFamily: FONTS.mono,
+                  fontFamily: FONTS.label,
                   fontWeight: 500,
                   fontSize: fit.subSize,
                   maxWidth: fit.textWidth,
@@ -143,7 +145,7 @@ export const Diagram: React.FC<{
               opacity: enter,
               transform: `translateY(${(1 - enter) * 30}px)`,
               boxSizing: "border-box",
-              borderRadius: 20,
+              borderRadius: radius,
               border: `${BOX_BORDER}px solid ${border}`,
               background: isErr ? blend(COLORS.panel, COLORS.errorSoft, errT) : COLORS.panel,
               boxShadow: isErr ? `0 0 ${50 * errT}px ${COLORS.error}66` : "none",
@@ -163,7 +165,7 @@ export const Diagram: React.FC<{
                     flex: "0 0 auto",
                     width: badge,
                     height: badge,
-                    borderRadius: 18,
+                    borderRadius: Math.round(radius * 0.9),
                     background: errMix > 0.5 ? COLORS.errorSoft : COLORS.accentSoft,
                     display: "flex",
                     alignItems: "center",
@@ -198,8 +200,9 @@ export const Diagram: React.FC<{
   );
 };
 
-/** Red circle drawn progressively around the point of failure. */
+/** Circle drawn progressively around the highlighted box (red for the root cause in the tech style). */
 const Circle: React.FC<{ cx: number; cy: number; rx: number; ry: number }> = ({ cx, cy, rx, ry }) => {
+  const { colors: COLORS } = useStyle();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const len = Math.PI * (3 * (rx + ry) - Math.sqrt((3 * rx + ry) * (rx + 3 * ry)));
@@ -214,7 +217,7 @@ const Circle: React.FC<{ cx: number; cy: number; rx: number; ry: number }> = ({ 
       rx={rx}
       ry={ry}
       fill="none"
-      stroke={COLORS.error}
+      stroke={COLORS.highlight}
       strokeWidth={8}
       strokeLinecap="round"
       strokeDasharray={len}
@@ -225,6 +228,7 @@ const Circle: React.FC<{ cx: number; cy: number; rx: number; ry: number }> = ({ 
 };
 
 const Note: React.FC<{ text: string; top: number }> = ({ text, top }) => {
+  const { colors: COLORS, fonts: FONTS } = useStyle();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const o = interpolate(frame, [0.6 * fps, 1 * fps], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
@@ -237,7 +241,7 @@ const Note: React.FC<{ text: string; top: number }> = ({ text, top }) => {
         top,
         opacity: o,
         textAlign: "center",
-        fontFamily: FONTS.mono,
+        fontFamily: FONTS.label,
         fontWeight: 700,
         fontSize: 38,
         color: COLORS.text,
