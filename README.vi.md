@@ -54,6 +54,8 @@ npm run render -- 03-travel-hoi-an        # tự tải ảnh từ Wikimedia Comm
 
 ## Biến template thành kênh của bạn
 
+**Dùng Claude?** Mở repo này trong Claude Code và nhắn: *"Thiết lập repo này thành kênh về [chủ đề], bằng tiếng Việt, rồi gợi ý các tập đầu tiên."* Claude làm theo [CLAUDE.md](CLAUDE.md): tạo phong cách hợp chủ đề, đặt tên kênh và đề xuất năm video để bắt đầu.
+
 Template được dựng sẵn cho một kênh về sự cố công nghệ. Muốn chuyển sang chủ đề của bạn (tên kênh, phong cách hình ảnh theo lĩnh vực, nhãn phần, tập khởi đầu), làm theo **[docs/CUSTOMIZE.vi.md](docs/CUSTOMIZE.vi.md)**. Tóm tắt:
 
 ```bash
