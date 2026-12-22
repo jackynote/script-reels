@@ -1,0 +1,148 @@
+{
+  "id": "02-en-fewer-vs-less",
+  "title": "Fewer or less?",
+  "lang": "en",
+  "scenes": [
+    {
+      "type": "hook",
+      "section": "hook",
+      "text": "Fewer or less? Here's the rule.",
+      "visual": {
+        "headline": "fewer or less?",
+        "highlight": "fewer",
+        "subline": "The rule in 30 seconds",
+        "icon": "spell-check"
+      }
+    },
+    {
+      "type": "list",
+      "section": "tip",
+      "text": "Use fewer with things you can count, like cars or mistakes.",
+      "visual": {
+        "items": [
+          {
+            "label": "fewer + countable nouns",
+            "sub": "fewer cars, fewer mistakes"
+          },
+          {
+            "label": "less + uncountable nouns",
+            "sub": "less traffic, less time"
+          }
+        ],
+        "reveal": 1,
+        "active": 0
+      },
+      "keywords": [
+        "fewer"
+      ]
+    },
+    {
+      "type": "list",
+      "section": "tip",
+      "text": "Use less with things you can't count, like traffic or water.",
+      "visual": {
+        "items": [
+          {
+            "label": "fewer + countable nouns",
+            "sub": "fewer cars, fewer mistakes"
+          },
+          {
+            "label": "less + uncountable nouns",
+            "sub": "less traffic, less time"
+          }
+        ],
+        "reveal": 2,
+        "active": 1
+      },
+      "keywords": [
+        "less"
+      ]
+    },
+    {
+      "type": "vocab",
+      "section": "vocab",
+      "text": "One exception. With time, money and distance, we usually say less than, as in less than ten minutes.",
+      "visual": {
+        "word": "less than",
+        "ipa": "/les ðən/",
+        "pos": "phrase",
+        "meaning": "used with amounts of time, money or distance",
+        "example": "The journey takes less than ten minutes.",
+        "note": "less than $20, less than 3 miles"
+      },
+      "keywords": [
+        "less than"
+      ]
+    },
+    {
+      "type": "quiz",
+      "section": "quiz",
+      "text": "Your turn. There are blank cars in the city centre than ten years ago.",
+      "visual": {
+        "question": "There are ___ cars in the city centre than ten years ago.",
+        "options": [
+          "less",
+          "fewer"
+        ],
+        "answer": 1,
+        "reveal": false
+      }
+    },
+    {
+      "type": "quiz",
+      "section": "answer",
+      "text": "The answer is fewer, because cars are countable.",
+      "visual": {
+        "question": "There are ___ cars in the city centre than ten years ago.",
+        "options": [
+          "less",
+          "fewer"
+        ],
+        "answer": 1,
+        "reveal": true,
+        "explain": "Cars are countable, so we use fewer."
+      },
+      "keywords": [
+        "fewer"
+      ]
+    },
+    {
+      "type": "compare",
+      "section": "mistake",
+      "text": "A common mistake in Writing Task 1: less people. People is a countable plural, so say fewer people.",
+      "visual": {
+        "wrong": "less people",
+        "right": "fewer people",
+        "why": "People is a countable plural noun."
+      },
+      "keywords": [
+        "fewer people"
+      ]
+    },
+    {
+      "type": "recap",
+      "section": "recap",
+      "text": "Fewer for countable, less for uncountable. Now write one sentence with fewer in the comments.",
+      "visual": {
+        "checklist": [
+          "fewer + countable",
+          "less + uncountable",
+          "less than + time, money, distance"
+        ],
+        "question": "Write one sentence with fewer below."
+      },
+      "keywords": [
+        "fewer",
+        "less"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Merriam-Webster: 'Fewer' and 'Less'",
+      "url": "https://www.merriam-webster.com/words-at-play/fewer-vs-less",
+      "opened": true
+    }
+  ],
+  "caption": "Fewer or less? Countable vs uncountable in 30 seconds. Write one sentence with \"fewer\" in the comments 👇\n\n#IELTS #EnglishGrammar #LearnEnglish #IELTSWriting"
+}
