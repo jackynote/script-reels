@@ -1,13 +1,13 @@
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import { CONTENT } from "../theme";
-import type { SectionName } from "../types";
+import type { SectionKey } from "../types";
 import { useStyle } from "./StyleContext";
 
 /**
  * Small section label at the top of the frame. Terminal styles: a prompt, "> WHAT HAPPENED_".
  * Other styles: a rounded pill in the accent color.
  */
-export const SectionTag: React.FC<{ section?: SectionName; labels?: Partial<Record<SectionName, string>> }> = ({
+export const SectionTag: React.FC<{ section?: SectionKey; labels?: Partial<Record<string, string>> }> = ({
   section,
   labels,
 }) => {

@@ -10,6 +10,7 @@
 import { SERIES } from "../series";
 import { tech } from "./tech";
 import { travel } from "./travel";
+import { language } from "./language";
 // new:style imports (keep this line)
 import type { StylePreset } from "./types";
 
@@ -18,6 +19,7 @@ export type { StylePreset } from "./types";
 export const STYLES: Record<string, StylePreset> = {
   tech,
   travel,
+  language,
   // new:style entries (keep this line)
 };
 

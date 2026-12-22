@@ -38,7 +38,7 @@ export interface StylePreset {
   /** Background used when the episode and the scene don't set one. */
   background: BackgroundSpec;
   /** Section labels; an episode's `sectionLabels` still overrides them. */
-  sectionLabels: Record<SectionName, string>;
+  sectionLabels: Record<SectionName, string> & Partial<Record<string, string>>;
   /** Large icon on the signature scene when `terminal` is false. */
   signatureIcon: string;
   /** Small icons drifting faintly in the background of every scene, for a livelier feel. Empty = none. */

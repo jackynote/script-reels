@@ -8,6 +8,9 @@ out/
 # Raw ElevenLabs responses (contain base64 audio, very large)
 public/episodes/*/tts-response.json
 *.mp3
+# ...except the sample episodes' voiceovers, so a fresh clone can render them right away
+!public/episodes/02-en-fewer-vs-less/voice.mp3
+!public/episodes/03-travel-hoi-an/voice.mp3
 *.mp4
 
 # Allow the README demo videos

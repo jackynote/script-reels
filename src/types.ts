@@ -4,6 +4,11 @@
  */
 
 export type SectionName = "hook" | "context" | "events" | "rootcause" | "lesson";
+/**
+ * The five sections above, or any other name (e.g. "quiz", "recap"): its label comes from the style's
+ * sectionLabels, then the episode's sectionLabels, otherwise the name in capitals.
+ */
+export type SectionKey = SectionName | (string & {});
 
 /**
  * Icon name from the series icon set (see src/icons.ts or the README),
@@ -78,8 +83,10 @@ export type BrollSpec = string | { src: string; from?: number; dim?: number; blu
 export interface BaseScene {
   /** The scene's Vietnamese narration, sentences under 20 words. Also the subtitle source. */
   text: string;
-  /** Section within the 5-part structure, shown as a small label at the top. */
-  section?: SectionName;
+  /** Section within the 5-part structure (or any other name), shown as a small label at the top. */
+  section?: SectionKey;
+  /** Words or phrases to emphasize in this scene's subtitles (underlined in the accent color), e.g. ["fewer"]. */
+  keywords?: string[];
   /**
    * Timestamps (seconds). Optional: once `npm run tts` has run,
    * timestamps come from the real voiceover in captions.json.
@@ -96,8 +103,9 @@ export interface BaseScene {
 
 export interface HookScene extends BaseScene {
   type: "hook";
+  /** Either `counter` (a number counting up) or `headline` (a short line of text popping in). */
   visual: {
-    counter: {
+    counter?: {
       from?: number;
       to: number;
       prefix?: string;
@@ -107,6 +115,10 @@ export interface HookScene extends BaseScene {
       /** Color the number red when it is damage caused by the failure. Defaults to the accent color. */
       tone?: "accent" | "error";
     };
+    /** Big text instead of a number, e.g. "fewer or less?". */
+    headline?: string;
+    /** Word or phrase of the headline drawn in the accent color, e.g. "fewer". */
+    highlight?: string;
     /** Small line of text below the number, e.g. "in 45 minutes". */
     subline?: string;
     /** Large icon above the number (optional). */
@@ -201,7 +213,89 @@ export interface RouteScene extends BaseScene {
   };
 }
 
-export type Scene = HookScene | DiagramScene | LessonScene | SignatureScene | PhotoScene | GalleryScene | RouteScene;
+/** Same as a lesson (checklist + closing question), under another name for language and tip episodes. */
+export interface RecapScene extends BaseScene {
+  type: "recap";
+  visual: LessonScene["visual"];
+}
+
+/**
+ * Up to 4 cards (label + optional subline and icon) stacked top to bottom. `reveal` shows only the first n,
+ * `active` lights one up; consecutive list scenes with the same items continue without a fade, so a list
+ * can build up over several sentences.
+ */
+export interface ListScene extends BaseScene {
+  type: "list";
+  visual: {
+    items: { label: string; sub?: string; icon?: IconSpec }[];
+    /** How many items are visible (default all). */
+    reveal?: number;
+    /** Index of the item to light up (default none). */
+    active?: number;
+  };
+}
+
+/** A dictionary card: word, pronunciation, part of speech, meaning, an example and a short note. */
+export interface VocabScene extends BaseScene {
+  type: "vocab";
+  visual: {
+    word: string;
+    /** Pronunciation, e.g. "/les ðən/". */
+    ipa?: string;
+    /** Part of speech, e.g. "phrase", "noun". */
+    pos?: string;
+    meaning: string;
+    /** Example sentence; the word is highlighted in it. */
+    example?: string;
+    note?: string;
+  };
+}
+
+/**
+ * A fill-in-the-blank question with 2 to 4 options. Write "___" for the blank. With `reveal`, the answer is
+ * marked and fills the blank; write the question scene and the answer scene as two scenes with the same
+ * question, and the second continues the first without a fade.
+ */
+export interface QuizScene extends BaseScene {
+  type: "quiz";
+  visual: {
+    question: string;
+    options: string[];
+    /** Index of the right option. */
+    answer: number;
+    /** Show the answer (default false: a countdown runs instead). */
+    reveal?: boolean;
+    /** One line under the options once revealed. */
+    explain?: string;
+  };
+}
+
+/** Wrong vs right: a crossed-out card, then the corrected one, with the reason below. */
+export interface CompareScene extends BaseScene {
+  type: "compare";
+  visual: {
+    wrong: string;
+    right: string;
+    why?: string;
+  };
+}
+
+export type Scene =
+  | HookScene
+  | DiagramScene
+  | LessonScene
+  | RecapScene
+  | SignatureScene
+  | PhotoScene
+  | GalleryScene
+  | RouteScene
+  | ListScene
+  | VocabScene
+  | QuizScene
+  | CompareScene;
+
+/** Every scene type, for checks. */
+export const SCENE_TYPES = ["hook", "diagram", "lesson", "recap", "signature", "photo", "gallery", "route", "list", "vocab", "quiz", "compare"] as const;
 
 export interface Source {
   title: string;
@@ -228,7 +322,11 @@ export interface EpisodeScript {
    * Override the small section labels for this episode, e.g. { "hook": "3 DAYS" }.
    * Sections you leave out keep the labels of the episode's style (src/styles/).
    */
-  sectionLabels?: Partial<Record<SectionName, string>>;
+  sectionLabels?: Partial<Record<string, string>>;
+  /** Narration language (ISO 639-1), e.g. "en". Informational; the voice language is set in .env. */
+  lang?: string;
+  /** Post caption for the video (description and hashtags), kept with the script for copy-pasting. */
+  caption?: string;
   scenes: Scene[];
   /**
    * Photos used by this episode, keyed by file name in public/episodes/<slug>/photos/:

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { alignmentToCaptions, alignmentToWords, chunkWords, tokenize } from "../src/lib/captions.ts";
+import { alignmentToCaptions, alignmentToWords, chunkWords, emphasizedWords, tokenize } from "../src/lib/captions.ts";
 
 /** Builds a fake alignment: 0.05s per character, like an ElevenLabs response. */
 const fakeAlignment = (text: string) => {
@@ -42,4 +42,17 @@ test("chunkWords breaks lines at punctuation", () => {
   const lines = chunkWords(words);
   assert.equal(lines.length, 2);
   assert.equal(lines[0].words.map((w) => w.text).join(" "), "One two.");
+});
+
+test("emphasizedWords marks whole keyword phrases within their scene only", () => {
+  const w = (text: string, start: number) => ({ text, start, end: start + 0.2 });
+  const words = [w("People", 0), w("say", 0.3), w("fewer", 0.6), w("people,", 0.9), w("fewer", 2.1)];
+  const marked = emphasizedWords(words, [
+    { start: 0, end: 2, keywords: ["fewer people"] },
+    { start: 2, end: 3 },
+  ]);
+  assert.deepEqual(
+    words.filter((x) => marked.has(x)).map((x) => x.text),
+    ["fewer", "people,"],
+  );
 });

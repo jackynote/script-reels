@@ -14,7 +14,7 @@
 //   --music none      disable background music.
 //   --music-volume x  volume 0..1, default 0.12.
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, isAbsolute, relative, resolve } from "node:path";
 
 const isWin = process.platform === "win32";
@@ -58,6 +58,19 @@ if (speed !== null) {
 if (!existsSync(`public/episodes/${slug}/script.json`)) {
   console.error(`Not found: public/episodes/${slug}/script.json`);
   process.exit(1);
+}
+// Photos listed in script.json but not downloaded yet (they aren't in git): fetch them first.
+{
+  const script = JSON.parse(readFileSync(`public/episodes/${slug}/script.json`, "utf8"));
+  const missing = Object.keys(script.photos ?? {}).filter((f) => !existsSync(`public/episodes/${slug}/photos/${f}`));
+  if (missing.length) {
+    console.log(`Downloading ${missing.length} photo(s) first (npm run photos -- ${slug})...`);
+    const p = spawnSync("npx", ["tsx", "scripts/photos.ts", slug], { stdio: "inherit", shell: isWin });
+    if (p.status !== 0) {
+      console.error(`Could not download the photos. Try again with: npm run photos -- ${slug}`);
+      process.exit(p.status ?? 1);
+    }
+  }
 }
 if (!existsSync(`public/episodes/${slug}/voice.mp3`)) {
   console.warn("No voice.mp3 yet: the video will have no audio, and subtitles use estimated timings.");

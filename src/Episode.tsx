@@ -8,13 +8,17 @@ import { EpisodeProvider, MissingPhotosProvider, PhotoCredit } from "./component
 import { SectionTag } from "./components/SectionTag";
 import { StyleProvider } from "./components/StyleContext";
 import { Subtitles } from "./components/Subtitles";
-import { estimateWords, resolveTiming } from "./lib/captions";
+import { estimateWords, resolveTiming, emphasizedWords } from "./lib/captions";
 import { Diagram } from "./scenes/Diagram";
 import { Hook } from "./scenes/Hook";
 import { Lesson } from "./scenes/Lesson";
 import { Gallery } from "./scenes/Gallery";
 import { Photo } from "./scenes/Photo";
 import { Route } from "./scenes/Route";
+import { List } from "./scenes/List";
+import { Vocab } from "./scenes/Vocab";
+import { Quiz } from "./scenes/Quiz";
+import { Compare } from "./scenes/Compare";
 import { creditLine, scenePhotos } from "./lib/photos";
 import { Signature } from "./scenes/Signature";
 import { resolveStyle } from "./styles";
@@ -43,6 +47,10 @@ export interface EpisodeProps extends Record<string, unknown> {
 
 const sameDiagram = (a: Scene | undefined, b: Scene) =>
   a?.type === "diagram" && b.type === "diagram" && JSON.stringify(a.visual.boxes) === JSON.stringify(b.visual.boxes);
+const sameList = (a: Scene | undefined, b: Scene) =>
+  a?.type === "list" && b.type === "list" && JSON.stringify(a.visual.items) === JSON.stringify(b.visual.items);
+const sameQuiz = (a: Scene | undefined, b: Scene) =>
+  a?.type === "quiz" && b.type === "quiz" && a.visual.question === b.visual.question && JSON.stringify(a.visual.options) === JSON.stringify(b.visual.options);
 
 export const Episode: React.FC<EpisodeProps> = ({ episode, script, captions, hasVoice, videoDurations, musicSrc, musicVolume, missingPhotos }) => {
   const { fps, durationInFrames } = useVideoConfig();
@@ -50,6 +58,11 @@ export const Episode: React.FC<EpisodeProps> = ({ episode, script, captions, has
   const words = useMemo(
     () => (captions?.words?.length ? captions.words : timing ? estimateWords(timing.scenes) : []),
     [captions, timing],
+  );
+  // Scene keywords, underlined in the subtitles while that scene plays.
+  const emphasis = useMemo(
+    () => emphasizedWords(words, (timing?.scenes ?? []).map(({ scene, start, end }) => ({ start, end, keywords: scene.keywords }))),
+    [words, timing],
   );
 
   const style = resolveStyle(script?.style);
@@ -89,7 +102,7 @@ export const Episode: React.FC<EpisodeProps> = ({ episode, script, captions, has
         const from = Math.round(start * fps);
         const dur = Math.max(1, Math.round(end * fps) - from);
         const prev = timing.scenes[i - 1]?.scene;
-        const continued = sameDiagram(prev, scene);
+        const continued = sameDiagram(prev, scene) || sameList(prev, scene) || sameQuiz(prev, scene);
         const prevActive = (prev?.type === "diagram" || prev?.type === "gallery") && prev.visual.timeline ? prev.visual.timeline.active : null;
         const credit = creditLine(scenePhotos(scene), script.photos);
         const prevError = prev?.type === "diagram" ? prev.visual.error ?? null : null;
@@ -108,6 +121,18 @@ export const Episode: React.FC<EpisodeProps> = ({ episode, script, captions, has
                 <Diagram scene={scene} continued={continued} prevActive={prevActive} prevError={prevError} />
               ) : null}
               {scene.type === "lesson" ? <Lesson scene={scene} durationInFrames={dur} /> : null}
+              {scene.type === "recap" ? <Lesson scene={{ ...scene, type: "lesson" }} durationInFrames={dur} /> : null}
+              {scene.type === "list" ? (
+                <List
+                  scene={scene}
+                  continued={continued}
+                  prevReveal={prev?.type === "list" ? prev.visual.reveal ?? prev.visual.items.length : 0}
+                  prevActive={prev?.type === "list" ? prev.visual.active ?? null : null}
+                />
+              ) : null}
+              {scene.type === "vocab" ? <Vocab scene={scene} durationInFrames={dur} /> : null}
+              {scene.type === "quiz" ? <Quiz scene={scene} durationInFrames={dur} continued={continued} /> : null}
+              {scene.type === "compare" ? <Compare scene={scene} durationInFrames={dur} /> : null}
               {scene.type === "signature" ? <Signature scene={scene} durationInFrames={dur} /> : null}
               {scene.type === "photo" ? <Photo scene={scene} /> : null}
               {scene.type === "gallery" ? <Gallery scene={scene} durationInFrames={dur} prevActive={prevActive} /> : null}
@@ -117,7 +142,7 @@ export const Episode: React.FC<EpisodeProps> = ({ episode, script, captions, has
           </Sequence>
         );
       })}
-      <Subtitles words={words} />
+      <Subtitles words={words} emphasis={emphasis} />
       {script.unverified ? <DraftBanner /> : null}
       {hasVoice ? <Audio src={staticFile(`episodes/${episode}/voice.mp3`)} /> : null}
       {musicSrc ? <BackgroundMusic src={musicSrc} volume={musicVolume} /> : null}

@@ -51,6 +51,6 @@ export const styleProblems = (s: StylePreset): string[] => {
   if (typeof s.background === "string" && !BACKGROUNDS.includes(s.background)) p.push(`background "${s.background}" is unknown. Use one of: ${BACKGROUNDS.join(", ")}.`);
   if (!isIconName(s.signatureIcon)) p.push(`signatureIcon "${s.signatureIcon}" is not in src/icons.ts.`);
   for (const d of s.decor ?? []) if (!isIconName(d)) p.push(`decor icon "${d}" is not in src/icons.ts.`);
-  for (const [k, v] of Object.entries(s.sectionLabels)) if (!v.trim()) p.push(`sectionLabels.${k} is empty.`);
+  for (const [k, v] of Object.entries(s.sectionLabels)) if (!v?.trim()) p.push(`sectionLabels.${k} is empty.`);
   return p;
 };
