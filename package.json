@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "license": "MIT",
-  "description": "Turn a script.json and a voiceover into narrated vertical videos, with a visual style per topic",
+  "description": "Build narrated vertical videos in code with Remotion, from a script and a voiceover",
   "type": "module",
   "scripts": {
     "dev": "remotion studio",

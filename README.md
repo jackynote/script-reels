@@ -2,7 +2,10 @@
 
 English | [Tiếng Việt](README.vi.md)
 
-Turn a script and a voiceover into narrated vertical videos on any topic, built with Remotion. It suits Facebook Reels, TikTok and YouTube Shorts.
+Build narrated vertical videos in code with [Remotion](https://www.remotion.dev): write a script, generate the voiceover, and the diagrams, timelines, captions and motion are drawn for you. Works for any topic on Facebook Reels, TikTok and YouTube Shorts.
+
+> **Starting from real photos and footage instead?** Use the sister project [depth-reels](https://github.com/jackynote/depth-reels), which turns photos and clips you already have into a cinematic video.
+
 The animation code stays fixed here. Each new episode only needs you to **write `script.json`**, **generate the voiceover**, then **render**.
 
 - Vertical 1080 × 1920 frame, 30 fps, duration calculated automatically from the voiceover.

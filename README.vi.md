@@ -2,7 +2,10 @@
 
 [English](README.md) | Tiếng Việt
 
-Biến kịch bản và giọng đọc thành video dọc có lời dẫn, dùng cho mọi chủ đề, dựng bằng Remotion. Hợp với Facebook Reels, TikTok và YouTube Shorts.
+Dựng video dọc có lời dẫn hoàn toàn bằng code với [Remotion](https://www.remotion.dev): bạn viết kịch bản, tạo giọng đọc, còn sơ đồ, timeline, phụ đề và chuyển động được vẽ tự động. Dùng cho mọi chủ đề trên Facebook Reels, TikTok và YouTube Shorts.
+
+> **Bạn đã có ảnh và cảnh quay thực tế?** Hãy dùng dự án anh em [depth-reels](https://github.com/jackynote/depth-reels), chuyên biến ảnh và clip có sẵn thành video điện ảnh.
+
 Code animation nằm cố định ở đây. Mỗi tập mới chỉ cần **viết `script.json`**, **tạo giọng đọc** rồi **render**.
 
 - Khung dọc 1080 × 1920, 30 fps, thời lượng tự tính theo giọng đọc.
