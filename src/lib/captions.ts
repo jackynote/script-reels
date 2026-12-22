@@ -112,8 +112,8 @@ export const alignmentToCaptions = (
   };
 };
 
-/** Estimated speaking rate before a voiceover exists: about 3.5 syllables/second. */
-const WORDS_PER_SECOND = 3.5;
+/** Estimated speaking rate before a voiceover exists: about 2.5 words/second (English narration). */
+const WORDS_PER_SECOND = 2.5;
 
 /**
  * Determine each scene's timestamps. Prefers captions.json (real voiceover),

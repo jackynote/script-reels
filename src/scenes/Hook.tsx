@@ -1,11 +1,14 @@
 import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { SceneIcon } from "../components/Icon";
 import { formatCompact, formatFull } from "../lib/format";
-import { COLORS, FONTS, STAGE } from "../theme";
+import { textWidth } from "../lib/textFit";
+import { STAGE } from "../theme";
 import type { HookScene } from "../types";
+import { useStyle } from "../components/StyleContext";
 
 /** 3-second hook: a number rapidly counts up to its final value. */
 export const Hook: React.FC<{ scene: HookScene }> = ({ scene }) => {
+  const { colors: COLORS, fonts: FONTS, terminal } = useStyle();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const { counter, subline, icon } = scene.visual;
@@ -20,7 +23,9 @@ export const Hook: React.FC<{ scene: HookScene }> = ({ scene }) => {
   const label = `${counter.prefix ?? ""}${fmt(value)}${counter.suffix ?? ""}`;
   // Width is fixed from the final value so the text doesn't jump while counting.
   const finalLabel = `${counter.prefix ?? ""}${fmt(counter.to)}${counter.suffix ?? ""}`;
-  const fontSize = Math.min(190, STAGE.width / (finalLabel.length * 0.62));
+  // Monospace: 0.6 em per character; proportional sans: measured glyph widths (+5% margin).
+  const em = terminal ? finalLabel.length * 0.62 : textWidth(finalLabel, 1, "sans800") * 1.05;
+  const fontSize = Math.min(190, STAGE.width / em);
   const color = counter.tone === "error" ? COLORS.error : COLORS.accent;
 
   const pop = spring({ frame: frame - 1.6 * fps, fps, config: { damping: 8, stiffness: 180 } });
@@ -48,8 +53,8 @@ export const Hook: React.FC<{ scene: HookScene }> = ({ scene }) => {
       {icon ? <SceneIcon name={icon} size={170} color={color} strokeWidth={1.75} glow /> : null}
       <div
         style={{
-          fontFamily: FONTS.mono,
-          fontWeight: 700,
+          fontFamily: FONTS.label,
+          fontWeight: terminal ? 700 : 800,
           fontSize,
           color,
           textShadow: `0 0 40px ${color}55`,

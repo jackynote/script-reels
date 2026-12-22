@@ -1,14 +1,17 @@
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { SceneIcon } from "../components/Icon";
-import { diagramLayout } from "../layout";
-import { BOX_BORDER, BOX_ICON_GAP, BOX_PAD_X, boxTextFit } from "../lib/textFit";
-import { COLORS, FONTS, STAGE } from "../theme";
+import { PhotoImg } from "../components/Media";
+import { diagramLayout, gridLayout } from "../layout";
+import { BOX_BORDER, BOX_ICON_GAP, BOX_PAD_X, boxTextFit, gridTextFit } from "../lib/textFit";
+import { STAGE } from "../theme";
 import type { BoxSpec, DiagramScene } from "../types";
 import { Timeline } from "./Timeline";
+import { useStyle } from "../components/StyleContext";
 
 const labelOf = (b: BoxSpec) => (typeof b === "string" ? b : b.label);
 const subOf = (b: BoxSpec) => (typeof b === "string" ? undefined : b.sub);
 const iconOf = (b: BoxSpec) => (typeof b === "string" ? undefined : b.icon);
+const photoOf = (b: BoxSpec) => (typeof b === "string" ? undefined : b.photo);
 
 /**
  * Diagram of vertically stacked boxes + arrows, with data dots flowing between boxes.
@@ -22,9 +25,11 @@ export const Diagram: React.FC<{
   /** The previous scene's error; if it matches, the box starts red and doesn't flash again. */
   prevError: string | null;
 }> = ({ scene, continued, prevActive, prevError }) => {
+  const { colors: COLORS, fonts: FONTS, radius } = useStyle();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const v = scene.visual;
+  if (v.layout === "grid") return <DiagramGrid scene={scene} continued={continued} prevActive={prevActive} />;
   const boxes = v.boxes.slice(0, 5);
   const n = boxes.length;
   const flow = v.flow ?? true;
@@ -95,7 +100,9 @@ export const Diagram: React.FC<{
         const isErr = i === errorIdx;
         const border = isErr ? interpolateHex(COLORS.panelBorder, COLORS.error, errT) : COLORS.panelBorder;
         const sub = subOf(b);
-        const icon = iconOf(b);
+        const photo = photoOf(b);
+        // A photo takes the icon's place (same badge slot, so the text fit is the same).
+        const icon = iconOf(b) ?? (photo ? "image" : undefined);
         const errMix = isErr ? errT : 0;
         const iconColor = errMix > 0 ? interpolateHex(COLORS.accent, COLORS.error, errMix) : COLORS.accent;
         // Long labels shrink or wrap to fit the box; short labels keep the standard size.
@@ -119,7 +126,7 @@ export const Diagram: React.FC<{
             {sub ? (
               <div
                 style={{
-                  fontFamily: FONTS.mono,
+                  fontFamily: FONTS.label,
                   fontWeight: 500,
                   fontSize: fit.subSize,
                   maxWidth: fit.textWidth,
@@ -143,7 +150,7 @@ export const Diagram: React.FC<{
               opacity: enter,
               transform: `translateY(${(1 - enter) * 30}px)`,
               boxSizing: "border-box",
-              borderRadius: 20,
+              borderRadius: radius,
               border: `${BOX_BORDER}px solid ${border}`,
               background: isErr ? blend(COLORS.panel, COLORS.errorSoft, errT) : COLORS.panel,
               boxShadow: isErr ? `0 0 ${50 * errT}px ${COLORS.error}66` : "none",
@@ -163,14 +170,20 @@ export const Diagram: React.FC<{
                     flex: "0 0 auto",
                     width: badge,
                     height: badge,
-                    borderRadius: 18,
+                    borderRadius: Math.round(radius * 0.9),
                     background: errMix > 0.5 ? COLORS.errorSoft : COLORS.accentSoft,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
+                    overflow: "hidden",
+                    boxShadow: photo ? `0 0 0 3px ${iconColor}` : undefined,
                   }}
                 >
-                  <SceneIcon name={icon} size={badge * 0.62} color={iconColor} delay={i * 5 + 3} animate={!continued} />
+                  {photo ? (
+                    <PhotoImg src={photo} />
+                  ) : (
+                    <SceneIcon name={icon} size={badge * 0.62} color={iconColor} delay={i * 5 + 3} animate={!continued} />
+                  )}
                 </div>
                 <div
                   style={{
@@ -198,8 +211,105 @@ export const Diagram: React.FC<{
   );
 };
 
-/** Red circle drawn progressively around the point of failure. */
+/**
+ * "grid" layout: cards in two columns, each with a large photo (or icon) on top and the label below.
+ * No arrows: for sets of things (places, dishes, options) rather than a flow.
+ */
+const DiagramGrid: React.FC<{ scene: DiagramScene; continued: boolean; prevActive: number | null }> = ({
+  scene,
+  continued,
+  prevActive,
+}) => {
+  const { colors, fonts, radius } = useStyle();
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const v = scene.visual;
+  const boxes = v.boxes.slice(0, 4);
+  const hasTimeline = !!v.timeline && v.timeline.marks.length > 0;
+  const g = gridLayout(boxes.length, hasTimeline, !!v.note);
+  const errorIdx = v.error ? boxes.findIndex((b) => labelOf(b) === v.error) : -1;
+  const highlightIdx = v.highlight ? boxes.findIndex((b) => labelOf(b) === v.highlight) : -1;
+  const errT = interpolate(frame, [0.25 * fps, 0.55 * fps], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+
+  return (
+    <>
+      {hasTimeline ? <Timeline marks={v.timeline!.marks} active={v.timeline!.active} animate={prevActive !== v.timeline!.active} /> : null}
+      {boxes.map((b, i) => {
+        const { x, y } = g.cells[i];
+        const enter = continued ? 1 : spring({ frame: frame - i * 6, fps, config: { damping: 13 } });
+        const tilt = continued ? 0 : (1 - enter) * (i % 2 === 0 ? -6 : 6);
+        const isErr = i === errorIdx;
+        const isHi = i === highlightIdx;
+        const border = isErr ? interpolateHex(colors.panelBorder, colors.error, errT) : isHi ? colors.highlight : colors.panelBorder;
+        const photo = photoOf(b);
+        const icon = iconOf(b);
+        const sub = subOf(b);
+        const label = labelOf(b);
+        const fit = gridTextFit(label, sub, g.cardW);
+        return (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              left: x,
+              top: y,
+              width: g.cardW,
+              height: g.cardH,
+              boxSizing: "border-box",
+              borderRadius: radius,
+              border: `${BOX_BORDER}px solid ${border}`,
+              background: isErr ? blend(colors.panel, colors.errorSoft, errT) : colors.panel,
+              boxShadow: isHi ? `0 0 40px ${colors.highlight}55` : isErr ? `0 0 ${50 * errT}px ${colors.error}66` : "0 18px 40px rgba(0,0,0,0.35)",
+              overflow: "hidden",
+              opacity: enter,
+              transform: `translateY(${(1 - enter) * 50}px) rotate(${tilt}deg) scale(${isHi ? 1 + 0.04 * interpolate(frame, [0.4 * fps, 0.9 * fps], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 1})`,
+              display: "flex",
+              flexDirection: "column",
+            }}
+          >
+            <div
+              style={{
+                flex: `0 0 ${g.mediaH}px`,
+                background: colors.accentSoft,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                overflow: "hidden",
+              }}
+            >
+              {photo ? (
+                <PhotoImg src={photo} />
+              ) : (
+                <SceneIcon name={icon ?? "image"} size={g.mediaH * 0.5} color={isErr && errT > 0.5 ? colors.error : colors.accent} delay={i * 6 + 4} animate={!continued} />
+              )}
+            </div>
+            <div style={{ flex: "1 1 auto", padding: "0 22px", display: "flex", flexDirection: "column", justifyContent: "center", gap: 4 }}>
+              <div
+                style={{
+                  fontFamily: fonts.sans,
+                  fontWeight: 800,
+                  fontSize: fit.labelSize,
+                  lineHeight: 1.1,
+                  color: isErr && errT > 0.5 ? colors.error : colors.text,
+                }}
+              >
+                {label}
+              </div>
+              {sub ? (
+                <div style={{ fontFamily: fonts.label, fontWeight: 500, fontSize: fit.subSize, lineHeight: 1.2, color: colors.muted }}>{sub}</div>
+              ) : null}
+            </div>
+          </div>
+        );
+      })}
+      {v.note ? <Note text={v.note} top={STAGE.y + STAGE.height - g.noteH + 10} /> : null}
+    </>
+  );
+};
+
+/** Circle drawn progressively around the highlighted box (red for the root cause in the tech style). */
 const Circle: React.FC<{ cx: number; cy: number; rx: number; ry: number }> = ({ cx, cy, rx, ry }) => {
+  const { colors: COLORS } = useStyle();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const len = Math.PI * (3 * (rx + ry) - Math.sqrt((3 * rx + ry) * (rx + 3 * ry)));
@@ -214,7 +324,7 @@ const Circle: React.FC<{ cx: number; cy: number; rx: number; ry: number }> = ({ 
       rx={rx}
       ry={ry}
       fill="none"
-      stroke={COLORS.error}
+      stroke={COLORS.highlight}
       strokeWidth={8}
       strokeLinecap="round"
       strokeDasharray={len}
@@ -225,6 +335,7 @@ const Circle: React.FC<{ cx: number; cy: number; rx: number; ry: number }> = ({ 
 };
 
 const Note: React.FC<{ text: string; top: number }> = ({ text, top }) => {
+  const { colors: COLORS, fonts: FONTS } = useStyle();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const o = interpolate(frame, [0.6 * fps, 1 * fps], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
@@ -237,7 +348,7 @@ const Note: React.FC<{ text: string; top: number }> = ({ text, top }) => {
         top,
         opacity: o,
         textAlign: "center",
-        fontFamily: FONTS.mono,
+        fontFamily: FONTS.label,
         fontWeight: 700,
         fontSize: 38,
         color: COLORS.text,

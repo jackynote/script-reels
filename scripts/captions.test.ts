@@ -12,19 +12,24 @@ const fakeAlignment = (text: string) => {
   };
 };
 
-test("tokenize bỏ audio tag của v3", () => {
-  assert.deepEqual(tokenize("[pause] Sập  hệ thống."), ["Sập", "hệ", "thống."]);
+test("tokenize drops v3 audio tags", () => {
+  assert.deepEqual(tokenize("[pause] System  went down."), ["System", "went", "down."]);
 });
 
-test("gộp ký tự thành từ, giữ dấu tiếng Việt", () => {
-  const words = alignmentToWords(fakeAlignment("Mất 440 triệu"));
-  assert.deepEqual(words.map((w) => w.text), ["Mất", "440", "triệu"]);
-  assert.equal(words[1].start, 0.2);
-  assert.ok(Math.abs(words[1].end - 0.35) < 1e-9);
+test("groups characters into words", () => {
+  const words = alignmentToWords(fakeAlignment("Lost 440 million"));
+  assert.deepEqual(words.map((w) => w.text), ["Lost", "440", "million"]);
+  assert.equal(words[1].start, 0.25);
+  assert.ok(Math.abs(words[1].end - 0.4) < 1e-9);
 });
 
-test("chia mốc thời gian theo cảnh", () => {
-  const scenes = ["45 phút.", "[excited] Mất sạch tiền."];
+test("keeps accented characters inside words", () => {
+  const words = alignmentToWords(fakeAlignment("Café in Hội An"));
+  assert.deepEqual(words.map((w) => w.text), ["Café", "in", "Hội", "An"]);
+});
+
+test("splits timings by scene", () => {
+  const scenes = ["45 minutes.", "[excited] All money gone."];
   const c = alignmentToCaptions(fakeAlignment(scenes.join(" ")), scenes);
   assert.equal(c.words.length, 5);
   assert.equal(c.scenes[0].start, 0);
@@ -32,9 +37,9 @@ test("chia mốc thời gian theo cảnh", () => {
   assert.equal(c.scenes[1].end, c.durationInSeconds);
 });
 
-test("chunkWords ngắt dòng ở dấu câu", () => {
-  const words = alignmentToWords(fakeAlignment("Một hai. Ba bốn năm"));
+test("chunkWords breaks lines at punctuation", () => {
+  const words = alignmentToWords(fakeAlignment("One two. Three four five"));
   const lines = chunkWords(words);
   assert.equal(lines.length, 2);
-  assert.equal(lines[0].words.map((w) => w.text).join(" "), "Một hai.");
+  assert.equal(lines[0].words.map((w) => w.text).join(" "), "One two.");
 });

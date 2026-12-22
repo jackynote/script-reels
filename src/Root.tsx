@@ -1,4 +1,4 @@
-import { CalculateMetadataFunction, Composition, Still, staticFile } from "remotion";
+import { CalculateMetadataFunction, Composition, Still, getRemotionEnvironment, staticFile } from "remotion";
 import { Avatar, AvatarProps } from "./brand/Avatar";
 import { COVER, Cover, CoverProps } from "./brand/Cover";
 import { YT_BANNER, YoutubeBanner, YoutubeBannerProps } from "./brand/YoutubeBanner";
@@ -6,7 +6,10 @@ import { getAudioDurationInSeconds } from "@remotion/media-utils";
 import { parseMedia } from "@remotion/media-parser";
 import { DEFAULT_MUSIC_VOLUME } from "./components/BackgroundMusic";
 import { Episode, EpisodeProps } from "./Episode";
+import { STYLE_SHEET, StyleSheet, StyleSheetProps } from "./StyleSheet";
+import { DEFAULT_STYLE } from "./styles";
 import { applyBroll } from "./lib/broll";
+import { applyPhotos, photoPath, scenePhotos } from "./lib/photos";
 import { resolveTiming } from "./lib/captions";
 import { withSignature } from "./series";
 import { VIDEO } from "./theme";
@@ -45,8 +48,8 @@ const calculateMetadata: CalculateMetadataFunction<EpisodeProps> = async ({ prop
   const dir = `episodes/${props.episode}`;
   const raw = await fetchJson<EpisodeScript>(`${dir}/script.json`);
   if (!raw) throw new Error(`Not found: public/${dir}/script.json`);
-  // Scenes with "broll" are turned into video backgrounds pointing at public/episodes/<episode>/broll/.
-  const script = applyBroll(withSignature(raw), props.episode);
+  // Scenes with "broll" / "photo" become video / image backgrounds in public/episodes/<episode>/broll|photos/.
+  const script = applyPhotos(applyBroll(withSignature(raw), props.episode), props.episode);
   const captions = await fetchJson<CaptionsFile>(`${dir}/captions.json`);
 
   let audioSeconds = 0;
@@ -56,8 +59,19 @@ const calculateMetadata: CalculateMetadataFunction<EpisodeProps> = async ({ prop
 
   // Measure background and b-roll video lengths so they loop correctly.
   const videoDurations: Record<string, number> = {};
-  const videos = [script.background, ...script.scenes.map((s) => s.background)].filter(
-    (b): b is { video: string; from?: number } => typeof b === "object" && !!b,
+  const backgrounds = [script.background, ...script.scenes.map((s) => s.background)];
+  const photos = new Set([
+    ...backgrounds.flatMap((b) => (typeof b === "object" && b && "image" in b ? [b.image] : [])),
+    ...script.scenes.flatMap((s) => scenePhotos(s).map((f) => photoPath(props.episode, f))),
+  ]);
+  // Studio previews with placeholders for photos not downloaded yet; a render needs them all.
+  const missingPhotos: string[] = [];
+  for (const path of photos) if (!(await exists(path))) missingPhotos.push(path);
+  if (missingPhotos.length && !getRemotionEnvironment().isStudio) {
+    throw new Error(`Photo not found: public/${missingPhotos[0]}. Download the episode's photos with: npm run photos -- ${props.episode}`);
+  }
+  const videos = backgrounds.filter(
+    (b): b is { video: string; from?: number } => typeof b === "object" && !!b && "video" in b,
   );
   for (const src of new Set(videos.map((b) => b.video))) {
     const isBroll = src.startsWith(`${dir}/broll/`);
@@ -85,7 +99,7 @@ const calculateMetadata: CalculateMetadataFunction<EpisodeProps> = async ({ prop
   const seconds = Math.max(timing.durationInSeconds, audioSeconds + 0.5);
   return {
     durationInFrames: Math.ceil(seconds * VIDEO.fps),
-    props: { ...props, script, captions, hasVoice, videoDurations, musicSrc, musicVolume },
+    props: { ...props, script, captions, hasVoice, videoDurations, musicSrc, musicVolume, missingPhotos },
   };
 };
 
@@ -100,6 +114,16 @@ export const RemotionRoot: React.FC = () => (
     durationInFrames={VIDEO.fps * 60}
     defaultProps={{ episode: "01-knight-capital" } as EpisodeProps}
     calculateMetadata={calculateMetadata}
+  />
+  {/* All scene types in one style, for designing a style: npm run style:sheet -- <name> */}
+  <Composition
+    id="StyleSheet"
+    component={StyleSheet}
+    width={STYLE_SHEET.width}
+    height={STYLE_SHEET.height}
+    fps={VIDEO.fps}
+    durationInFrames={STYLE_SHEET.frames}
+    defaultProps={{ style: DEFAULT_STYLE } as StyleSheetProps}
   />
   {/* Fanpage branding images: npm run brand */}
   <Still id="Avatar" component={Avatar} width={1080} height={1080} defaultProps={{ variant: "pulse" } as AvatarProps} />

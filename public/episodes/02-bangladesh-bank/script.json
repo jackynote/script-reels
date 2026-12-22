@@ -1,33 +1,32 @@
-
 {
   "id": "02-bangladesh-bank",
-  "title": "Bangladesh Bank: một đêm, gần 1 tỷ đô bị ra lệnh chuyển đi",
+  "title": "Bangladesh Bank: one night, nearly 1 billion dollars ordered out",
   "unverified": false,
   "background": "network",
   "scenes": [
     {
       "type": "hook",
       "section": "hook",
-      "text": "Gần 1 tỷ đô bị ra lệnh chuyển đi. Hơn 81 triệu đô mất thật.",
+      "text": "Nearly a billion ordered out. Over 81 million gone.",
       "visual": {
         "counter": {
           "to": 81000000,
           "prefix": "$",
           "tone": "error"
         },
-        "subline": "bị đánh cắp · Bangladesh Bank 2016"
+        "subline": "stolen · Bangladesh Bank 2016"
       },
       "background": "grid"
     },
     {
       "type": "diagram",
       "section": "context",
-      "text": "Bangladesh Bank là ngân hàng trung ương. Họ giữ tài khoản tại Fed New York và sử dụng SWIFT để gửi lệnh thanh toán quốc tế.",
+      "text": "Bangladesh Bank is a central bank. It holds an account at the New York Fed. It uses SWIFT to send international payment orders.",
       "visual": {
         "boxes": [
           {
             "label": "Bangladesh Bank",
-            "sub": "Ngân hàng trung ương"
+            "sub": "Central bank"
           },
           {
             "label": "SWIFT",
@@ -35,7 +34,7 @@
           },
           {
             "label": "Fed New York",
-            "sub": "Giữ tài khoản"
+            "sub": "Holds the account"
           }
         ]
       }
@@ -43,29 +42,29 @@
     {
       "type": "diagram",
       "section": "events",
-      "text": "Tháng 1 và tháng 2/2015, hacker gửi email spear-phishing tới nhân viên ngân hàng. Đến tháng 3, chúng đã xâm nhập sâu hơn vào mạng nội bộ.",
+      "text": "In January and February 2015, hackers sent spear-phishing emails to bank staff. By March, they had moved deeper into the internal network.",
       "visual": {
         "boxes": [
           {
-            "label": "Email phishing",
-            "sub": "01–02/2015"
+            "label": "Phishing email",
+            "sub": "Jan–Feb 2015"
           },
           {
-            "label": "Mạng nội bộ",
-            "sub": "Bị xâm nhập"
+            "label": "Internal network",
+            "sub": "Compromised"
           },
           {
-            "label": "Máy SWIFT",
-            "sub": "Kết nối hệ thống thanh toán"
+            "label": "SWIFT terminal",
+            "sub": "Linked to payment system"
           }
         ],
-        "error": "Mạng nội bộ",
+        "error": "Internal network",
         "timeline": {
           "marks": [
-            "01–03/2015",
-            "Thứ Năm 4/2",
-            "Cuối tuần",
-            "Thứ Hai 8/2"
+            "Jan–Mar 2015",
+            "Thu, Feb 4",
+            "Weekend",
+            "Mon, Feb 8"
           ],
           "active": 0
         }
@@ -74,29 +73,29 @@
     {
       "type": "diagram",
       "section": "events",
-      "text": "Ngày 4/2/2016, hacker truy cập được hệ thống SWIFTLIVE của Bangladesh Bank và chuẩn bị gửi các thông điệp thanh toán giả mạo.",
+      "text": "On February 4, 2016, hackers got into Bangladesh Bank's SWIFTLIVE system. They prepared to send forged payment messages.",
       "visual": {
         "boxes": [
           {
             "label": "Hacker",
-            "sub": "Đã xâm nhập mạng nội bộ"
+            "sub": "Inside the internal network"
           },
           {
-            "label": "Máy SWIFT",
-            "sub": "Truy cập trái phép"
+            "label": "SWIFT terminal",
+            "sub": "Unauthorized access"
           },
           {
             "label": "Fed New York",
-            "sub": "Nhận lệnh thanh toán"
+            "sub": "Receives payment orders"
           }
         ],
-        "error": "Máy SWIFT",
+        "error": "SWIFT terminal",
         "timeline": {
           "marks": [
-            "01–03/2015",
-            "Thứ Năm 4/2",
-            "Cuối tuần",
-            "Thứ Hai 8/2"
+            "Jan–Mar 2015",
+            "Thu, Feb 4",
+            "Weekend",
+            "Mon, Feb 8"
           ],
           "active": 1
         }
@@ -105,87 +104,87 @@
     {
       "type": "hook",
       "section": "events",
-      "text": "Trong hơn 4 tiếng, hacker gửi 70 lệnh thanh toán giả, yêu cầu chuyển đi gần 1 tỷ đô.",
+      "text": "In just over 4 hours, hackers sent 70 fake payment orders, asking to move nearly 1 billion dollars.",
       "visual": {
         "counter": {
           "to": 70,
           "tone": "error"
         },
-        "subline": "lệnh thanh toán giả · gần 1 tỷ đô"
+        "subline": "fake payment orders · nearly $1 billion"
       }
     },
     {
       "type": "diagram",
       "section": "events",
-      "text": "Trong đợt đầu, 36 lệnh được gửi đi. Sau khi nhiều lệnh bị từ chối vì thiếu thông tin ngân hàng trung gian, hacker tiếp tục gửi các lệnh đã chỉnh sửa.",
+      "text": "The first batch had 36 orders. Many were rejected for missing intermediary bank details. So the hackers kept sending corrected orders.",
       "visual": {
         "boxes": [
           {
-            "label": "Đợt đầu",
-            "sub": "36 lệnh"
+            "label": "First batch",
+            "sub": "36 orders"
           },
           {
             "label": "Fed New York",
-            "sub": "Từ chối nhiều lệnh"
+            "sub": "Rejects many orders"
           },
           {
-            "label": "Đợt tiếp theo",
-            "sub": "Gửi lại lệnh đã sửa"
+            "label": "Next batch",
+            "sub": "Corrected orders resent"
           }
         ],
-        "note": "36 lệnh là đợt đầu, không phải tổng số lệnh.",
+        "note": "36 was the first batch, not the total.",
         "background": "logs"
       }
     },
     {
       "type": "diagram",
       "section": "events",
-      "text": "Malware được thiết kế để xóa các bản ghi giao dịch gian lận khỏi cơ sở dữ liệu SWIFT, nhằm che giấu dấu vết.",
+      "text": "Malware was built to delete the fraudulent transaction records from the SWIFT database, to cover their tracks.",
       "visual": {
         "boxes": [
           {
-            "label": "Máy SWIFT",
-            "sub": "Đã gửi lệnh"
+            "label": "SWIFT terminal",
+            "sub": "Orders sent"
           },
           {
             "label": "Malware",
-            "sub": "Xóa bản ghi"
+            "sub": "Deletes records"
           },
           {
-            "label": "Cơ sở dữ liệu",
-            "sub": "Dấu vết giao dịch bị xóa"
+            "label": "Database",
+            "sub": "Transaction traces erased"
           }
         ],
-        "error": "Cơ sở dữ liệu"
+        "error": "Database"
       },
       "background": "logs"
     },
     {
       "type": "diagram",
       "section": "events",
-      "text": "Thời điểm được chọn rất kỹ. Bangladesh chuẩn bị bước vào cuối tuần, New York cũng đóng cửa, còn Philippines bước vào kỳ nghỉ Tết Nguyên đán kéo dài.",
+      "text": "The timing was carefully chosen. Bangladesh was heading into its weekend. New York was closed too. And the Philippines began a long Lunar New Year holiday.",
       "visual": {
         "boxes": [
           {
             "label": "Bangladesh",
-            "sub": "Nghỉ thứ Sáu, thứ Bảy"
+            "sub": "Off Friday, Saturday"
           },
           {
             "label": "New York",
-            "sub": "Cuối tuần"
+            "sub": "Weekend"
           },
           {
             "label": "Philippines",
-            "sub": "Nghỉ Tết Nguyên đán"
+            "sub": "Lunar New Year holiday"
           }
         ],
         "flow": false,
         "timeline": {
           "marks": [
-            "01–03/2015",
-            "Thứ Năm 4/2",
-            "Cuối tuần",
-            "Thứ Hai 8/2"
+            "Jan–Mar 2015",
+            "Thu, Feb 4",
+            "Weekend",
+            "Mon, Feb 8"
           ],
           "active": 2
         }
@@ -194,42 +193,42 @@
     {
       "type": "hook",
       "section": "impact",
-      "text": "Bốn lệnh sang Philippines được thực hiện thành công. Hơn 81 triệu đô biến mất. Theo đơn kiện, tiền sau đó được chuyển qua các casino.",
+      "text": "Four orders to the Philippines went through. Over 81 million dollars vanished. According to the lawsuit, the money then moved through casinos.",
       "visual": {
         "counter": {
           "to": 81000000,
           "prefix": "$",
           "tone": "error"
         },
-        "subline": "4 lệnh thành công · Philippines"
+        "subline": "4 orders succeeded · Philippines"
       }
     },
     {
       "type": "diagram",
       "section": "events",
-      "text": "Một lệnh 20 triệu đô sang Sri Lanka bị chặn. Một trong những dấu hiệu bất thường là tên tổ chức nhận tiền bị viết sai chính tả.",
+      "text": "A 20 million dollar order to Sri Lanka was blocked. One red flag: the recipient organization's name was misspelled.",
       "visual": {
         "boxes": [
           {
-            "label": "Lệnh 20 triệu đô",
-            "sub": "Sang Sri Lanka"
+            "label": "$20M order",
+            "sub": "To Sri Lanka"
           },
           {
-            "label": "Ngân hàng nhận",
-            "sub": "Phát hiện bất thường"
+            "label": "Receiving bank",
+            "sub": "Spots an anomaly"
           },
           {
-            "label": "Bị chặn",
-            "sub": "Lệnh không được thực hiện"
+            "label": "Blocked",
+            "sub": "Order not executed"
           }
         ],
         "note": "Foundation → Fundation",
         "timeline": {
           "marks": [
-            "01–03/2015",
-            "Thứ Năm 4/2",
-            "Cuối tuần",
-            "Thứ Hai 8/2"
+            "Jan–Mar 2015",
+            "Thu, Feb 4",
+            "Weekend",
+            "Mon, Feb 8"
           ],
           "active": 3
         }
@@ -238,73 +237,73 @@
     {
       "type": "diagram",
       "section": "rootcause",
-      "text": "Gốc rễ: từ những email lừa đảo, hacker từng bước xâm nhập mạng nội bộ, rồi kiểm soát được máy tính kết nối với SWIFT để gửi thông điệp thanh toán giả mạo.",
+      "text": "The root cause: phishing emails let hackers creep into the internal network. Then they took over the SWIFT-connected computer to send forged payment messages.",
       "visual": {
         "boxes": [
-          "Email phishing",
-          "Mạng nội bộ",
+          "Phishing email",
+          "Internal network",
           {
-            "label": "Máy SWIFT",
-            "sub": "Thông điệp hợp lệ, người gửi trái phép"
+            "label": "SWIFT terminal",
+            "sub": "Valid messages, unauthorized sender"
           },
           "Fed New York"
         ],
-        "error": "Máy SWIFT",
-        "highlight": "Máy SWIFT",
+        "error": "SWIFT terminal",
+        "highlight": "SWIFT terminal",
         "flow": false,
-        "note": "Mạng văn phòng → Hệ thống thanh toán"
+        "note": "Office network → Payment system"
       },
       "background": "logs"
     },
     {
       "type": "lesson",
       "section": "lesson",
-      "text": "Bài học: tách hệ thống thanh toán khỏi mạng văn phòng. Xác minh lệnh bằng một hệ thống độc lập. Giám sát giao dịch bất thường kể cả ngày nghỉ. Hệ thống của bạn có nhận ra lệnh thật do người giả gửi?",
+      "text": "The lesson: separate payment systems from the office network. Verify orders with an independent system. Monitor unusual transactions, even on holidays. Would your system catch a real order sent by the wrong person?",
       "visual": {
         "checklist": [
-          "Tách hệ thống thanh toán khỏi mạng văn phòng",
-          "Đối soát lệnh ở một hệ thống độc lập",
-          "Cảnh báo giao dịch bất thường, kể cả ngày nghỉ"
+          "Separate payments from the office network",
+          "Reconcile orders in an independent system",
+          "Alert on unusual transactions, even on holidays"
         ],
-        "question": "Hệ thống của bạn có nhận ra lệnh thật do người giả gửi?"
+        "question": "Would your system catch a real order sent by the wrong person?"
       },
       "background": "aurora"
     }
   ],
   "sources": [
     {
-      "title": "Bangladesh Bank v. Rizal Commercial Banking Corporation et al., SDNY 19-cv-00983, Complaint (31/01/2019), bản lưu tại National Security Archive",
+      "title": "Bangladesh Bank v. Rizal Commercial Banking Corporation et al., SDNY 19-cv-00983, Complaint (01/31/2019), copy at the National Security Archive",
       "url": "https://nsarchive.gwu.edu/media/18204/ocr",
-      "purpose": "Timeline vụ việc, số tiền bị đánh cắp, các lệnh sang Philippines và Sri Lanka, malware, casino và kỳ nghỉ cuối tuần.",
+      "purpose": "Case timeline, amount stolen, orders to the Philippines and Sri Lanka, malware, casinos and the weekend holiday.",
       "opened": true
     },
     {
-      "title": "U.S. v. Park Jin Hyok, Criminal Complaint và affidavit FBI (CDCA, 2018)",
+      "title": "U.S. v. Park Jin Hyok, Criminal Complaint and FBI affidavit (CDCA, 2018)",
       "url": "https://www.justice.gov/usao-cdca/press-release/file/1091951/dl",
-      "purpose": "Email spear-phishing, quá trình xâm nhập mạng nội bộ, backdoor, malware và hoạt động liên quan đến hệ thống SWIFT.",
+      "purpose": "Spear-phishing emails, the internal network intrusion, backdoors, malware and activity involving the SWIFT system.",
       "opened": true
     },
     {
-      "title": "Bộ Tư pháp Mỹ, thông cáo 06/09/2018: North Korean Regime-Backed Programmer Charged",
+      "title": "U.S. Department of Justice, press release 09/06/2018: North Korean Regime-Backed Programmer Charged",
       "url": "https://www.justice.gov/archives/opa/pr/north-korean-regime-backed-programmer-charged-conspiracy-conduct-multiple-cyber-attacks-and",
-      "purpose": "Xác nhận chính thức về vụ trộm hơn 81 triệu USD, spear-phishing và các lệnh SWIFT gửi Fed New York.",
+      "purpose": "Official confirmation of the theft of over 81 million USD, spear-phishing and the SWIFT orders sent to the New York Fed.",
       "opened": true
     },
     {
       "title": "Bangladesh Bank v. Rizal Commercial Banking Corporation, SDNY, 2020",
       "url": "https://law.justia.com/cases/federal/district-courts/new-york/nysdce/1:2019cv00983/509316/",
-      "purpose": "Đối chiếu tổng số 70 lệnh thanh toán giả và khoảng thời gian gửi lệnh.",
+      "purpose": "Cross-check of the 70 fake payment orders in total and the time window in which they were sent.",
       "opened": true
     }
   ],
   "estimates": [
-    "Tổng số lệnh: hồ sơ tòa án SDNY ghi nhận 70 fraudulent payment orders được gửi từ khoảng 20:55 ngày 4/2 đến 01:00 ngày 5/2/2016 theo giờ Bangladesh.",
-    "36 lệnh: số lệnh trong đợt gửi đầu tiên theo phần tường thuật của National Security Archive; không phải tổng số lệnh của toàn bộ vụ việc.",
-    "Gần 1 tỷ USD: tổng giá trị các lệnh chuyển tiền giả mạo được yêu cầu.",
-    "Hơn 81 triệu USD: bốn lệnh được thực hiện thành công. National Security Archive ghi nhận số tiền là 81,001,617.12 USD.",
-    "Khoản 20 triệu USD sang Sri Lanka không được thực hiện. Tên tổ chức nhận tiền Shalika Fundation bị viết sai chính tả.",
-    "Malware xóa các bản ghi thông điệp gian lận trong cơ sở dữ liệu SWIFT. Không khẳng định malware trực tiếp tắt máy in nếu chưa có nguồn xác nhận.",
-    "Casino: chi tiết về việc chuyển và rửa tiền qua casino được trình bày trong đơn kiện dân sự của Bangladesh Bank; cần phân biệt cáo buộc trong đơn kiện với sự kiện đã được tòa xác định.",
-    "Thời gian gửi lệnh: từ khoảng 20:55 ngày 4/2 đến 01:00 ngày 5/2 theo giờ Bangladesh, tương đương khoảng 4 giờ 5 phút."
+    "Total orders: SDNY court records note 70 fraudulent payment orders sent from about 20:55 on Feb 4 to 01:00 on Feb 5, 2016, Bangladesh time.",
+    "36 orders: the number in the first batch per the National Security Archive's account; not the total number of orders in the whole case.",
+    "Nearly 1 billion USD: total value of the forged transfer orders requested.",
+    "Over 81 million USD: four orders went through. The National Security Archive records the amount as 81,001,617.12 USD.",
+    "The 20 million USD transfer to Sri Lanka was not executed. The recipient's name, Shalika Fundation, was misspelled.",
+    "The malware deleted fraudulent message records in the SWIFT database. Do not claim the malware directly disabled the printer without a confirming source.",
+    "Casinos: details of moving and laundering the money through casinos come from Bangladesh Bank's civil complaint; distinguish allegations in the complaint from facts found by the court.",
+    "Sending window: from about 20:55 on Feb 4 to 01:00 on Feb 5, Bangladesh time, roughly 4 hours 5 minutes."
   ]
 }

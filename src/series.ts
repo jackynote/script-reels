@@ -1,17 +1,22 @@
 /**
- * Series-wide info: the channel name and the signature greeting to viewers.
+ * Channel-wide settings: the default visual style, the channel name and the signature greeting to viewers.
  * Changes here apply to every episode (remember to re-run `npm run tts` so the voiceover matches).
  */
 import type { EpisodeScript, SignatureScene } from "./types";
 
 export const SERIES = {
+  /**
+   * Style used by episodes that don't set `"style"` in script.json: "tech", "travel",
+   * or one you made with `npm run new:style` (see src/styles/).
+   */
+  defaultStyle: "tech",
   /** Channel name shown large on the signature frame. */
-  name: "HỘP ĐEN IT",
+  name: "BLACK BOX IT",
   /** Small line of text below the channel name. */
-  tagline: "Sự thật luôn để lại dấu vết",
+  tagline: "Every incident leaves a trace",
   /** Signature narration, read right after the hook of every episode. */
   signature:
-    "Chào mừng bạn đến với Hộp Đen IT, nơi sự thật trong ngành công nghệ luôn để lại dấu vết và bị phơi bày. Nào, giờ thì cùng theo dấu chân của tôi nhé.",
+    "Welcome to Black Box IT, where the truth behind every tech incident leaves a trace. Now, follow my footsteps.",
 } as const;
 
 /**

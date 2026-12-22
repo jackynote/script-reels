@@ -63,14 +63,14 @@ export const YoutubeBanner: React.FC<YoutubeBannerProps> = ({ showSafeArea }) =>
 
       <div style={{ position: "absolute", left: YT_SAFE.x, top: YT_SAFE.y + 18, width: YT_SAFE.width, textAlign: "center" }}>
         <div style={{ fontFamily: FONTS.mono, fontSize: 34, fontWeight: 700, letterSpacing: 5, color: COLORS.accent }}>
-          {"> HỘP ĐEN I-T"}
+          {"> BLACK BOX IT"}
           <span style={{ color: COLORS.muted, fontWeight: 500 }}>{"  // postmortem log"}</span>
         </div>
         <div style={{ marginTop: 18, fontSize: 92, fontWeight: 800, lineHeight: 1.12, color: COLORS.text, letterSpacing: -1, whiteSpace: "nowrap" }}>
-          Mỗi sự cố đều để lại <span style={{ color: COLORS.accent }}>dấu vết.</span>
+          Every incident leaves a <span style={{ color: COLORS.accent }}>trace.</span>
         </div>
         <div style={{ marginTop: 18, fontSize: 38, fontWeight: 500, color: COLORS.muted }}>
-          Sập hệ thống · Hack ngân hàng · 60 giây, một bài học cho dev
+          System outages · Bank hacks · 60 seconds, one lesson for devs
         </div>
       </div>
 

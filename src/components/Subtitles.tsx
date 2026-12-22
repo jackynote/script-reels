@@ -1,14 +1,16 @@
 import { useMemo } from "react";
 import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { chunkWords } from "../lib/captions";
-import { COLORS, FONTS, SAFE, SUBTITLE_BAND, VIDEO } from "../theme";
+import { SAFE, SUBTITLE_BAND, VIDEO } from "../theme";
 import type { CaptionWord } from "../types";
+import { useStyle } from "./StyleContext";
 
 /**
  * Burned-in subtitles. Shows one short line at a time; the word being spoken switches to the accent color.
  * Sits just above the bottom safe area and leaves room on the right edge.
  */
 export const Subtitles: React.FC<{ words: CaptionWord[] }> = ({ words }) => {
+  const { colors: COLORS, fonts: FONTS } = useStyle();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
@@ -46,7 +48,7 @@ export const Subtitles: React.FC<{ words: CaptionWord[] }> = ({ words }) => {
           color: COLORS.text,
           padding: "14px 26px",
           borderRadius: 18,
-          backgroundColor: "rgba(5, 8, 11, 0.72)",
+          backgroundColor: `rgba(${COLORS.shade}, 0.78)`,
         }}
       >
         {line.words.map((w, i) => {

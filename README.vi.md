@@ -8,17 +8,27 @@ Code animation nằm cố định ở đây. Mỗi tập mới chỉ cần **vi�
 - Khung dọc 1080 × 1920, 30 fps, thời lượng tự tính theo giọng đọc.
 - Khuôn 5 phần: hook (con số đếm chạy) → bối cảnh (sơ đồ hộp + dữ liệu chạy) → diễn biến (timeline trên khung, hộp chuyển đỏ khi lỗi) → nguyên nhân gốc (khoanh điểm lỗi) → bài học (checklist + câu hỏi cuối).
 - Phụ đề cứng bám theo timestamp từng ký tự của ElevenLabs, từ đang đọc đổi màu.
-- Nền chuyển động (mạng node, lưới phối cảnh, log cuộn, mảng màu, hoặc video của bạn), một màu nhấn xanh, **màu đỏ chỉ dùng cho lỗi** (cảnh có lỗi thì viền khung nhấp nháy đỏ). Font Be Vietnam Pro (chữ) và JetBrains Mono (số), đóng gói sẵn trong `public/fonts` (giấy phép OFL), render không cần mạng.
+- **Phong cách hình ảnh theo từng lĩnh vực** (`"style"` trong `script.json`): `tech` (giao diện terminal tối, màu nhấn xanh lá) hoặc `travel` (bảng màu hoàng hôn ấm, vàng đèn lồng, khối bo tròn). Tự thêm phong cách mới bằng `npm run new:style`.
+- Nền chuyển động (mạng node, lưới phối cảnh, log cuộn, mảng màu, đốm sáng trôi, sóng, hoặc video của bạn), mỗi phong cách một màu nhấn, **màu đỏ chỉ dùng cho lỗi** (cảnh có lỗi thì viền khung nhấp nháy đỏ). Font Be Vietnam Pro (chữ) và JetBrains Mono (số), đóng gói sẵn trong `public/fonts` (giấy phép OFL), render không cần mạng.
 - Chừa vùng an toàn phía trên, phía dưới và mép phải cho giao diện Reels.
-- Không dùng logo, ảnh chụp hay clip của bên thứ ba: mọi hình đều vẽ bằng code. Icon minh hoạ là icon nét của Lucide (ISC), không có icon thương hiệu.
+- Ảnh có hiệu ứng zoom chậm Ken Burns, làm nền cảnh hoặc cảnh `photo` toàn khung; `npm run photos` lấy ảnh miễn phí từ Wikimedia Commons, tải về và tự ghi nguồn trên màn hình.
+- Không dùng logo, ảnh chụp màn hình hay clip của bên thứ ba: mọi hình hoạ đều vẽ bằng code, ảnh chụp lấy từ nguồn có giấy phép miễn phí và ghi nguồn. Icon minh hoạ là icon nét của Lucide (ISC), không có icon thương hiệu.
 
 ## Demo
 
-Video mẹo tiếng Anh dài 45 giây làm từ template này, với nhận diện riêng. Ảnh xem trước bên dưới chạy nhanh gấp 2 và không có tiếng; bấm vào để xem video đầy đủ.
+Hai video làm từ template này, mỗi video một phong cách theo lĩnh vực. Ảnh xem trước chạy nhanh gấp 2 và không có tiếng; bấm vào để xem video đầy đủ.
 
-<p align="center">
-  <a href="public/demo/02-en-fewer-vs-less.mp4"><img src="public/demo/02-en-fewer-vs-less.gif" width="300" alt="Demo: fewer hay less? Video mẹo tiếng Anh 45 giây render bằng template này"></a>
-</p>
+<table align="center">
+  <tr>
+    <td align="center"><a href="public/demo/02-en-fewer-vs-less.mp4"><img src="public/demo/02-en-fewer-vs-less.gif" width="280" alt="Demo: fewer hay less? Video mẹo tiếng Anh 45 giây render bằng template này"></a></td>
+    <td align="center"><a href="public/demo/03-travel-hoi-an.mp4"><img src="public/demo/03-travel-hoi-an.gif" width="280" alt="Demo: 3 ngày ở Hội An, video du lịch một phút có ảnh, bản đồ lộ trình và bộ ảnh"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Mẹo ngôn ngữ</b> · 45 giây<br>kênh có nhận diện riêng</td>
+    <td align="center"><b>Du lịch</b> · 63 giây · phong cách <code>travel</code><br>ảnh, lộ trình, thẻ, bộ ảnh (<a href="public/episodes/03-travel-hoi-an/script.json">script</a>)</td>
+  </tr>
+</table>
+<p align="center"><sub>Ảnh trong demo du lịch: Wikimedia Commons (CC0 / CC BY), ghi nguồn trên màn hình và trong <code>script.json</code> của tập.</sub></p>
 
 ## Cài đặt
 
@@ -32,14 +42,25 @@ npm run dev               # mở Remotion Studio để xem trước
 
 `.env` đã nằm trong `.gitignore`. Không bao giờ commit API key.
 
+## Biến template thành kênh của bạn
+
+Template được dựng sẵn cho một kênh về sự cố công nghệ. Muốn chuyển sang chủ đề của bạn (tên kênh, phong cách hình ảnh theo lĩnh vực, nhãn phần, tập khởi đầu), làm theo **[docs/CUSTOMIZE.vi.md](docs/CUSTOMIZE.vi.md)**. Tóm tắt:
+
+```bash
+npm run new:style -- food --accent "#FFB000" --labels "FOOD,WHERE,THE DISHES,MUST TRY,TIPS" --default
+npm run dev                                   # mở "StyleSheet", đặt style = food, chỉnh src/styles/food.ts và xem ngay
+npm run new:episode -- 01-street-food-saigon  # script.json khởi đầu với các TODO
+```
+
 ## Quy trình làm một tập mới
 
 ### 1. Tạo thư mục tập
 
 ```bash
-cp -r public/episodes/01-knight-capital public/episodes/02-bangladesh-bank
-rm -f public/episodes/02-bangladesh-bank/{voice.mp3,captions.json,tts-response.json}
+npm run new:episode -- 04-tap-cua-ban [--style travel] [--recipe story|places|explainer]
 ```
+
+Lệnh này tạo `public/episodes/04-tap-cua-ban/script.json` với đủ năm phần và chỗ trống ghi `TODO`. Recipe chọn bố cục: `story` (hộp, mũi tên, timeline, khoanh một hộp; mặc định), `places` (ảnh, lộ trình, thẻ ảnh, bộ ảnh) hoặc `explainer` (thẻ icon và danh sách, không cần ảnh). Xem mục "Recipe" trong [docs/CUSTOMIZE.vi.md](docs/CUSTOMIZE.vi.md#recipe-tập-mẫu-cho-từng-lĩnh-vực). Cũng có thể chép thư mục một tập có sẵn (rồi xoá `voice.mp3`, `captions.json`, `tts-response.json` của nó).
 
 Tên thư mục (slug) là tên dùng cho mọi lệnh bên dưới.
 
@@ -51,8 +72,9 @@ Mỗi cảnh có `type`, `section`, `text` (lời thoại) và `visual` (hình).
 {
   "id": "02-bangladesh-bank",
   "title": "Tiêu đề tập",
-  "unverified": true,            // true = bản nháp, video có dải "SỐ LIỆU CHƯA KIỂM CHỨNG"
-  "background": "network",       // nền mặc định cả tập, xem mục "Nền chuyển động"
+  "style": "tech",               // phong cách hình ảnh theo lĩnh vực của tập, xem mục "Phong cách hình ảnh"
+  "unverified": true,            // true = bản nháp, video có dải "DRAFT · UNVERIFIED FIGURES"
+  "background": "network",       // tuỳ chọn; nền mặc định cả tập, xem mục "Nền chuyển động"
   "scenes": [
     { "type": "hook", "section": "hook",
       "text": "Câu hook khoảng 3 giây.",
@@ -87,7 +109,7 @@ Các trường của `visual`:
 | Cảnh | Trường | Ý nghĩa |
 |---|---|---|
 | `hook` | `counter.to`, `from`, `prefix`, `suffix` | Con số đếm chạy trong 1,6 giây |
-| | `counter.format` | `compact` (mặc định, "460 triệu") hoặc `full` ("460.000.000") |
+| | `counter.format` | `compact` (mặc định, "460 million") hoặc `full` ("460,000,000") |
 | | `counter.tone` | `error` để tô đỏ khi con số là thiệt hại |
 | | `subline` | Dòng chữ nhỏ dưới con số |
 | `diagram` | `boxes` | Tối đa 5 hộp, xếp dọc, nối bằng mũi tên |
@@ -98,6 +120,29 @@ Các trường của `visual`:
 | | `note` | Một dòng chữ nhấn dưới sơ đồ |
 | `lesson` | `checklist` | Tối đa 4 dòng, hiện lần lượt. Mỗi dòng là chuỗi, hoặc `{ "text", "icon" }` |
 | | `question` | Câu hỏi cuối video |
+
+### Thêm bố cục: thẻ, lộ trình, bộ ảnh
+
+Xen kẽ các bố cục này để các cảnh không giống hệt nhau. Như các loại cảnh khác, dùng được với mọi `section`.
+
+| Gì | Cách viết | Hình |
+|---|---|---|
+| Ảnh trong hộp | `{ "label": "Beach time", "sub": "An Bang", "photo": "beach.jpg" }` | Ảnh thu nhỏ thay chỗ icon trong hộp của cảnh `diagram` |
+| Thẻ | `"visual": { "layout": "grid", "boxes": [ ... ] }` trong cảnh `diagram` | Thẻ xếp 2 cột (tối đa 4), mỗi thẻ có ảnh hoặc icon lớn phía trên và nhãn phía dưới, không có mũi tên. `error`, `highlight`, `timeline`, `note` vẫn dùng được |
+| Lộ trình | `{ "type": "route", "visual": { "vehicle": "car", "stops": [ { "label", "sub", "icon" hoặc "photo" } ] } }` | Đường đi uốn lượn qua 2–5 điểm, icon phương tiện chạy dọc theo, ghim từng điểm bật lên khi đi qua. Dùng cho chuyến đi hoặc bất kỳ quy trình từng bước nào |
+| Bộ ảnh | `{ "type": "gallery", "visual": { "items": [ { "photo": "a.jpg", "caption": "My Son" } ], "timeline": {...} } }` | 2–4 ảnh dạng ảnh in nghiêng, lần lượt rơi xuống trong cảnh, có chú thích |
+| Ảnh | `{ "type": "photo", "photo": "a.jpg", "visual": { "title", "subline", "icon" } }` | Ảnh toàn khung kèm tiêu đề (xem mục "Ảnh") |
+| Trang trí | `decor` trong phong cách (`src/styles/<tên>.ts`) | Icon nhỏ trôi mờ quanh mép khung ở mọi cảnh. `travel` có máy bay, la bàn, thuyền; `tech` không có |
+
+```jsonc
+{ "type": "route", "section": "context", "text": "...",
+  "visual": { "vehicle": "car", "stops": [
+    { "label": "Da Nang", "sub": "Fly in here", "icon": "plane" },
+    { "label": "Hoi An", "sub": "UNESCO old town", "photo": "riverside.jpg" },
+    { "label": "An Bang", "sub": "Nearby beach", "photo": "an-bang-beach.jpg" } ] } }
+```
+
+Tập mẫu Hội An dùng tất cả các bố cục này. Muốn xem mọi loại cảnh trong phong cách của bạn cùng lúc, mở composition **StyleSheet** trong Studio.
 
 ### Icon minh hoạ
 
@@ -121,7 +166,7 @@ Gắn icon để hình bớt chữ. Không bắt buộc: chỗ nào không khai 
 
 Icon bật lên rồi vẽ dần từng nét. Cảnh nối tiếp cùng `boxes` thì icon giữ nguyên, không vẽ lại.
 
-Tên icon dùng được: xem bảng [`docs/icons.svg`](docs/icons.svg) (111 icon: hạ tầng, dữ liệu, bảo mật, AI, cảnh báo, tiền, người, thời gian). Gõ sai tên thì `npm run check` báo lỗi và gợi ý tên gần giống; khi render, icon sai tên chỉ bị bỏ qua.
+Tên icon dùng được: xem bảng [`docs/icons.svg`](docs/icons.svg) (126 icon: hạ tầng, dữ liệu, bảo mật, AI, cảnh báo, tiền, người, thời gian, du lịch). Gõ sai tên thì `npm run check` báo lỗi và gợi ý tên gần giống; khi render, icon sai tên chỉ bị bỏ qua.
 
 Thêm icon: tìm trên [lucide.dev](https://lucide.dev/icons), thêm một dòng vào `ICONS` trong `src/icons.ts` (tên kebab-case → component PascalCase của `lucide-react`), rồi chạy `npm run icons` để vẽ lại bảng tra. Không thêm icon thương hiệu hay logo của bên thứ ba.
 
@@ -129,11 +174,32 @@ Icon lấy từ [Lucide](https://lucide.dev) (gói `lucide-react`, giấy phép 
 
 ### Signature của kênh
 
-Ngay sau hook, mọi tập tự có một cảnh chào khán giả: tên kênh **HỘP ĐEN IT**, tagline gõ chữ và vệt dấu chân. Lời thoại đọc trong giọng và hiện trong phụ đề, không cần viết vào `script.json`.
+Ngay sau hook, mọi tập tự có một cảnh chào khán giả: tên kênh **BLACK BOX IT**, tagline gõ chữ và vệt dấu chân. Lời thoại đọc trong giọng và hiện trong phụ đề, không cần viết vào `script.json`.
 
 - Đổi tên kênh, tagline hoặc lời chào: sửa `src/series.ts`, rồi chạy lại `npm run tts` cho các tập cần render lại.
 - Tắt cho một tập: thêm `"signature": false` vào đầu `script.json`.
 - Lời chào riêng cho một tập: tự viết cảnh `{ "type": "signature", "text": "..." }` ở vị trí muốn đặt, khi đó cảnh tự chèn bị bỏ qua.
+
+### Phong cách hình ảnh
+
+Giao diện video nên hợp với lĩnh vực: lịch trình du lịch không nên trông như bài phân tích sự cố IT. Đặt `"style"` ở đầu `script.json`:
+
+| Phong cách | Hình | Nền mặc định | Nhãn phần |
+|---|---|---|---|
+| `"tech"` (mặc định) | Terminal tối, màu nhấn xanh lá, nhãn chữ mono (`> ROOT CAUSE_`), signature hộp đen, vòng khoanh màu đỏ | `network` | INCIDENT · CONTEXT · WHAT HAPPENED · ROOT CAUSE · LESSON |
+| `"travel"` | Bảng màu hoàng hôn ấm, màu nhấn vàng đèn lồng, không dùng chữ mono, nhãn dạng viên thuốc và hộp bo tròn, vòng khoanh màu vàng | `bokeh` | TRAVEL · WHERE · ITINERARY · MUST DO · TIPS |
+
+Phong cách quyết định màu, font, kiểu nhãn, độ bo góc hộp, nền mặc định, nhãn phần và kiểu cảnh signature. `background` và `sectionLabels` trong `script.json` vẫn ghi đè được. Tập không ghi `"style"` thì dùng `defaultStyle` trong `src/series.ts`.
+
+Thêm lĩnh vực mới (ẩm thực, tài chính, thể hình...): `npm run new:style -- <tên>`, rồi chỉnh `src/styles/<tên>.ts` trong khi xem composition **StyleSheet** trong Studio. Hướng dẫn từng bước: [docs/CUSTOMIZE.vi.md](docs/CUSTOMIZE.vi.md). `npm test` kiểm tra độ tương phản của mọi phong cách, `npm run check` báo tên phong cách không tồn tại.
+
+### Nhãn phần
+
+Mỗi cảnh có nhãn nhỏ phía trên theo `section`, lấy từ phong cách của tập. Muốn đổi vài nhãn cho một tập, thêm `sectionLabels` vào đầu `script.json`. Phần nào không khai báo thì giữ nhãn của phong cách.
+
+```jsonc
+"sectionLabels": { "rootcause": "DON'T MISS" }
+```
 
 ### Nền chuyển động
 
@@ -141,14 +207,57 @@ Ngay sau hook, mọi tập tự có một cảnh chào khán giả: tên kênh *
 
 | Giá trị | Hình |
 |---|---|
-| `"network"` (mặc định) | Các node trôi chậm, nối dây, gói dữ liệu chạy trên dây |
+| `"network"` (mặc định của `tech`) | Các node trôi chậm, nối dây, gói dữ liệu chạy trên dây |
 | `"grid"` | Lưới phối cảnh trôi về phía người xem, hợp với hook |
 | `"logs"` | Các dòng log mờ cuộn lên như terminal, hợp với nguyên nhân gốc |
 | `"aurora"` | Mảng màu mờ chuyển động chậm, hợp với bài học |
-| `"plain"` | Nền tối tĩnh |
+| `"bokeh"` | Đốm sáng mờ trôi lên (đèn lồng, đèn phố), mặc định của `travel` |
+| `"waves"` | Các lớp sóng lăn chậm dưới mặt trời thấp, hợp với hook du lịch |
+| `"plain"` | Nền tĩnh theo màu của phong cách |
 | `{ "video": "backgrounds/ten-file.mp4", "dim": 0.55, "blur": 3 }` | Video của bạn, tự lặp, tắt tiếng, phủ tối (`dim` 0–1) và làm mờ (`blur` px) |
 
 Video nền đặt trong `public/backgrounds/`. Chỉ dùng video bạn tự quay, tự dựng, hoặc có giấy phép rõ ràng. Không dùng clip, logo hay ảnh chụp màn hình của bên thứ ba.
+
+### Ảnh
+
+Một cảnh có thể dùng ảnh tĩnh làm nền, có hiệu ứng zoom chậm kiểu Ken Burns. Cảnh `photo` hiện ảnh toàn khung kèm tiêu đề: bức ảnh chính là nội dung. Hợp với du lịch, ẩm thực, địa điểm, sản phẩm.
+
+```jsonc
+{ "type": "diagram", "text": "...", "photo": "old-town.jpg", "visual": { "boxes": ["..."] } },
+{ "type": "photo", "section": "rootcause", "text": "...", "photo": "lantern-boats.jpg",
+  "visual": { "title": "Lantern boat", "subline": "Book it for sunset", "icon": "sailboat" } }
+```
+
+| Trường | Ý nghĩa |
+|---|---|
+| `src` | Tên file trong `public/episodes/<tập>/photos/` (`.jpg`, `.jpeg`, `.png`, `.webp`) |
+| `dim` | Lớp phủ tối 0–1. Mặc định 0.5 khi có chữ phía trên, 0.15 trong cảnh `photo` |
+| `blur` | Độ mờ (px), mặc định 0 |
+| `zoom` | `"in"` (mặc định), `"out"` hoặc `"none"` |
+| `focus` | Phần nào của ảnh ngang được hiện trong khung dọc: 0 = mép trái, 0.5 = giữa (mặc định), 1 = mép phải |
+
+Dạng ngắn `"photo": "file.jpg"`, hoặc dạng object: `"photo": { "src": "file.jpg", "focus": 0.3, "zoom": "out" }`.
+
+**Tìm ảnh miễn phí và ghi nguồn.** Mỗi tập liệt kê ảnh của mình ở đầu `script.json`, kèm chỗ tải và cách ghi nguồn:
+
+```jsonc
+"photos": {
+  "old-town.jpg": { "url": "https://upload.wikimedia.org/...", "author": "xiquinhosilva", "license": "CC BY 2.0",
+                    "source": "https://commons.wikimedia.org/wiki/File:..." }
+}
+```
+
+```bash
+npm run photos -- <slug> --add "File:Tên trên Commons.jpg" --as old-town.jpg   # tự điền url, tác giả, giấy phép
+npm run photos -- <slug>                                                       # tải ảnh còn thiếu, in danh sách ghi nguồn
+```
+
+- **Wikimedia Commons** (commons.wikimedia.org) là nguồn dễ nhất: hàng triệu ảnh địa điểm, món ăn, văn hoá, và `--add` tự đọc giấy phép. Lệnh nhận CC0, public domain, CC BY và CC BY-SA. Duyệt category của địa điểm (ví dụ "Category:Quality images of Hoi An") để tìm ảnh đẹp.
+- **Unsplash, Pexels, Pixabay**: dùng miễn phí, không bắt buộc ghi nguồn. Tự tải ảnh, đặt vào thư mục `photos/`, và vẫn thêm một mục (`"license": "Unsplash License"`, trang ảnh làm `source`) để người sau biết ảnh lấy từ đâu.
+- CC BY và CC BY-SA bắt buộc ghi nguồn. Template tự hiện dòng nhỏ `Photo: tác giả · giấy phép` trên màn hình cho mọi ảnh có trong `photos`, và `npm run photos` in sẵn danh sách để dán vào mô tả video. Nên ưu tiên CC0 và CC BY: CC BY-SA yêu cầu bản chỉnh sửa phải chia sẻ cùng giấy phép.
+- Không dùng ảnh từ Google Images, Instagram hay trang du lịch trừ khi giấy phép cho phép.
+- Thư mục `photos/` đã gitignore: ảnh không lên repo, chỉ có URL và thông tin ghi nguồn. Sau khi clone, chạy `npm run photos -- <slug>` một lần. `npm run check` cảnh báo ảnh chưa tải hoặc thiếu thông tin ghi nguồn.
+- Dùng ảnh có cạnh dài ít nhất 1920 px; `--add` lấy bản 3840 px khi ảnh gốc đủ lớn.
 
 ### B-roll
 
@@ -199,7 +308,7 @@ npm run check -- 02-bangladesh-bank
 
 Báo câu dài từ 20 từ trở lên, hook dài hơn khoảng 3 giây, thời lượng ngoài 60–90 giây, `error`/`highlight` không khớp hộp, tên `icon` không có trong bộ icon, nguồn chưa mở mà tập không đánh dấu `unverified`, `broll` sai định dạng hoặc chưa có file clip (chỉ cảnh báo, vì clip không nằm trên repo; render sẽ báo lỗi nếu thiếu).
 
-Xem trước ngay bằng `npm run dev` (chưa có giọng thì phụ đề và mốc thời gian dùng ước tính khoảng 3,5 âm tiết/giây).
+Xem trước ngay bằng `npm run dev` (chưa có giọng thì phụ đề và mốc thời gian dùng ước tính khoảng 2,5 từ/giây).
 
 ### 4. Tạo giọng đọc
 
@@ -208,8 +317,9 @@ npm run tts -- 02-bangladesh-bank --dry-run   # in lời thoại sẽ gửi đi
 npm run tts -- 02-bangladesh-bank             # gọi ElevenLabs
 ```
 
-- Giọng cố định của series: `7S3KNdLDL7aRgBVRQb1z` (đổi được qua `ELEVENLABS_VOICE_ID`).
-- Model mặc định `eleven_v3`. Đổi bằng `--model eleven_flash_v2_5` hoặc `ELEVENLABS_MODEL_ID`. Multilingual v2 không hỗ trợ tiếng Việt.
+- Giọng mặc định: `JBFqnCBsd6RMkjVDRZzb` ("George", một giọng tiếng Anh có sẵn của ElevenLabs). Đổi được qua `ELEVENLABS_VOICE_ID`.
+- Model mặc định `eleven_v3`. Đổi bằng `--model eleven_flash_v2_5` hoặc `ELEVENLABS_MODEL_ID`.
+- Ngôn ngữ mặc định là tiếng Anh. Muốn đọc tiếng Việt thì dùng `--language vi` hoặc `ELEVENLABS_LANGUAGE` (gửi kèm `language_code` cho các model v2.5). Multilingual v2 không hỗ trợ tiếng Việt.
 - Script gọi endpoint `POST /v1/text-to-speech/{voice_id}/with-timestamps`, nối lời thoại các cảnh thành một bài đọc, rồi ghi ra thư mục tập:
   - `voice.mp3`: giọng đọc.
   - `captions.json`: từng từ kèm thời gian + mốc bắt đầu/kết thúc từng cảnh.
@@ -272,7 +382,10 @@ Dòng log 404 cho `captions.json` hoặc `voice.mp3` khi tập chưa có giọng
 src/
   Root.tsx              composition "Episode", nạp script/captions/voice, tính thời lượng
   Episode.tsx           xếp các cảnh theo mốc thời gian, phụ đề, audio
-  theme.ts              màu, font, kích thước khung, vùng an toàn
+  styles/               preset phong cách theo lĩnh vực (tech.ts, travel.ts, của bạn), danh sách đăng ký, kiểm tra độ dễ đọc
+  StyleSheet.tsx        composition "StyleSheet": mọi loại cảnh trong một phong cách, dùng khi thiết kế phong cách
+  series.ts             tên kênh, tagline, lời chào, phong cách mặc định
+  theme.ts              nạp font, kích thước khung, vùng an toàn
   icons.ts              bộ icon dùng trong script.json (Lucide)
   types.ts              định dạng script.json và captions.json
   lib/captions.ts       alignment ElevenLabs → từ → dòng phụ đề, mốc cảnh
@@ -280,6 +393,10 @@ src/
   scenes/Diagram.tsx    hộp + mũi tên + dữ liệu chạy, hộp lỗi, vòng khoanh
   scenes/Timeline.tsx   thanh mốc thời gian phía trên
   scenes/Lesson.tsx     checklist + câu hỏi
+  scenes/Photo.tsx      ảnh toàn khung kèm tiêu đề
+  scenes/Gallery.tsx    ảnh in rơi xuống lần lượt
+  scenes/Route.tsx      đường đi uốn lượn qua các điểm, có icon phương tiện chạy
+  lib/photos.ts         ảnh của cảnh → nền ảnh Ken Burns, dòng ghi nguồn
   components/           nền chuyển động, nhãn phần, phụ đề, dải "bản nháp", nhạc nền, icon
 scripts/
   tts.ts                gọi ElevenLabs, lưu voice.mp3 + captions.json
@@ -302,19 +419,25 @@ Khai báo trong `src/theme.ts` (`SAFE`): trên 220 px, dưới 420 px, trái 72 
 
 ## Tập mẫu
 
-`public/episodes/01-knight-capital` là **bản nháp để render thử**. Số liệu trong đó (460 triệu đô, 45 phút, 8 server, các mốc giờ, "hàng triệu lệnh") là placeholder, **chưa kiểm chứng**. Phải đối chiếu với hồ sơ SEC trước khi đăng, rồi bỏ `"unverified": true`.
+- `public/episodes/01-knight-capital` và `public/episodes/02-bangladesh-bank` là các tập về sự cố, nguồn ghi trong `script.json`. Hãy đối chiếu số liệu với các nguồn đó trước khi đăng nội dung dựa trên chúng.
+- `public/episodes/03-travel-hoi-an` là bản demo ngoài khuôn sự cố: lịch trình du lịch Hội An 3 ngày (khoảng 60 giây). Tập này dùng `"style": "travel"`, mười ảnh CC0 / CC BY từ Wikimedia Commons, và mọi bố cục: lộ trình, thẻ, ảnh trong hộp, bộ ảnh, ảnh toàn khung (chạy `npm run photos -- 03-travel-hoi-an` một lần để tải về), và tắt cảnh chào của kênh (`"signature": false`).
+- Các tập mẫu không kèm giọng đọc. Chạy `npm run tts -- <slug>` để tạo `voice.mp3` và `captions.json`, rồi `npm run render -- <slug>`.
 
 ## Lệnh khác
 
 ```bash
-npm test          # test phần chuyển alignment → phụ đề, bộ icon
+npm run new:episode -- <slug> [--style <tên>] [--recipe <kiểu>]   # tạo script.json khởi đầu
+npm run photos -- <slug> [--add "File:..." --as ten.jpg]   # tải ảnh / thêm ảnh từ Wikimedia Commons
+npm run new:style -- <tên> [--from travel] [--accent "#RRGGBB"] [--labels "A,B,C,D,E"] [--default]
+npm run style:sheet -- <tên>   # out/style-<tên>.png: mọi loại cảnh trong phong cách đó
+npm test          # test phần chuyển alignment → phụ đề, bộ icon, độ dễ đọc của phong cách
 npm run typecheck
 npm run icons     # vẽ lại docs/icons.svg sau khi thêm icon
 ```
 
 ## Ảnh nhận diện fanpage (avatar, ảnh bìa)
 
-Dựng bằng Remotion Still trong `src/brand/`, dùng chung màu và font với video (`src/theme.ts`).
+Dựng bằng Remotion Still trong `src/brand/`, dùng màu và font của phong cách `tech` (`src/styles/tech.ts`). Hình vẽ này riêng cho Black Box IT: hãy làm lại cho kênh của bạn (xem [docs/CUSTOMIZE.vi.md](docs/CUSTOMIZE.vi.md)).
 
 ```bash
 npm run brand            # xuất out/brand/*.png

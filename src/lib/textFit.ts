@@ -137,3 +137,33 @@ export const boxTextFit = (opts: { label: string; sub?: string; icon: boolean; b
   });
   return { ...fit, badge, textWidth, lineHeight: WRAP_LINE_HEIGHT };
 };
+
+/**
+ * Font sizes for a "grid" card's label and subline: the largest label size (48 → 30 px) that fits
+ * in at most two lines, and a subline (26 → 20 px) in at most two lines. `overflow` = still too long.
+ */
+export const gridTextFit = (label: string, sub: string | undefined, cardW: number) => {
+  const width = (cardW - BOX_BORDER * 2 - 44) * 0.97;
+  let labelSize = 30;
+  let overflow = true;
+  for (let size = 48; size >= 30; size -= 2) {
+    const w = wrapLines(label, size, "sans800", width);
+    if (!w.overflow && w.lines <= (size > 40 ? 1 : 2)) {
+      labelSize = size;
+      overflow = false;
+      break;
+    }
+  }
+  let subSize = 20;
+  if (sub) {
+    for (let size = 26; size >= 20; size -= 1) {
+      const w = wrapLines(sub, size, "mono", width);
+      if (!w.overflow && w.lines <= 2) {
+        subSize = size;
+        break;
+      }
+      if (size === 20) overflow = true;
+    }
+  }
+  return { labelSize, subSize, overflow };
+};

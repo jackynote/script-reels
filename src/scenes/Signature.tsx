@@ -1,15 +1,19 @@
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { SceneIcon } from "../components/Icon";
 import { SERIES } from "../series";
-import { COLORS, FONTS, STAGE } from "../theme";
+import { STAGE } from "../theme";
 import type { SignatureScene } from "../types";
+import { useStyle } from "../components/StyleContext";
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 /**
- * Channel signature: a black box with a blinking REC light, the channel name, a typed-out tagline,
- * then a trail of footprints running off (leading into the context section).
+ * Channel signature: a black box with a blinking REC light (terminal styles) or a round icon badge
+ * (other styles), the channel name, a typed-out tagline, then a trail of footprints running off
+ * (leading into the context section).
  */
 export const Signature: React.FC<{ scene: SignatureScene; durationInFrames: number }> = ({ scene, durationInFrames }) => {
+  const { colors: COLORS, fonts: FONTS, terminal, signatureIcon } = useStyle();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const name = scene.visual?.name ?? SERIES.name;
@@ -23,7 +27,7 @@ export const Signature: React.FC<{ scene: SignatureScene; durationInFrames: numb
   const typed = Math.floor(interpolate(frame, [1.0 * fps, 2.4 * fps], [0, tagline.length], clamp));
   const cursorOn = Math.floor(frame / (fps / 2)) % 2 === 0;
 
-  // Footprints appear in the second half of the scene, when the narration reaches "theo dấu chân" (follow the footprints).
+  // Footprints appear in the second half of the scene, when the narration reaches "follow my footsteps".
   const steps = 7;
   const trailStart = Math.max(2.4 * fps, durationInFrames * 0.55);
   const trailEnd = Math.max(trailStart + fps, durationInFrames - 0.4 * fps);
@@ -45,76 +49,97 @@ export const Signature: React.FC<{ scene: SignatureScene; durationInFrames: numb
         gap: 44,
       }}
     >
-      {/* Black box */}
-      <div
-        style={{
-          position: "relative",
-          width: box,
-          height: box * 0.78,
-          borderRadius: 28,
-          background: "linear-gradient(160deg, #161D26 0%, #05070A 100%)",
-          border: `3px solid ${COLORS.accent}`,
-          boxShadow: `0 0 ${50 * boxIn}px ${COLORS.accent}44, inset 0 0 40px #000`,
-          transform: `scale(${0.6 + 0.4 * boxIn})`,
-          opacity: boxIn,
-          overflow: "hidden",
-        }}
-      >
-        {/* Scan line, as if reading data */}
+      {terminal ? (
+        /* Black box */
         <div
           style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            top: `${scan * 100}%`,
-            height: 4,
-            background: `linear-gradient(90deg, transparent, ${COLORS.accent}aa, transparent)`,
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            top: 22,
-            left: 24,
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-            fontFamily: FONTS.mono,
-            fontWeight: 700,
-            fontSize: 26,
-            color: COLORS.muted,
-            letterSpacing: 2,
+            position: "relative",
+            width: box,
+            height: box * 0.78,
+            borderRadius: 28,
+            background: "linear-gradient(160deg, #161D26 0%, #05070A 100%)",
+            border: `3px solid ${COLORS.accent}`,
+            boxShadow: `0 0 ${50 * boxIn}px ${COLORS.accent}44, inset 0 0 40px #000`,
+            transform: `scale(${0.6 + 0.4 * boxIn})`,
+            opacity: boxIn,
+            overflow: "hidden",
           }}
         >
-          <span
+          {/* Scan line, as if reading data */}
+          <div
             style={{
-              width: 18,
-              height: 18,
-              borderRadius: 9,
-              background: COLORS.error,
-              opacity: recOn ? 1 : 0.25,
-              boxShadow: recOn ? `0 0 14px ${COLORS.error}` : "none",
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: `${scan * 100}%`,
+              height: 4,
+              background: `linear-gradient(90deg, transparent, ${COLORS.accent}aa, transparent)`,
             }}
           />
-          REC
+          <div
+            style={{
+              position: "absolute",
+              top: 22,
+              left: 24,
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+              fontFamily: FONTS.label,
+              fontWeight: 700,
+              fontSize: 26,
+              color: COLORS.muted,
+              letterSpacing: 2,
+            }}
+          >
+            <span
+              style={{
+                width: 18,
+                height: 18,
+                borderRadius: 9,
+                background: COLORS.error,
+                opacity: recOn ? 1 : 0.25,
+                boxShadow: recOn ? `0 0 14px ${COLORS.error}` : "none",
+              }}
+            />
+            REC
+          </div>
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontFamily: FONTS.label,
+              fontWeight: 800,
+              fontSize: 96,
+              color: COLORS.accent,
+              textShadow: `0 0 30px ${COLORS.accent}66`,
+            }}
+          >
+            {"</>"}
+          </div>
         </div>
+      ) : (
+        /* Round badge with the style's icon */
         <div
           style={{
-            position: "absolute",
-            inset: 0,
+            width: 260,
+            height: 260,
+            borderRadius: "50%",
+            background: COLORS.accentSoft,
+            border: `4px solid ${COLORS.accent}`,
+            boxShadow: `0 0 ${60 * boxIn}px ${COLORS.accent}44`,
+            transform: `scale(${0.6 + 0.4 * boxIn})`,
+            opacity: boxIn,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            fontFamily: FONTS.mono,
-            fontWeight: 800,
-            fontSize: 96,
-            color: COLORS.accent,
-            textShadow: `0 0 30px ${COLORS.accent}66`,
           }}
         >
-          {"</>"}
+          <SceneIcon name={signatureIcon} size={140} color={COLORS.accent} strokeWidth={1.75} />
         </div>
-      </div>
+      )}
 
       {/* Channel name */}
       <div
@@ -136,16 +161,16 @@ export const Signature: React.FC<{ scene: SignatureScene; durationInFrames: numb
       <div
         style={{
           minHeight: 50,
-          fontFamily: FONTS.mono,
+          fontFamily: FONTS.label,
           fontWeight: 700,
           fontSize: 40,
           color: COLORS.accent,
           textAlign: "center",
         }}
       >
-        {"> "}
+        {terminal ? "> " : null}
         {tagline.slice(0, typed)}
-        <span style={{ opacity: cursorOn ? 1 : 0 }}>_</span>
+        {terminal ? <span style={{ opacity: cursorOn ? 1 : 0 }}>_</span> : null}
       </div>
 
       {/* Footprint trail */}
