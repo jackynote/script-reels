@@ -6,6 +6,9 @@ import { Subtitles } from "./components/Subtitles";
 import { Diagram } from "./scenes/Diagram";
 import { Hook } from "./scenes/Hook";
 import { Lesson } from "./scenes/Lesson";
+import { Gallery } from "./scenes/Gallery";
+import { Route } from "./scenes/Route";
+import { Decor } from "./components/Decor";
 import { Signature } from "./scenes/Signature";
 import { SERIES } from "./series";
 import { DEFAULT_STYLE, resolveStyle, STYLES } from "./styles";
@@ -17,12 +20,13 @@ export interface StyleSheetProps extends Record<string, unknown> {
   style: string;
 }
 
-/** Grid of 3 × 2 frames at half size. */
+/** Grid of 3 × 3 frames at half size. */
 const SCALE = 0.5;
 const COLS = 3;
+const ROWS = 3;
 export const STYLE_SHEET = {
   width: VIDEO.width * SCALE * COLS + 40 * (COLS + 1),
-  height: VIDEO.height * SCALE * 2 + 40 * 3 + 90,
+  height: VIDEO.height * SCALE * ROWS + 40 * (ROWS + 1) + 90,
   /** Frozen frames need a composition at least this long (a 1-frame Still clamps them to 0). */
   frames: 300,
 };
@@ -85,6 +89,50 @@ const SAMPLES: { scene: Scene; frame: number; caption: string }[] = [
       },
     },
   },
+  {
+    frame: 70,
+    caption: "Cards with a photo or an icon",
+    scene: {
+      type: "diagram",
+      section: "context",
+      text: "",
+      visual: {
+        layout: "grid",
+        boxes: [
+          { label: "First card", sub: "With a photo", photo: "sample.jpg" },
+          { label: "Second card", sub: "With an icon", icon: "camera" },
+          { label: "Third card", sub: "Centered", photo: "sample.jpg" },
+        ],
+      },
+    },
+  },
+  {
+    frame: 130,
+    caption: "A route from stop to stop",
+    scene: {
+      type: "route",
+      section: "context",
+      text: "",
+      visual: {
+        vehicle: "plane",
+        stops: [
+          { label: "Start here", sub: "Icon pin", icon: "map-pin" },
+          { label: "Then here", sub: "Photo pin", photo: "sample.jpg" },
+          { label: "End here", sub: "Last stop", icon: "mountain" },
+        ],
+      },
+    },
+  },
+  {
+    frame: 140,
+    caption: "Photos dropping in",
+    scene: {
+      type: "gallery",
+      section: "events",
+      text: "",
+      visual: { items: [{ photo: "a.jpg", caption: "First" }, { photo: "b.jpg", caption: "Second" }, { photo: "c.jpg", caption: "Third" }] },
+    },
+  },
 ];
 
 /**
@@ -120,11 +168,14 @@ export const StyleSheet: React.FC<StyleSheetProps> = ({ style }) => {
             <div style={{ position: "relative", width: VIDEO.width, height: VIDEO.height, transform: `scale(${SCALE})`, transformOrigin: "0 0" }}>
               <Freeze frame={s.frame}>
                 <Background spec={preset.background} />
+                <Decor />
                 <SectionTag section={s.scene.section} />
                 {s.scene.type === "hook" ? <Hook scene={s.scene} /> : null}
                 {s.scene.type === "signature" ? <Signature scene={s.scene} durationInFrames={150} /> : null}
                 {s.scene.type === "diagram" ? <Diagram scene={s.scene} continued={false} prevActive={null} prevError={null} /> : null}
                 {s.scene.type === "lesson" ? <Lesson scene={s.scene} durationInFrames={160} /> : null}
+                {s.scene.type === "route" ? <Route scene={s.scene} durationInFrames={150} /> : null}
+                {s.scene.type === "gallery" ? <Gallery scene={s.scene} durationInFrames={150} prevActive={null} /> : null}
                 <Subtitles words={captionWords(s.caption, s.frame)} />
               </Freeze>
             </div>

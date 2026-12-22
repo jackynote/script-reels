@@ -30,4 +30,5 @@ export const travel: StylePreset = {
     lesson: "TIPS",
   },
   signatureIcon: "compass",
+  decor: ["plane", "compass", "sailboat", "camera", "map-pin", "sun"],
 };

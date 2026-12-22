@@ -10,8 +10,8 @@ public/episodes/*/tts-response.json
 *.mp3
 *.mp4
 
-# Allow demo video
-!public/demo/02-en-fewer-vs-less.mp4
+# Allow the README demo videos
+!public/demo/*.mp4
 
 # IDE settings
 .idea/
@@ -24,3 +24,6 @@ public/.music-cache/
 
 # Per-episode b-roll: large clips with their own licenses, don't commit.
 public/episodes/*/broll/
+
+# Per-episode photos: downloaded by npm run photos from the URLs in script.json, don't commit.
+public/episodes/*/photos/

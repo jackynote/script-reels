@@ -2,7 +2,9 @@ import { useMemo } from "react";
 import { AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { AlarmVignette, Background } from "./components/Background";
 import { BackgroundMusic } from "./components/BackgroundMusic";
+import { Decor } from "./components/Decor";
 import { DraftBanner } from "./components/DraftBanner";
+import { EpisodeProvider, MissingPhotosProvider, PhotoCredit } from "./components/Media";
 import { SectionTag } from "./components/SectionTag";
 import { StyleProvider } from "./components/StyleContext";
 import { Subtitles } from "./components/Subtitles";
@@ -10,6 +12,10 @@ import { estimateWords, resolveTiming } from "./lib/captions";
 import { Diagram } from "./scenes/Diagram";
 import { Hook } from "./scenes/Hook";
 import { Lesson } from "./scenes/Lesson";
+import { Gallery } from "./scenes/Gallery";
+import { Photo } from "./scenes/Photo";
+import { Route } from "./scenes/Route";
+import { creditLine, scenePhotos } from "./lib/photos";
 import { Signature } from "./scenes/Signature";
 import { resolveStyle } from "./styles";
 import type { BackgroundSpec, CaptionsFile, EpisodeScript, Scene } from "./types";
@@ -31,12 +37,14 @@ export interface EpisodeProps extends Record<string, unknown> {
   musicVolume?: number;
   /** Filled in by calculateMetadata: the music file actually used, null = no music. */
   musicSrc?: string | null;
+  /** Filled in by calculateMetadata in Studio: photos (paths under public/) not downloaded yet, drawn as placeholders. */
+  missingPhotos?: string[];
 }
 
 const sameDiagram = (a: Scene | undefined, b: Scene) =>
   a?.type === "diagram" && b.type === "diagram" && JSON.stringify(a.visual.boxes) === JSON.stringify(b.visual.boxes);
 
-export const Episode: React.FC<EpisodeProps> = ({ episode, script, captions, hasVoice, videoDurations, musicSrc, musicVolume }) => {
+export const Episode: React.FC<EpisodeProps> = ({ episode, script, captions, hasVoice, videoDurations, musicSrc, musicVolume, missingPhotos }) => {
   const { fps, durationInFrames } = useVideoConfig();
   const timing = useMemo(() => (script ? resolveTiming(script, captions ?? null) : null), [script, captions]);
   const words = useMemo(
@@ -45,6 +53,7 @@ export const Episode: React.FC<EpisodeProps> = ({ episode, script, captions, has
   );
 
   const style = resolveStyle(script?.style);
+  const missing = useMemo(() => new Set(missingPhotos ?? []), [missingPhotos]);
 
   if (!script || !timing) {
     return (
@@ -67,18 +76,22 @@ export const Episode: React.FC<EpisodeProps> = ({ episode, script, captions, has
 
   return (
     <StyleProvider value={style}>
+    <EpisodeProvider value={episode}>
+    <MissingPhotosProvider value={missing}>
     <AbsoluteFill>
       {bgRuns.map((r, i) => (
-        <Sequence key={`bg${i}`} from={r.from} durationInFrames={Math.max(1, r.to - r.from)} name={`Background: ${typeof r.spec === "string" ? r.spec : r.spec.video}`}>
+        <Sequence key={`bg${i}`} from={r.from} durationInFrames={Math.max(1, r.to - r.from)} name={`Background: ${typeof r.spec === "string" ? r.spec : "image" in r.spec ? r.spec.image : r.spec.video}`}>
           <Background spec={r.spec} videoDurations={videoDurations} />
         </Sequence>
       ))}
+      <Decor />
       {timing.scenes.map(({ scene, start, end }, i) => {
         const from = Math.round(start * fps);
         const dur = Math.max(1, Math.round(end * fps) - from);
         const prev = timing.scenes[i - 1]?.scene;
         const continued = sameDiagram(prev, scene);
-        const prevActive = prev?.type === "diagram" && prev.visual.timeline ? prev.visual.timeline.active : null;
+        const prevActive = (prev?.type === "diagram" || prev?.type === "gallery") && prev.visual.timeline ? prev.visual.timeline.active : null;
+        const credit = creditLine(scenePhotos(scene), script.photos);
         const prevError = prev?.type === "diagram" ? prev.visual.error ?? null : null;
         return (
           <Sequence
@@ -96,6 +109,10 @@ export const Episode: React.FC<EpisodeProps> = ({ episode, script, captions, has
               ) : null}
               {scene.type === "lesson" ? <Lesson scene={scene} durationInFrames={dur} /> : null}
               {scene.type === "signature" ? <Signature scene={scene} durationInFrames={dur} /> : null}
+              {scene.type === "photo" ? <Photo scene={scene} /> : null}
+              {scene.type === "gallery" ? <Gallery scene={scene} durationInFrames={dur} prevActive={prevActive} /> : null}
+              {scene.type === "route" ? <Route scene={scene} durationInFrames={dur} /> : null}
+              {credit ? <PhotoCredit text={credit} /> : null}
             </SceneFrame>
           </Sequence>
         );
@@ -105,6 +122,8 @@ export const Episode: React.FC<EpisodeProps> = ({ episode, script, captions, has
       {hasVoice ? <Audio src={staticFile(`episodes/${episode}/voice.mp3`)} /> : null}
       {musicSrc ? <BackgroundMusic src={musicSrc} volume={musicVolume} /> : null}
     </AbsoluteFill>
+    </MissingPhotosProvider>
+    </EpisodeProvider>
     </StyleProvider>
   );
 };

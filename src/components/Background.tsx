@@ -1,8 +1,9 @@
 import { useMemo } from "react";
-import { AbsoluteFill, interpolate, Loop, OffthreadVideo, random, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Img, interpolate, Loop, OffthreadVideo, random, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { VIDEO } from "../theme";
 import type { BackgroundSpec } from "../types";
 import { useStyle } from "./StyleContext";
+import { PhotoPlaceholder, usePhotoMissing } from "./Media";
 
 /**
  * Animated background. Code-drawn styles (no third-party clips):
@@ -13,7 +14,8 @@ import { useStyle } from "./StyleContext";
  *  - "bokeh":   soft out-of-focus lights drifting upward (lanterns, city lights), suited to travel
  *  - "waves":   layered soft waves rolling slowly (sea, horizon), suited to travel
  *  - "plain":   static dark background
- * Or your own video: { "video": "backgrounds/file-name.mp4" } (placed in public/).
+ * Or your own video: { "video": "backgrounds/file-name.mp4" } (placed in public/),
+ * or a still photo with a slow Ken Burns move: { "image": "...jpg" } (a scene's "photo" becomes this).
  * A scene's B-roll ("broll" in script.json) also goes through here as a video background.
  */
 export const Background: React.FC<{
@@ -24,7 +26,15 @@ export const Background: React.FC<{
   const { colors: COLORS } = useStyle();
   return (
     <AbsoluteFill style={{ backgroundColor: COLORS.bg }}>
-      {typeof spec === "object" ? (
+      {typeof spec === "object" && "image" in spec ? (
+        <ImageBg
+          src={spec.image}
+          dim={spec.dim ?? 0.5}
+          blur={spec.blur ?? 0}
+          zoom={spec.zoom ?? "in"}
+          focus={spec.focus ?? 0.5}
+        />
+      ) : typeof spec === "object" ? (
         <VideoBg
           src={spec.video}
           seconds={videoDurations?.[spec.video]}
@@ -85,6 +95,48 @@ const VideoBg: React.FC<{ src: string; seconds?: number; dim: number; blur: numb
   return (
     <AbsoluteFill style={{ opacity }}>
       {loopFrames < durationInFrames ? <Loop durationInFrames={loopFrames}>{video}</Loop> : video}
+      <AbsoluteFill style={{ backgroundColor: `rgba(${colors.shade}, ${dim})` }} />
+    </AbsoluteFill>
+  );
+};
+
+/** How much a photo grows (or shrinks) over its segment: 1 → 1 + KEN_BURNS. */
+const KEN_BURNS = 0.12;
+
+/**
+ * Still photo covering the frame, with a slow zoom and drift over the whole segment (outer Sequence),
+ * dimmed so text on top stays readable. `focus` picks which part of a wide photo the tall frame shows.
+ */
+const ImageBg: React.FC<{ src: string; dim: number; blur: number; zoom: "in" | "out" | "none"; focus: number }> = ({
+  src,
+  dim,
+  blur,
+  zoom,
+  focus,
+}) => {
+  const { colors } = useStyle();
+  const frame = useCurrentFrame();
+  const { durationInFrames } = useVideoConfig();
+  const p = durationInFrames > 1 ? frame / (durationInFrames - 1) : 0;
+  const scale = zoom === "in" ? 1 + KEN_BURNS * p : zoom === "out" ? 1 + KEN_BURNS * (1 - p) : 1;
+  // Drift sideways a little toward the center as it zooms, so the move feels like a camera pan.
+  const drift = zoom === "none" ? 0 : (0.5 - focus) * 40 * p;
+  const opacity = interpolate(frame, [0, VIDEO_FADE_FRAMES], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const missing = usePhotoMissing(src);
+  return (
+    <AbsoluteFill style={{ opacity, overflow: "hidden" }}>
+      {missing ? <PhotoPlaceholder iconSize={160} /> : <Img
+        src={staticFile(src)}
+        style={{
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          objectPosition: `${focus * 100}% 50%`,
+          transform: `translateX(${drift}px) scale(${scale})`,
+          transformOrigin: `${focus * 100}% 50%`,
+          filter: blur ? `blur(${blur}px)` : undefined,
+        }}
+      />}
       <AbsoluteFill style={{ backgroundColor: `rgba(${colors.shade}, ${dim})` }} />
     </AbsoluteFill>
   );

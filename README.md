@@ -11,15 +11,24 @@ The animation code stays fixed here. Each new episode only needs you to **write 
 - **A visual style per domain** (`"style"` in `script.json`): `tech` (dark terminal look, green accent) or `travel` (warm dusk palette, lantern amber, rounded shapes). Add your own with `npm run new:style`.
 - Animated backgrounds (node network, perspective grid, scrolling logs, color blobs, drifting lights, rolling waves, or your own video), one accent color per style, **red is used only for errors** (scenes with an error get a flashing red frame border). Fonts Be Vietnam Pro (text) and JetBrains Mono (numbers) are bundled in `public/fonts` (OFL license), so rendering needs no network.
 - Safe areas are left at the top, bottom and right edge for the Reels UI.
-- No third-party logos, screenshots or clips: every visual is drawn in code. Illustration icons are Lucide line icons (ISC), with no brand icons.
+- Photos with a slow Ken Burns zoom, as a scene background or a full-frame `photo` scene; `npm run photos` finds free photos on Wikimedia Commons, downloads them and credits them on screen.
+- No third-party logos, screenshots or clips: every graphic is drawn in code, and photos come from free licenses with credits. Illustration icons are Lucide line icons (ISC), with no brand icons.
 
 ## Demo
 
-A 45-second English tip video built on this template, with its own branding. The preview below runs at 2× speed without sound; click it to watch the full video.
+Two videos built on this template, each in its own domain style. The previews run at 2× speed without sound; click one to watch the full video.
 
-<p align="center">
-  <a href="public/demo/02-en-fewer-vs-less.mp4"><img src="public/demo/02-en-fewer-vs-less.gif" width="300" alt="Demo: fewer or less? A 45-second English tip video rendered with this template"></a>
-</p>
+<table align="center">
+  <tr>
+    <td align="center"><a href="public/demo/02-en-fewer-vs-less.mp4"><img src="public/demo/02-en-fewer-vs-less.gif" width="280" alt="Demo: fewer or less? A 45-second English tip video rendered with this template"></a></td>
+    <td align="center"><a href="public/demo/03-travel-hoi-an.mp4"><img src="public/demo/03-travel-hoi-an.gif" width="280" alt="Demo: 3 days in Hoi An, a one-minute travel video with photos, a route map and a photo gallery"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Language tip</b> · 45 s<br>a channel with its own branding</td>
+    <td align="center"><b>Travel</b> · 63 s · <code>travel</code> style<br>photos, route map, cards, gallery (<a href="public/episodes/03-travel-hoi-an/script.json">script</a>)</td>
+  </tr>
+</table>
+<p align="center"><sub>Travel demo photos: Wikimedia Commons (CC0 / CC BY), credited on screen and listed in its <code>script.json</code>.</sub></p>
 
 ## Setup
 
@@ -48,10 +57,10 @@ npm run new:episode -- 01-street-food-saigon  # starter script.json with TODOs
 ### 1. Create the episode folder
 
 ```bash
-npm run new:episode -- 04-my-episode [--style travel]
+npm run new:episode -- 04-my-episode [--style travel] [--recipe story|places|explainer]
 ```
 
-This creates `public/episodes/04-my-episode/script.json` with all five sections and `TODO` placeholders. You can also copy an existing episode folder (then delete its `voice.mp3`, `captions.json` and `tts-response.json`).
+This creates `public/episodes/04-my-episode/script.json` with all five sections and `TODO` placeholders. The recipe picks the layouts: `story` (boxes, arrows, timeline, one box circled; the default), `places` (photos, route map, photo cards, gallery) or `explainer` (icon cards and lists, no photos needed). See "Recipes" in [docs/CUSTOMIZE.md](docs/CUSTOMIZE.md#recipes-a-sample-episode-for-each-domain). You can also copy an existing episode folder (then delete its `voice.mp3`, `captions.json` and `tts-response.json`).
 
 The folder name (slug) is the name used in every command below.
 
@@ -111,6 +120,29 @@ Each scene has a `type`, a `section`, `text` (the narration) and `visual` (the p
 | | `note` | One emphasis line under the diagram |
 | `lesson` | `checklist` | Up to 4 lines, shown one by one. Each line is a string, or `{ "text", "icon" }` |
 | | `question` | The closing question of the video |
+
+### More layouts: cards, routes, photo galleries
+
+Mix these in so every scene doesn't look the same. Like the other scene types, each one works with any `section`.
+
+| What | How | Look |
+|---|---|---|
+| Photo in a box | `{ "label": "Beach time", "sub": "An Bang", "photo": "beach.jpg" }` | A photo thumbnail takes the icon's place in a `diagram` box |
+| Cards | `"visual": { "layout": "grid", "boxes": [ ... ] }` on a `diagram` | 2-column cards (up to 4), each with a large photo or icon on top and the label below, no arrows. `error`, `highlight`, `timeline` and `note` still work |
+| Route | `{ "type": "route", "visual": { "vehicle": "car", "stops": [ { "label", "sub", "icon" or "photo" } ] } }` | A path winds through 2–5 stops, the vehicle icon travels along it and each stop's pin pops in as it passes. For a trip, or any step-by-step journey |
+| Gallery | `{ "type": "gallery", "visual": { "items": [ { "photo": "a.jpg", "caption": "My Son" } ], "timeline": {...} } }` | 2–4 photos as tilted prints dropping in one by one over the scene, with captions |
+| Photo | `{ "type": "photo", "photo": "a.jpg", "visual": { "title", "subline", "icon" } }` | The photo full-frame with a title (see "Photos") |
+| Decor | `decor` in the style (`src/styles/<name>.ts`) | Small icons drifting faintly around the frame edges in every scene. `travel` has planes, compasses, boats; `tech` has none |
+
+```jsonc
+{ "type": "route", "section": "context", "text": "...",
+  "visual": { "vehicle": "car", "stops": [
+    { "label": "Da Nang", "sub": "Fly in here", "icon": "plane" },
+    { "label": "Hoi An", "sub": "UNESCO old town", "photo": "riverside.jpg" },
+    { "label": "An Bang", "sub": "Nearby beach", "photo": "an-bang-beach.jpg" } ] } }
+```
+
+The Hoi An sample episode uses all of them. To see every scene type in your style at once, open the **StyleSheet** composition in Studio.
 
 ### Illustration icons
 
@@ -185,6 +217,47 @@ Set `background` at the top of the file (for the whole episode) or inside a scen
 | `{ "video": "backgrounds/file-name.mp4", "dim": 0.55, "blur": 3 }` | Your own video, looped, muted, darkened (`dim` 0–1) and blurred (`blur` px) |
 
 Put background videos in `public/backgrounds/`. Only use video you shot or made yourself, or that has a clear license. Don't use third-party clips, logos or screenshots.
+
+### Photos
+
+A scene can show a still photo as its background, with a slow Ken Burns zoom. A `photo` scene shows the photo full-frame with a title: the picture is the content. Good for travel, food, places, products.
+
+```jsonc
+{ "type": "diagram", "text": "...", "photo": "old-town.jpg", "visual": { "boxes": ["..."] } },
+{ "type": "photo", "section": "rootcause", "text": "...", "photo": "lantern-boats.jpg",
+  "visual": { "title": "Lantern boat", "subline": "Book it for sunset", "icon": "sailboat" } }
+```
+
+| Field | Meaning |
+|---|---|
+| `src` | File name in `public/episodes/<episode>/photos/` (`.jpg`, `.jpeg`, `.png`, `.webp`) |
+| `dim` | Darkening overlay 0–1. Default 0.5 behind text, 0.15 in a `photo` scene |
+| `blur` | Blur (px), default 0 |
+| `zoom` | `"in"` (default), `"out"` or `"none"` |
+| `focus` | Which part of a wide photo the tall frame shows: 0 = left edge, 0.5 = center (default), 1 = right edge |
+
+Short form `"photo": "file.jpg"`, or an object: `"photo": { "src": "file.jpg", "focus": 0.3, "zoom": "out" }`.
+
+**Finding free photos and crediting them.** Each episode lists its photos at the top of `script.json`, with where to download them and how to credit them:
+
+```jsonc
+"photos": {
+  "old-town.jpg": { "url": "https://upload.wikimedia.org/...", "author": "xiquinhosilva", "license": "CC BY 2.0",
+                    "source": "https://commons.wikimedia.org/wiki/File:..." }
+}
+```
+
+```bash
+npm run photos -- <slug> --add "File:Name on Commons.jpg" --as old-town.jpg   # fills in url, author, license
+npm run photos -- <slug>                                                      # downloads missing photos, prints credits
+```
+
+- **Wikimedia Commons** (commons.wikimedia.org) is the easiest source: millions of photos of places, food and culture, and `--add` reads the license for you. It accepts CC0, public domain, CC BY and CC BY-SA. Browse a place's category (for example "Category:Quality images of Hoi An") to find good shots.
+- **Unsplash, Pexels, Pixabay**: free to use, credit not required. Download the photo yourself, put it in the `photos/` folder, and still add an entry (`"license": "Unsplash License"`, the photo page as `source`) so the next person knows where it came from.
+- CC BY and CC BY-SA require credit. The template shows a small `Photo: author · license` line on screen for every photo listed in `photos`, and `npm run photos` prints the credits to paste into the video description. Prefer CC0 and CC BY: CC BY-SA asks that adaptations be shared under the same license.
+- Don't use photos from Google Images, Instagram or travel sites unless the license says you may.
+- The `photos/` folder is gitignored: photos never go into the repo, only their URLs and credits. After cloning, run `npm run photos -- <slug>` once. `npm run check` warns about photos not downloaded yet or listed without credits.
+- Use photos at least 1920 px on the long side; `--add` fetches a 3840 px version when the original is that big.
 
 ### B-roll
 
@@ -320,6 +393,10 @@ src/
   scenes/Diagram.tsx    boxes + arrows + flowing data, failing box, highlight circle
   scenes/Timeline.tsx   timeline bar at the top
   scenes/Lesson.tsx     checklist + question
+  scenes/Photo.tsx      full-frame photo with a title
+  scenes/Gallery.tsx    photos as prints dropping in
+  scenes/Route.tsx      winding path from stop to stop with a travelling icon
+  lib/photos.ts         scene photos → Ken Burns image backgrounds, credit lines
   components/           animated backgrounds, section tags, subtitles, "draft" banner, background music, icons
 scripts/
   tts.ts                calls ElevenLabs, saves voice.mp3 + captions.json
@@ -343,13 +420,14 @@ Defined in `src/theme.ts` (`SAFE`): top 220 px, bottom 420 px, left 72 px, right
 ## Sample episodes
 
 - `public/episodes/01-knight-capital` and `public/episodes/02-bangladesh-bank` are incident episodes, with their sources listed in `script.json`. Check the figures against those sources before publishing anything based on them.
-- `public/episodes/03-travel-hoi-an` is a demo outside the incident format: a 3-day travel itinerary for Hoi An (about 60 seconds). It uses `"style": "travel"` and turns off the channel signature (`"signature": false`).
+- `public/episodes/03-travel-hoi-an` is a demo outside the incident format: a 3-day travel itinerary for Hoi An (about 60 seconds). It uses `"style": "travel"`, ten CC0 / CC BY photos from Wikimedia Commons, and every layout: route, cards, photo thumbnails, gallery, full-frame photo (run `npm run photos -- 03-travel-hoi-an` once to download them), and turns off the channel signature (`"signature": false`).
 - The sample episodes ship without a voiceover. Run `npm run tts -- <slug>` to generate `voice.mp3` and `captions.json`, then `npm run render -- <slug>`.
 
 ## Other commands
 
 ```bash
-npm run new:episode -- <slug> [--style <name>]   # starter script.json
+npm run new:episode -- <slug> [--style <name>] [--recipe <kind>]   # starter script.json
+npm run photos -- <slug> [--add "File:..." --as name.jpg]   # download photos / add one from Wikimedia Commons
 npm run new:style -- <name> [--from travel] [--accent "#RRGGBB"] [--labels "A,B,C,D,E"] [--default]
 npm run style:sheet -- <name>   # out/style-<name>.png: every scene type in that style
 npm test          # tests for the alignment → subtitles conversion, icon set, style readability

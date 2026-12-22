@@ -10,6 +10,7 @@
     "render": "node scripts/render.mjs",
     "brand": "node scripts/brand.mjs",
     "tts": "tsx scripts/tts.ts",
+    "photos": "tsx scripts/photos.ts",
     "captions": "tsx scripts/alignment-to-captions.ts",
     "check": "tsx scripts/check-episode.ts",
     "new:episode": "tsx scripts/new-episode.ts",

@@ -41,4 +41,6 @@ export interface StylePreset {
   sectionLabels: Record<SectionName, string>;
   /** Large icon on the signature scene when `terminal` is false. */
   signatureIcon: string;
+  /** Small icons drifting faintly in the background of every scene, for a livelier feel. Empty = none. */
+  decor?: string[];
 }

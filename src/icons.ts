@@ -7,6 +7,16 @@
  */
 import type { LucideIcon } from "lucide-react";
 import {
+  Bus,
+  Footprints,
+  Image as ImageIcon,
+  Map as MapIcon,
+  Navigation,
+  Route,
+  Ship,
+  Shirt,
+  Soup,
+  TrainFront,
   Bike,
   Camera,
   Coffee,
@@ -281,6 +291,16 @@ export const ICONS = {
   utensils: Utensils,
   coffee: Coffee,
   lamp: Lamp,
+  navigation: Navigation,
+  footprints: Footprints,
+  map: MapIcon,
+  route: Route,
+  ship: Ship,
+  bus: Bus,
+  "train-front": TrainFront,
+  shirt: Shirt,
+  soup: Soup,
+  image: ImageIcon,
 } as const satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;
