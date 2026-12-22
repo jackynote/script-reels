@@ -18,7 +18,7 @@ import type { EpisodeScript, PhotoCredit } from "../src/types.ts";
 import { episodeDir } from "./lib.ts";
 
 /** Wikimedia asks automated clients to identify themselves; no personal details here. */
-const UA = "reels-template-photos/1.0 (open-source video template; npm run photos)";
+const UA = "script-reels-photos/1.0 (open-source video template; npm run photos)";
 /** Wide enough for a 1920 px tall frame cropped from a landscape photo. A standard Wikimedia thumbnail step. */
 const WIDTH = 3840;
 const REUSABLE = /^(CC0|Public domain|PD|CC BY(-SA)? \d(\.\d)?)/i;

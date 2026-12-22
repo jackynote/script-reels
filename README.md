@@ -1,8 +1,8 @@
-# reels-template
+# script-reels
 
 English | [Tiếng Việt](README.vi.md)
 
-A Remotion template for a Facebook Reels series about system outages and bank attacks.
+Turn a script and a voiceover into narrated vertical videos on any topic, built with Remotion. It suits Facebook Reels, TikTok and YouTube Shorts.
 The animation code stays fixed here. Each new episode only needs you to **write `script.json`**, **generate the voiceover**, then **render**.
 
 - Vertical 1080 × 1920 frame, 30 fps, duration calculated automatically from the voiceover.

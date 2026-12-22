@@ -1,8 +1,8 @@
-# reels-template
+# script-reels
 
 [English](README.md) | Tiếng Việt
 
-Template Remotion cho series Facebook Reels về các vụ sập hệ thống và tấn công ngân hàng.
+Biến kịch bản và giọng đọc thành video dọc có lời dẫn, dùng cho mọi chủ đề, dựng bằng Remotion. Hợp với Facebook Reels, TikTok và YouTube Shorts.
 Code animation nằm cố định ở đây. Mỗi tập mới chỉ cần **viết `script.json`**, **tạo giọng đọc** rồi **render**.
 
 - Khung dọc 1080 × 1920, 30 fps, thời lượng tự tính theo giọng đọc.

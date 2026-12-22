@@ -1,9 +1,9 @@
 {
-  "name": "reels-template",
+  "name": "script-reels",
   "version": "1.0.0",
   "private": true,
   "license": "MIT",
-  "description": "Remotion template for a Reels series about system outages and bank attacks",
+  "description": "Turn a script.json and a voiceover into narrated vertical videos, with a visual style per topic",
   "type": "module",
   "scripts": {
     "dev": "remotion studio",
