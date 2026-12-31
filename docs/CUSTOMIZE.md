@@ -121,7 +121,7 @@ npm run new:episode -- 01-street-food-saigon --recipe places      # channel defa
 npm run new:episode -- 02-save-20-percent --recipe explainer --style finance
 ```
 
-This writes `public/episodes/<slug>/script.json` with every section in place and `TODO` placeholders. `--recipe` picks which layouts the starter uses (see [Recipes](#recipes-a-sample-episode-for-each-domain) below): `story` (the default), `places` or `explainer`. Then:
+This writes `public/episodes/<slug>/script.json` with every section in place and `TODO` placeholders. `--recipe` picks which layouts the starter uses (see [Recipes](#recipes-a-sample-episode-for-each-domain) below): `story` (the default), `places`, `explainer` or `stick`. Then:
 
 1. Replace the TODOs: narration in `text`, box labels, icons, the hook number. Box `highlight` must match a box label exactly.
 2. `npm run check -- <slug>`: flags leftover TODOs, unknown styles, icons and backgrounds, long sentences and labels. Costs nothing.
@@ -138,18 +138,18 @@ This writes `public/episodes/<slug>/script.json` with every section in place and
 
 A video looks monotonous when every scene is the same stack of boxes. The template has over a dozen layouts; a recipe is a tested mix of them for one kind of subject. Start a sample episode for a new domain from the closest recipe, then swap scenes as you like: any scene type works in any section.
 
-### The three recipes
+### The four recipes
 
-| Section | `story` | `places` | `explainer` |
-|---|---|---|---|
-| `hook` | Counting number | Counting number over a hero photo | Counting number |
-| `context` | Boxes with arrows | `route`: a vehicle travels past 2–5 stops | List of points with icons |
-| `events` | Boxes + timeline, step 1 | `grid` photo cards + timeline | `grid` icon cards (up to 4) + timeline |
-| `events` | Same boxes, step 2 | `gallery`: 2–4 tilted prints | Boxes with arrows, step 2 |
-| `rootcause` | One box circled (or turned red) | Full-frame `photo` with a title | Two cards, one circled |
-| `lesson` | Checklist + question | Checklist + question | Checklist + question |
-| Needs photos | No | Yes, about 10 | No |
-| Fits | Incidents, case studies, history, true stories | Travel, food, venues, events, real estate | Money, language, fitness, health, how-to, product comparisons |
+| Section | `story` | `places` | `explainer` | `stick` |
+|---|---|---|---|---|
+| `hook` | Counting number | Counting number over a hero photo | Counting number | Counting number |
+| `context` | Boxes with arrows | `route`: a vehicle travels past 2–5 stops | List of points with icons | `stick`: a figure at work |
+| `events` | Boxes + timeline, step 1 | `grid` photo cards + timeline | `grid` icon cards (up to 4) + timeline | `stick`: something goes wrong |
+| `events` | Same boxes, step 2 | `gallery`: 2–4 tilted prints | Boxes with arrows, step 2 | `stick`: how it ends (after `rootcause`) |
+| `rootcause` | One box circled (or turned red) | Full-frame `photo` with a title | Two cards, one circled | One box circled |
+| `lesson` | Checklist + question | Checklist + question | Checklist + question | Checklist + question |
+| Needs photos | No | Yes, about 10 | No | No |
+| Fits | Incidents, case studies, history, true stories | Travel, food, venues, events, real estate | Money, language, fitness, health, how-to, product comparisons | Short stories about people: mistakes, scams, everyday situations |
 
 ### Blueprints by domain
 

@@ -1,6 +1,6 @@
 /**
  * Create a new episode folder with a starter script.json:
- *   npm run new:episode -- <slug> [--style <name>] [--recipe story|places|explainer]
+ *   npm run new:episode -- <slug> [--style <name>] [--recipe story|places|explainer|stick]
  *
  * The starter follows the 5-part structure (hook, context, events, rootcause, lesson) with placeholder
  * text marked TODO; npm run check warns until every TODO is replaced. The recipe picks the scene layouts
@@ -8,6 +8,7 @@
  *   story      boxes with arrows, a timeline, one box circled: incidents, case studies, history
  *   places     photos, a route map, photo cards, a gallery: travel, food, venues, events
  *   explainer  icon cards and lists, no photos needed: money, language, fitness, how-to
+ *   stick      stick figures act out a short story, no photos needed: true stories, mistakes, everyday situations
  * Without --style, the episode uses the channel default (SERIES.defaultStyle in src/series.ts).
  */
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
@@ -24,12 +25,12 @@ const flag = (name: string) => {
   return i > 0 ? args[i + 1] : undefined;
 };
 const style = flag("--style");
-const RECIPES = ["story", "places", "explainer"] as const;
+const RECIPES = ["story", "places", "explainer", "stick"] as const;
 type Recipe = (typeof RECIPES)[number];
 const recipe = (flag("--recipe") ?? "story") as Recipe;
 
 if (!slug || slug.startsWith("--")) {
-  console.error("Usage: npm run new:episode -- <slug> [--style <name>] [--recipe story|places|explainer]");
+  console.error("Usage: npm run new:episode -- <slug> [--style <name>] [--recipe story|places|explainer|stick]");
   process.exit(1);
 }
 if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) {
@@ -196,7 +197,62 @@ const explainer = (): Scene[] => {
   ];
 };
 
-const RECIPE_SCENES: Record<Recipe, () => Scene[]> = { story, places, explainer };
+/** Stick figures act it out: someone at work, something goes wrong, the reason in boxes, then how it ends. */
+const stick = (): Scene[] => [
+  hook("TODO subline"),
+  {
+    type: "stick",
+    section: "context",
+    text: "TODO: who is it, and what do they want to get done?",
+    visual: {
+      actors: [{ look: "person", x: 330, steps: [{ at: 0, pose: "type", face: "focused" }] }],
+      props: [
+        { kind: "desk", x: 535, size: 440 },
+        { kind: "clock", x: 760, y: 520, size: 230, lines: ["9:00"] },
+      ],
+    },
+  },
+  {
+    type: "stick",
+    section: "events",
+    text: "TODO: what goes wrong, in two short sentences.",
+    visual: {
+      actors: [
+        {
+          look: "person",
+          x: 330,
+          steps: [
+            { at: 0, pose: "type", face: "confident" },
+            { at: 1.2, pose: "startle", face: "shocked", effect: "burst" },
+            { at: 2.2, pose: "panic", face: "worried", effect: "sweat" },
+          ],
+        },
+      ],
+      props: [{ kind: "desk", x: 535, size: 440, steps: [{ at: 1.2, state: "error" }] }],
+    },
+  },
+  {
+    type: "diagram",
+    section: "rootcause",
+    text: "TODO: why it happened, in one sentence.",
+    visual: { boxes: ["TODO box one", "TODO box two", "TODO box three"], highlight: "TODO box two", flow: false },
+  },
+  {
+    type: "stick",
+    section: "events",
+    text: "TODO: how it ends, or what to do instead.",
+    visual: {
+      actors: [
+        { look: "person", x: 300, steps: [{ at: 0, pose: "listen", face: "curious" }, { at: 1.8, pose: "cheer", face: "happy" }] },
+        { look: "colleague", x: 700, steps: [{ at: 0, pose: "point", face: "focused", facing: -1 }, { at: 1.8, pose: "thumbs-up", face: "happy" }] },
+      ],
+      props: [{ kind: "bubble", x: 640, y: 560, size: 470, lines: ["TODO words"], steps: [{ at: 0.4, state: "shown" }] }],
+    },
+  },
+  lesson,
+];
+
+const RECIPE_SCENES: Record<Recipe, () => Scene[]> = { story, places, explainer, stick };
 const script: EpisodeScript = {
   id: slug,
   title: "TODO episode title",
@@ -208,15 +264,19 @@ const script: EpisodeScript = {
 
 mkdirSync(dir, { recursive: true });
 writeFileSync(join(dir, "script.json"), JSON.stringify(script, null, 2) + "\n");
-const photoStep =
+const recipeStep =
   recipe === "places"
     ? `
      Photos: add each with npm run photos -- ${slug} --add "File:<name on Wikimedia Commons>" --as <file>.jpg,
      then put that file name in place of the TODO-*.jpg. Studio shows placeholders until then.`
-    : "";
+    : recipe === "stick"
+      ? `
+     Stick figures: every pose, face and prop is drawn in docs/sticks.svg. Once the narration is written, change "at" from
+     seconds to a phrase in "text" ("at": "the screen"), so the action follows the voiceover.`
+      : "";
 console.log(`Created public/episodes/${slug}/script.json (recipe: ${recipe}, style: ${style ?? `channel default "${SERIES.defaultStyle}"`}).
 Next:
-  1. Replace every TODO (narration in "text", labels, icons: see docs/icons.svg).${photoStep}
+  1. Replace every TODO (narration in "text", labels, icons: see docs/icons.svg).${recipeStep}
   2. npm run check -- ${slug}
   3. npm run tts -- ${slug}
   4. npm run render -- ${slug}

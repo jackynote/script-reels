@@ -121,7 +121,7 @@ npm run new:episode -- 01-street-food-saigon --recipe places      # phong cách 
 npm run new:episode -- 02-save-20-percent --recipe explainer --style finance
 ```
 
-Lệnh này ghi `public/episodes/<slug>/script.json` với đủ các phần và chỗ trống ghi `TODO`. `--recipe` chọn bộ bố cục cho khung tập (xem [Recipe](#recipe-tập-mẫu-cho-từng-lĩnh-vực) bên dưới): `story` (mặc định), `places` hoặc `explainer`. Sau đó:
+Lệnh này ghi `public/episodes/<slug>/script.json` với đủ các phần và chỗ trống ghi `TODO`. `--recipe` chọn bộ bố cục cho khung tập (xem [Recipe](#recipe-tập-mẫu-cho-từng-lĩnh-vực) bên dưới): `story` (mặc định), `places`, `explainer` hoặc `stick`. Sau đó:
 
 1. Thay các TODO: lời thoại trong `text`, nhãn hộp, icon, con số hook. `highlight` phải trùng đúng nhãn một hộp.
 2. `npm run check -- <slug>`: báo TODO còn sót, tên phong cách, icon, nền không tồn tại, câu và nhãn quá dài. Không tốn gì.
@@ -138,18 +138,18 @@ Lệnh này ghi `public/episodes/<slug>/script.json` với đủ các phần và
 
 Video trông một màu khi cảnh nào cũng là một chồng hộp giống nhau. Template có hơn chục bố cục; mỗi recipe là một cách phối chúng đã thử cho một kiểu chủ đề. Khi làm tập mẫu cho lĩnh vực mới, bắt đầu từ recipe gần nhất rồi đổi cảnh tuỳ ý: loại cảnh nào cũng dùng được ở phần nào.
 
-### Ba recipe
+### Bốn recipe
 
-| Phần | `story` | `places` | `explainer` |
-|---|---|---|---|
-| `hook` | Con số đếm chạy | Con số đếm chạy trên ảnh lớn | Con số đếm chạy |
-| `context` | Hộp nối mũi tên | `route`: phương tiện chạy qua 2–5 điểm | Danh sách ý kèm icon |
-| `events` | Hộp + timeline, bước 1 | Thẻ ảnh `grid` + timeline | Thẻ icon `grid` (tối đa 4) + timeline |
-| `events` | Cùng các hộp, bước 2 | `gallery`: 2–4 ảnh in nghiêng | Hộp nối mũi tên, bước 2 |
-| `rootcause` | Khoanh một hộp (hoặc chuyển đỏ) | Ảnh toàn khung `photo` có tiêu đề | Hai thẻ, khoanh một thẻ |
-| `lesson` | Checklist + câu hỏi | Checklist + câu hỏi | Checklist + câu hỏi |
-| Cần ảnh | Không | Có, khoảng 10 ảnh | Không |
-| Hợp với | Sự cố, case study, lịch sử, chuyện có thật | Du lịch, ẩm thực, địa điểm, sự kiện, bất động sản | Tài chính, ngôn ngữ, thể hình, sức khoẻ, hướng dẫn, so sánh sản phẩm |
+| Phần | `story` | `places` | `explainer` | `stick` |
+|---|---|---|---|---|
+| `hook` | Con số đếm chạy | Con số đếm chạy trên ảnh lớn | Con số đếm chạy | Con số đếm chạy |
+| `context` | Hộp nối mũi tên | `route`: phương tiện chạy qua 2–5 điểm | Danh sách ý kèm icon | `stick`: nhân vật đang làm việc |
+| `events` | Hộp + timeline, bước 1 | Thẻ ảnh `grid` + timeline | Thẻ icon `grid` (tối đa 4) + timeline | `stick`: có chuyện xảy ra |
+| `events` | Cùng các hộp, bước 2 | `gallery`: 2–4 ảnh in nghiêng | Hộp nối mũi tên, bước 2 | `stick`: kết thúc ra sao (sau `rootcause`) |
+| `rootcause` | Khoanh một hộp (hoặc chuyển đỏ) | Ảnh toàn khung `photo` có tiêu đề | Hai thẻ, khoanh một thẻ | Khoanh một hộp |
+| `lesson` | Checklist + câu hỏi | Checklist + câu hỏi | Checklist + câu hỏi | Checklist + câu hỏi |
+| Cần ảnh | Không | Có, khoảng 10 ảnh | Không | Không |
+| Hợp với | Sự cố, case study, lịch sử, chuyện có thật | Du lịch, ẩm thực, địa điểm, sự kiện, bất động sản | Tài chính, ngôn ngữ, thể hình, sức khoẻ, hướng dẫn, so sánh sản phẩm | Chuyện ngắn về con người: sai lầm, lừa đảo, tình huống thường ngày |
 
 ### Khung gợi ý theo lĩnh vực
 

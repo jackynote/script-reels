@@ -14,6 +14,7 @@ The animation code stays fixed here. Each new episode only needs you to **write 
 - **A visual style per domain** (`"style"` in `script.json`): `tech` (dark terminal look, green accent) or `travel` (warm dusk palette, lantern amber, rounded shapes). Add your own with `npm run new:style`.
 - Animated backgrounds (node network, perspective grid, scrolling logs, color blobs, drifting lights, rolling waves, or your own video), one accent color per style, **red is used only for errors** (scenes with an error get a flashing red frame border). Fonts Be Vietnam Pro (text) and JetBrains Mono (numbers) are bundled in `public/fonts` (OFL license), so rendering needs no network.
 - Safe areas are left at the top, bottom and right edge for the Reels UI.
+- Stick figures that act out the story in time with the narration (`stick` scenes): 28 poses, 12 faces, 17 props, all drawn in code.
 - Photos with a slow Ken Burns zoom, as a scene background or a full-frame `photo` scene; `npm run photos` finds free photos on Wikimedia Commons, downloads them and credits them on screen.
 - No third-party logos, screenshots or clips: every graphic is drawn in code, and photos come from free licenses with credits. Illustration icons are Lucide line icons (ISC), with no brand icons.
 
@@ -69,10 +70,10 @@ npm run new:episode -- 01-street-food-saigon  # starter script.json with TODOs
 ### 1. Create the episode folder
 
 ```bash
-npm run new:episode -- 04-my-episode [--style travel] [--recipe story|places|explainer]
+npm run new:episode -- 04-my-episode [--style travel] [--recipe story|places|explainer|stick]
 ```
 
-This creates `public/episodes/04-my-episode/script.json` with all five sections and `TODO` placeholders. The recipe picks the layouts: `story` (boxes, arrows, timeline, one box circled; the default), `places` (photos, route map, photo cards, gallery) or `explainer` (icon cards and lists, no photos needed). See "Recipes" in [docs/CUSTOMIZE.md](docs/CUSTOMIZE.md#recipes-a-sample-episode-for-each-domain). You can also copy an existing episode folder (then delete its `voice.mp3`, `captions.json` and `tts-response.json`).
+This creates `public/episodes/04-my-episode/script.json` with all five sections and `TODO` placeholders. The recipe picks the layouts: `story` (boxes, arrows, timeline, one box circled; the default), `places` (photos, route map, photo cards, gallery), `explainer` (icon cards and lists, no photos needed) or `stick` (stick figures act out a short story, no photos needed). See "Recipes" in [docs/CUSTOMIZE.md](docs/CUSTOMIZE.md#recipes-a-sample-episode-for-each-domain). You can also copy an existing episode folder (then delete its `voice.mp3`, `captions.json` and `tts-response.json`).
 
 The folder name (slug) is the name used in every command below.
 
@@ -170,6 +171,73 @@ For lessons and tips (languages, how-to, quick facts). The `language` style has 
 | Wrong vs right | `{ "type": "compare", "visual": { "wrong": "less people", "right": "fewer people", "why": "..." } }` | The wrong version is struck through, the right one slides in below |
 | Recap | `{ "type": "recap", ... }` | Same as `lesson` (checklist + question) |
 | Keywords | `"keywords": ["fewer"]` on any scene | Those words are underlined in the subtitles while the scene plays |
+
+### Stick figures
+
+A `stick` scene has stick figures act the story out. Pick it per scene and mix it with the other layouts, or tell a whole episode with it. Characters, poses, faces and props are already drawn and take the colors of the episode's style, so you only write `script.json`.
+
+<p align="center"><img src="public/demo/04-stick-backup.gif" width="280" alt="Preview: stick figures act out a laptop crash, a colleague asking about the backup, and a robot saving a copy"></p>
+
+| Use it when | Use something else when |
+|---|---|
+| Someone does something: types, gets a scam text, panics, runs over, pulls a door | You explain a structure or a data flow: `diagram` or `route` is clearer |
+| Software lets a mistake through: let the `robot` play the tool, so no person gets the blame | The number is the shock: `hook` with a `counter` |
+| The audience doesn't know the subject and should get it at a glance | You close the episode: `lesson` or `recap` |
+
+- One action per scene, 2 or 3 figures at most, and a new pose about every second so the picture never sits still.
+- The less text in the picture the better: let poses and faces tell it.
+- Details made up for the picture (how many people, the time on the clock) belong in `estimates`.
+
+**Every name below is drawn in [`docs/sticks.svg`](docs/sticks.svg).** A misspelled name is flagged by `npm run check`, with the valid ones.
+
+| Field | Values |
+|---|---|
+| `look` | `engineer` (headset), `colleague` (glasses, bun), `person`, `villain` (masked, red), `robot` (software, tools) |
+| `pose` | Still: `stand`, `guard`, `inspect`, `listen`, `doze`, `check-watch`, `catch-breath` · Busy: `type`, `press-enter`, `tap-phone`, `shake-phone`, `hold-up`, `thumbs-up`, `point`, `show-card`, `reach`, `pull` · Moving (with `x`): `run`, `sneak`, `carry`, `skid` · Feelings: `startle`, `panic`, `duck`, `fall`, `shrug`, `relief`, `cheer` |
+| `face` | `neutral`, `focused`, `happy`, `confident`, `shocked`, `worried`, `annoyed`, `straining`, `curious`, `asleep`, `sly`, `dazed` |
+| `hold` | `laptop` (no signal), `phone`, `toolbox`, `card`, `cup`, `sack`, `tape`. `null` = put it down |
+| `effect` | `sweat`, `exclaim`, `question`, `stars`, `burst` |
+| Others | `facing` 1 = right, -1 = left · `move` = seconds to walk to `x` · `grab` = point the hands hold on to · `glitch` = the robot malfunctions · `hide` = fade out · `size` defaults to 440 |
+
+| Prop `kind` | `state` (the first is the default) | Usual `size` |
+|---|---|---|
+| `network` connected data centers | `running`, `cut` | 800 (width) |
+| `desk` standing desk with a laptop; `flip: true` for someone on its right | `running`, `error` | 440, same as the figure |
+| `gate` checkpoint | `closed`, `open` | 330 |
+| `token` a command on the move | `hidden`, `shown`, `error` | 112 |
+| `bug` a bug; `on` = ride on figure n's head (from 0) | `shown`, `hidden` | 74 |
+| `link` a remote connection that is cut | `cut` | 440 |
+| `datacenter` building; `locks` = locks opened so far | `locked`, `open`, `dark` | 800, or 300 in the distance |
+| `clock` wall clock (`lines`: `["8:05"]`) | `still`, `running`, `midnight` | 210 |
+| `toolbox` toolbox on the floor | `hidden`, `shown` | 440, same as the figure |
+| `phone` large phone | `video`, `alert`, `infected`, `lock-screen` | 620 |
+| `board` up to 4 lines (`lines`) | `shown`, `hidden`, `pick-1` to `pick-4`, `error-1` to `error-4` | 460 |
+| `bubble` speech bubble (`lines`) | `hidden`, `shown`, `error` | 380 |
+| `calendar` page that flips (`lines`) | `before`, `after` | 330 |
+| `siren` alarm light | `off`, `on` | 120 |
+| `item` something small, `icon`: `key`, `photo`, `note`, `coin`, `message` | `shown`, `hidden` | 110 |
+| `picture` photo with data hidden inside | `plain`, `revealed` | 420 |
+| `window` the city at night | `night`, `fireworks` | 460 |
+
+Coordinates are on the 1080 × 1920 frame. Figures already stand on the floor and only need `x`; keep it between 150 and 850. Things hanging higher up also need `y`, between 350 and 700.
+
+```jsonc
+{ "type": "stick", "section": "events", "background": "plain",
+  "text": "A strange text arrives. She taps the link, and the phone locks up.",
+  "visual": {
+    "actors": [
+      { "look": "colleague", "x": 330, "steps": [
+        { "at": 0, "pose": "tap-phone", "face": "focused", "hold": "phone" },
+        { "at": "taps the link", "face": "confident" },
+        { "at": "locks up", "pose": "startle", "face": "shocked", "effect": "burst", "hold": null },
+        { "at": "locks up +0.6", "pose": "panic", "effect": "sweat" } ] } ],
+    "props": [
+      { "kind": "phone", "x": 700, "y": 700, "size": 620, "steps": [ { "at": "locks up", "state": "alert" } ] } ] } }
+```
+
+Make `at` a phrase from the narration, optionally plus or minus seconds, and the action follows the real voiceover. A plain number is seconds from the start of the scene.
+
+To start: `npm run new:episode -- <slug> --recipe stick`. A complete example is `public/episodes/04-stick-backup`. For a new pose or prop, add it in `src/scenes/stick/`, then run `npm run sticks` to redraw the reference sheet.
 
 ### Illustration icons
 
@@ -423,6 +491,8 @@ src/
   scenes/Photo.tsx      full-frame photo with a title
   scenes/Gallery.tsx    photos as prints dropping in
   scenes/Route.tsx      winding path from stop to stop with a travelling icon
+  scenes/Stick.tsx      stick figures acting out the story (scenes/stick/: poses, faces, props, stage)
+  lib/cues.ts           finds when a phrase is spoken, to time actions to the narration
   lib/photos.ts         scene photos → Ken Burns image backgrounds, credit lines
   components/           animated backgrounds, section tags, subtitles, "draft" banner, background music, icons
 scripts/
@@ -431,8 +501,10 @@ scripts/
   check-episode.ts      checks a script
   render.mjs            renders one episode
   icon-sheet.ts         draws docs/icons.svg (npm run icons)
+  stick-sheet.ts        draws docs/sticks.svg (npm run sticks)
 docs/
   icons.svg             icon name reference sheet
+  sticks.svg            stick figure reference sheet: characters, poses, faces, props
 public/
   fonts/                Be Vietnam Pro, JetBrains Mono (OFL)
   backgrounds/          your background videos (optional)
@@ -449,6 +521,7 @@ Defined in `src/theme.ts` (`SAFE`): top 220 px, bottom 420 px, left 72 px, right
 - `public/episodes/01-knight-capital` is an incident episode (`tech` style), with its sources listed in `script.json`. Check the figures against those sources before publishing anything based on them. It has no voiceover: `npm run render` gives a silent video with estimated timings until you run `npm run tts -- 01-knight-capital`.
 - `public/episodes/02-en-fewer-vs-less` is an English tip (about 45 seconds, `language` style): headline hook, a list that builds up, a vocab card, a quiz and its answer, wrong vs right, recap. It has its own signature scene ("Helik") in place of the channel's.
 - `public/episodes/03-travel-hoi-an` is a 3-day travel itinerary for Hoi An (about 60 seconds, `travel` style) with ten CC0 / CC BY photos from Wikimedia Commons and every photo layout: route, cards, photo thumbnails, gallery, full-frame photo. It turns off the channel signature (`"signature": false`).
+- `public/episodes/04-stick-backup` is a short fictional story about a laptop with no backup (about 60 seconds, `tech` style), told mostly with stick figures. It has no voiceover yet: it renders silent, with estimated timings, until you run `npm run tts -- 04-stick-backup`.
 - 02 and 03 ship with their voiceover (`voice.mp3`, `captions.json`), so `npm run render -- <slug>` works right after cloning. Photos aren't in git: `npm run render` downloads them first (or run `npm run photos -- 03-travel-hoi-an`).
 
 ## Other commands
@@ -460,6 +533,7 @@ npm run new:style -- <name> [--from travel] [--accent "#RRGGBB"] [--labels "A,B,
 npm run style:sheet -- <name>   # out/style-<name>.png: every scene type in that style
 npm test          # tests for the alignment → subtitles conversion, icon set, style readability
 npm run icons     # redraw docs/icons.svg after adding icons
+npm run sticks    # redraw docs/sticks.svg after adding poses or props
 npm run typecheck
 ```
 
