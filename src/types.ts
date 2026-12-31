@@ -3,6 +3,8 @@
  * Each episode only needs this file (plus a generated voiceover), no code changes.
  */
 
+import type { StickStage } from "./scenes/stick/stage.ts";
+
 export type SectionName = "hook" | "context" | "events" | "rootcause" | "lesson";
 /**
  * The five sections above, or any other name (e.g. "quiz", "recap"): its label comes from the style's
@@ -280,6 +282,15 @@ export interface CompareScene extends BaseScene {
   };
 }
 
+/**
+ * Stick figures acting out the story, drawn in code. `actors` are the figures, `props` the things on stage;
+ * each has a list of `steps` starting at a second or at a phrase in the narration. See src/scenes/stick/stage.ts.
+ */
+export interface StickScene extends BaseScene {
+  type: "stick";
+  visual: StickStage;
+}
+
 export type Scene =
   | HookScene
   | DiagramScene
@@ -292,10 +303,11 @@ export type Scene =
   | ListScene
   | VocabScene
   | QuizScene
-  | CompareScene;
+  | CompareScene
+  | StickScene;
 
 /** Every scene type, for checks. */
-export const SCENE_TYPES = ["hook", "diagram", "lesson", "recap", "signature", "photo", "gallery", "route", "list", "vocab", "quiz", "compare"] as const;
+export const SCENE_TYPES = ["hook", "diagram", "lesson", "recap", "signature", "photo", "gallery", "route", "list", "vocab", "quiz", "compare", "stick"] as const;
 
 export interface Source {
   title: string;

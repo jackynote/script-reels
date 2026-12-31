@@ -19,12 +19,13 @@ The channel is not set up yet when `name` in `src/series.ts` is still `BLACK BOX
 4. **Name the channel.** Set `name`, `tagline` and `signature` in `src/series.ts`, in the narration language.
 5. **Set the language.** In `.env`, set `ELEVENLABS_LANGUAGE`. For a language other than English, the person must also choose a voice that speaks it and set `ELEVENLABS_VOICE_ID`.
 6. **Check and show it.** `npm test`, then `npm run style:sheet -- <name>`. Look at the image yourself, fix what is hard to read, then show it to the person.
-7. **Suggest five first episodes.** For each: a title, the hook number, the recipe (`story`, `places` or `explainer`) and why this audience would care. Mark the one you would start with. Then wait for their pick.
+7. **Suggest five first episodes.** For each: a title, the hook number, the recipe (`story`, `places`, `explainer` or `stick`) and why this audience would care. Mark the one you would start with. Then wait for their pick.
 
 ## Making an episode
 
 1. `npm run new:episode -- <slug> --recipe <recipe>`.
 2. Write the script: 60–90 seconds, sentences under 20 words, everyday words. Only use figures from sources you opened and read; list them in `sources`. Keep `"unverified": true` until that is done, and put anything uncertain in `estimates`.
+   For a story about people, use `stick` scenes (stick figures that act it out). Take names only from "Stick figures" in the README, look at `docs/sticks.svg`, and tie each `at` to a phrase in `text`.
 3. `npm run check -- <slug>` and fix what it reports. `error` and `highlight` must match a box label exactly.
 4. Show the person the script before spending voice credits.
 5. `npm run tts -- <slug>` once they approve. Reuse the existing `voice.mp3` when the narration text hasn't changed.

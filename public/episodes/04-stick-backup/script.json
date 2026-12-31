@@ -1,0 +1,161 @@
+{
+  "id": "04-stick-backup",
+  "title": "The day the laptop died",
+  "lang": "en",
+  "style": "tech",
+  "signature": false,
+  "background": "plain",
+  "sectionLabels": { "hook": "SHORT STORY", "context": "4:30 PM", "events": "THE CRASH", "rootcause": "WHAT WENT WRONG", "retry": "TAKE TWO", "lesson": "BACK IT UP" },
+  "scenes": [
+    {
+      "type": "hook",
+      "section": "hook",
+      "text": "Your laptop dies today. What do you lose?",
+      "visual": { "headline": "Your laptop dies today", "highlight": "dies", "subline": "What do you lose?", "icon": "laptop" }
+    },
+    {
+      "type": "stick",
+      "section": "context",
+      "text": "Meet Sam. The report is due at five, and every page of it lives on this one laptop.",
+      "visual": {
+        "actors": [
+          { "look": "engineer", "x": 330, "steps": [
+            { "at": 0, "pose": "type", "face": "focused" },
+            { "at": "due at five", "pose": "check-watch", "face": "worried" },
+            { "at": "every page", "pose": "type", "face": "confident" }
+          ] }
+        ],
+        "props": [
+          { "kind": "desk", "x": 535, "size": 440 },
+          { "kind": "clock", "x": 760, "y": 520, "size": 230, "lines": ["4:30"] },
+          { "kind": "item", "icon": "note", "x": 575, "y": 940, "size": 110, "steps": [
+            { "at": 0, "state": "hidden" },
+            { "at": "every page", "state": "shown", "y": 780 }
+          ] }
+        ]
+      }
+    },
+    {
+      "type": "stick",
+      "section": "events",
+      "text": "Then the screen flashes red. Sam presses a key. Nothing. Sam presses it harder. Still nothing.",
+      "visual": {
+        "actors": [
+          { "look": "engineer", "x": 330, "steps": [
+            { "at": 0, "pose": "type", "face": "confident" },
+            { "at": "screen", "pose": "startle", "face": "shocked", "effect": "burst" },
+            { "at": "presses a key", "pose": "press-enter", "face": "worried" },
+            { "at": "Nothing", "pose": "inspect", "face": "curious", "effect": "question" },
+            { "at": "presses it", "pose": "press-enter", "face": "straining" },
+            { "at": "Still nothing", "pose": "panic", "face": "shocked", "effect": "sweat" }
+          ] }
+        ],
+        "props": [
+          { "kind": "desk", "x": 535, "size": 440, "steps": [ { "at": "screen", "state": "error" } ] },
+          { "kind": "clock", "x": 760, "y": 520, "size": 230, "lines": ["4:40"] }
+        ]
+      }
+    },
+    {
+      "type": "diagram",
+      "section": "rootcause",
+      "text": "The crash is bad luck. The real problem is that everything sat in a single place.",
+      "visual": {
+        "boxes": [
+          { "label": "The report", "icon": "file-text" },
+          { "label": "The photos", "icon": "image" },
+          { "label": "One laptop", "sub": "The only copy", "icon": "laptop" }
+        ],
+        "error": "One laptop",
+        "highlight": "One laptop",
+        "flow": false
+      }
+    },
+    {
+      "type": "stick",
+      "section": "rootcause",
+      "text": "A colleague walks over with one question. Where is your backup? Sam has no answer.",
+      "visual": {
+        "actors": [
+          { "look": "engineer", "x": 300, "steps": [
+            { "at": 0, "pose": "panic", "face": "worried", "effect": "sweat" },
+            { "at": "Where is", "pose": "stand", "face": "curious" },
+            { "at": "no answer", "pose": "shrug", "face": "worried" }
+          ] },
+          { "look": "colleague", "x": 960, "steps": [
+            { "at": 0, "pose": "run", "facing": -1, "face": "neutral", "x": 700, "move": 1.1 },
+            { "at": 1.1, "pose": "stand" },
+            { "at": "Where is", "pose": "point", "face": "curious" },
+            { "at": "no answer", "pose": "guard", "face": "annoyed" }
+          ] }
+        ],
+        "props": [
+          { "kind": "bubble", "x": 650, "y": 560, "size": 470, "lines": ["Where is", "your backup?"], "steps": [ { "at": "Where is", "state": "shown" } ] }
+        ]
+      }
+    },
+    {
+      "type": "stick",
+      "section": "retry",
+      "text": "Now play that day again. This time a small robot saves a copy every night, while Sam sleeps.",
+      "visual": {
+        "actors": [
+          { "look": "engineer", "x": 190, "steps": [
+            { "at": 0, "pose": "stand", "face": "happy" },
+            { "at": "every night", "pose": "doze", "face": "asleep" }
+          ] },
+          { "look": "robot", "x": 760, "steps": [
+            { "at": 0, "pose": "stand", "facing": -1, "face": "neutral" },
+            { "at": "saves a copy", "pose": "reach", "face": "focused" },
+            { "at": "saves a copy +1.2", "pose": "thumbs-up", "face": "happy" }
+          ] }
+        ],
+        "props": [
+          { "kind": "window", "x": 480, "y": 560, "size": 420 },
+          { "kind": "desk", "x": 420, "size": 440 },
+          { "kind": "item", "icon": "note", "x": 460, "y": 920, "size": 110, "steps": [
+            { "at": 0, "state": "hidden" },
+            { "at": "saves a copy", "state": "shown", "x": 575, "y": 830, "move": 0.9 }
+          ] }
+        ]
+      }
+    },
+    {
+      "type": "stick",
+      "section": "retry",
+      "text": "The laptop still dies. But Sam opens another one, and the report is right there. Done before five.",
+      "visual": {
+        "actors": [
+          { "look": "engineer", "x": 330, "steps": [
+            { "at": 0, "pose": "startle", "face": "shocked", "effect": "burst" },
+            { "at": "But Sam", "pose": "type", "face": "focused" },
+            { "at": "right there", "pose": "relief", "face": "happy" },
+            { "at": "Done", "pose": "cheer", "face": "happy" }
+          ] }
+        ],
+        "props": [
+          { "kind": "desk", "x": 535, "size": 440, "steps": [ { "at": 0, "state": "error" }, { "at": "opens another", "state": "running" } ] },
+          { "kind": "clock", "x": 760, "y": 520, "size": 230, "lines": ["4:50"] },
+          { "kind": "item", "icon": "note", "x": 575, "y": 940, "size": 110, "steps": [
+            { "at": 0, "state": "hidden" },
+            { "at": "the report", "state": "shown", "y": 780 }
+          ] }
+        ]
+      }
+    },
+    {
+      "type": "lesson",
+      "section": "lesson",
+      "text": "So make a second copy today, before you need it. Keep it somewhere other than your desk. Then open it once, to be sure it works. When did you last check yours?",
+      "visual": {
+        "checklist": [
+          { "text": "Make a second copy", "icon": "copy" },
+          { "text": "Keep it somewhere else", "icon": "cloud" },
+          { "text": "Open it to test it", "icon": "folder" }
+        ],
+        "question": "When did you last check your backup?"
+      }
+    }
+  ],
+  "estimates": ["Sam, the times and the crash are made up: this is a short fictional story."]
+}

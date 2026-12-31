@@ -10,6 +10,8 @@ import { PHOTO_DIR, photoPath, photoProblems, scenePhotos } from "../src/lib/pho
 import { gridLayout } from "../src/layout.ts";
 import { gridTextFit } from "../src/lib/textFit.ts";
 import { tokenize } from "../src/lib/captions.ts";
+import { findCue } from "../src/lib/cues.ts";
+import { stageProblems } from "../src/scenes/stick/stage.ts";
 import { BACKGROUNDS } from "../src/styles/check.ts";
 import { isStyleName, STYLES } from "../src/styles/index.ts";
 import { SCENE_TYPES, type BoxSpec } from "../src/types.ts";
@@ -135,6 +137,11 @@ s.scenes.forEach((sc, i) => {
     else if (typeof answer !== "number" || answer < 0 || answer >= options.length) errors.push(`${at}: answer must be the index of the right option (0 to ${options.length - 1}).`);
   }
   if (sc.type === "compare" && (!sc.visual?.wrong?.trim() || !sc.visual?.right?.trim())) errors.push(`${at}: compare needs visual.wrong and visual.right.`);
+  if (sc.type === "stick") {
+    // One fake second per word: only whether a phrase is in the narration matters here.
+    const spoken = tokenize(sc.text).map((text, k) => ({ text, start: k, end: k + 1 }));
+    stageProblems(sc.visual, (phrase) => findCue(spoken, phrase, 0, spoken.length)).forEach((p) => errors.push(`${at}: ${p}`));
+  }
   if (sc.type === "hook") checkIcon(at, "visual", sc.visual?.icon);
   if (sc.type === "diagram" && !Array.isArray(sc.visual?.boxes)) {
     errors.push(`${at}: diagram is missing visual.boxes (rendering will fail).`);

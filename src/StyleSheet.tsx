@@ -10,6 +10,7 @@ import { Gallery } from "./scenes/Gallery";
 import { Route } from "./scenes/Route";
 import { Decor } from "./components/Decor";
 import { Signature } from "./scenes/Signature";
+import { Stick } from "./scenes/Stick";
 import { SERIES } from "./series";
 import { DEFAULT_STYLE, resolveStyle, STYLES } from "./styles";
 import { VIDEO } from "./theme";
@@ -20,10 +21,10 @@ export interface StyleSheetProps extends Record<string, unknown> {
   style: string;
 }
 
-/** Grid of 3 × 3 frames at half size. */
+/** Grid of 3 × 4 frames at half size. */
 const SCALE = 0.5;
 const COLS = 3;
-const ROWS = 3;
+const ROWS = 4;
 export const STYLE_SHEET = {
   width: VIDEO.width * SCALE * COLS + 40 * (COLS + 1),
   height: VIDEO.height * SCALE * ROWS + 40 * (ROWS + 1) + 90,
@@ -133,6 +134,25 @@ const SAMPLES: { scene: Scene; frame: number; caption: string }[] = [
       visual: { items: [{ photo: "a.jpg", caption: "First" }, { photo: "b.jpg", caption: "Second" }, { photo: "c.jpg", caption: "Third" }] },
     },
   },
+  {
+    frame: 75,
+    caption: "Stick figures acting it out",
+    scene: {
+      type: "stick",
+      section: "events",
+      text: "",
+      visual: {
+        actors: [
+          { look: "engineer", x: 270, steps: [{ at: 0, pose: "panic", face: "shocked", effect: "sweat" }] },
+          { look: "colleague", x: 690, steps: [{ at: 0, pose: "point", face: "focused", facing: -1 }] },
+        ],
+        props: [
+          { kind: "desk", x: 480, size: 440, steps: [{ at: 0, state: "error" }] },
+          { kind: "bubble", x: 640, y: 560, size: 380, lines: ["What happened?"], steps: [{ at: 0.3, state: "shown" }] },
+        ],
+      },
+    },
+  },
 ];
 
 /**
@@ -176,6 +196,7 @@ export const StyleSheet: React.FC<StyleSheetProps> = ({ style }) => {
                 {s.scene.type === "lesson" ? <Lesson scene={s.scene} durationInFrames={160} /> : null}
                 {s.scene.type === "route" ? <Route scene={s.scene} durationInFrames={150} /> : null}
                 {s.scene.type === "gallery" ? <Gallery scene={s.scene} durationInFrames={150} prevActive={null} /> : null}
+                {s.scene.type === "stick" ? <Stick scene={s.scene} start={0} end={10} words={[]} /> : null}
                 <Subtitles words={captionWords(s.caption, s.frame)} />
               </Freeze>
             </div>

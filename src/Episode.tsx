@@ -19,6 +19,7 @@ import { List } from "./scenes/List";
 import { Vocab } from "./scenes/Vocab";
 import { Quiz } from "./scenes/Quiz";
 import { Compare } from "./scenes/Compare";
+import { Stick } from "./scenes/Stick";
 import { creditLine, scenePhotos } from "./lib/photos";
 import { Signature } from "./scenes/Signature";
 import { resolveStyle } from "./styles";
@@ -133,6 +134,7 @@ export const Episode: React.FC<EpisodeProps> = ({ episode, script, captions, has
               {scene.type === "vocab" ? <Vocab scene={scene} durationInFrames={dur} /> : null}
               {scene.type === "quiz" ? <Quiz scene={scene} durationInFrames={dur} continued={continued} /> : null}
               {scene.type === "compare" ? <Compare scene={scene} durationInFrames={dur} /> : null}
+              {scene.type === "stick" ? <Stick scene={scene} start={start} end={end} words={words} /> : null}
               {scene.type === "signature" ? <Signature scene={scene} durationInFrames={dur} /> : null}
               {scene.type === "photo" ? <Photo scene={scene} /> : null}
               {scene.type === "gallery" ? <Gallery scene={scene} durationInFrames={dur} prevActive={prevActive} /> : null}

@@ -18,7 +18,8 @@
     "style:sheet": "node scripts/style-sheet.mjs",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test scripts/*.test.ts",
-    "icons": "tsx scripts/icon-sheet.ts"
+    "icons": "tsx scripts/icon-sheet.ts",
+    "sticks": "tsx scripts/stick-sheet.ts"
   },
   "engines": {
     "node": ">=18"

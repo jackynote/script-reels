@@ -14,6 +14,7 @@ Code animation nằm cố định ở đây. Mỗi tập mới chỉ cần **vi�
 - **Phong cách hình ảnh theo từng lĩnh vực** (`"style"` trong `script.json`): `tech` (giao diện terminal tối, màu nhấn xanh lá) hoặc `travel` (bảng màu hoàng hôn ấm, vàng đèn lồng, khối bo tròn). Tự thêm phong cách mới bằng `npm run new:style`.
 - Nền chuyển động (mạng node, lưới phối cảnh, log cuộn, mảng màu, đốm sáng trôi, sóng, hoặc video của bạn), mỗi phong cách một màu nhấn, **màu đỏ chỉ dùng cho lỗi** (cảnh có lỗi thì viền khung nhấp nháy đỏ). Font Be Vietnam Pro (chữ) và JetBrains Mono (số), đóng gói sẵn trong `public/fonts` (giấy phép OFL), render không cần mạng.
 - Chừa vùng an toàn phía trên, phía dưới và mép phải cho giao diện Reels.
+- Người que diễn lại câu chuyện khớp theo lời đọc (cảnh `stick`): 28 dáng, 12 nét mặt, 17 đồ vật, vẽ hoàn toàn bằng code.
 - Ảnh có hiệu ứng zoom chậm Ken Burns, làm nền cảnh hoặc cảnh `photo` toàn khung; `npm run photos` lấy ảnh miễn phí từ Wikimedia Commons, tải về và tự ghi nguồn trên màn hình.
 - Không dùng logo, ảnh chụp màn hình hay clip của bên thứ ba: mọi hình hoạ đều vẽ bằng code, ảnh chụp lấy từ nguồn có giấy phép miễn phí và ghi nguồn. Icon minh hoạ là icon nét của Lucide (ISC), không có icon thương hiệu.
 
@@ -69,10 +70,10 @@ npm run new:episode -- 01-street-food-saigon  # script.json khởi đầu với 
 ### 1. Tạo thư mục tập
 
 ```bash
-npm run new:episode -- 04-tap-cua-ban [--style travel] [--recipe story|places|explainer]
+npm run new:episode -- 04-tap-cua-ban [--style travel] [--recipe story|places|explainer|stick]
 ```
 
-Lệnh này tạo `public/episodes/04-tap-cua-ban/script.json` với đủ năm phần và chỗ trống ghi `TODO`. Recipe chọn bố cục: `story` (hộp, mũi tên, timeline, khoanh một hộp; mặc định), `places` (ảnh, lộ trình, thẻ ảnh, bộ ảnh) hoặc `explainer` (thẻ icon và danh sách, không cần ảnh). Xem mục "Recipe" trong [docs/CUSTOMIZE.vi.md](docs/CUSTOMIZE.vi.md#recipe-tập-mẫu-cho-từng-lĩnh-vực). Cũng có thể chép thư mục một tập có sẵn (rồi xoá `voice.mp3`, `captions.json`, `tts-response.json` của nó).
+Lệnh này tạo `public/episodes/04-tap-cua-ban/script.json` với đủ năm phần và chỗ trống ghi `TODO`. Recipe chọn bố cục: `story` (hộp, mũi tên, timeline, khoanh một hộp; mặc định), `places` (ảnh, lộ trình, thẻ ảnh, bộ ảnh), `explainer` (thẻ icon và danh sách, không cần ảnh) hoặc `stick` (người que diễn một câu chuyện ngắn, không cần ảnh). Xem mục "Recipe" trong [docs/CUSTOMIZE.vi.md](docs/CUSTOMIZE.vi.md#recipe-tập-mẫu-cho-từng-lĩnh-vực). Cũng có thể chép thư mục một tập có sẵn (rồi xoá `voice.mp3`, `captions.json`, `tts-response.json` của nó).
 
 Tên thư mục (slug) là tên dùng cho mọi lệnh bên dưới.
 
@@ -170,6 +171,73 @@ Dành cho bài học và mẹo (ngôn ngữ, hướng dẫn, kiến thức nhanh
 | Sai và đúng | `{ "type": "compare", "visual": { "wrong": "less people", "right": "fewer people", "why": "..." } }` | Bản sai bị gạch, bản đúng trượt vào bên dưới |
 | Tổng kết | `{ "type": "recap", ... }` | Giống `lesson` (checklist + câu hỏi) |
 | Từ khoá | `"keywords": ["fewer"]` trên cảnh bất kỳ | Các từ đó được gạch chân trong phụ đề khi cảnh đang chạy |
+
+### Người que
+
+Cảnh `stick` cho người que diễn lại câu chuyện. Cảnh nào hợp thì chọn và trộn với các bố cục khác, hoặc kể cả tập bằng người que. Nhân vật, dáng, nét mặt và đồ vật đã vẽ sẵn, lấy màu theo phong cách của tập, nên bạn chỉ cần viết `script.json`.
+
+<p align="center"><img src="public/demo/04-stick-backup.gif" width="280" alt="Xem trước: người que diễn cảnh laptop hỏng, đồng nghiệp hỏi bản sao lưu, và robot lưu một bản"></p>
+
+| Nên dùng khi | Nên chọn kiểu khác khi |
+|---|---|
+| Có người làm gì đó: gõ phím, nhận tin nhắn lừa đảo, hoảng hốt, chạy tới, kéo cửa | Giải thích cấu trúc hay luồng dữ liệu: `diagram` hoặc `route` rõ hơn |
+| Phần mềm để lọt lỗi: cho `robot` đóng vai công cụ, không đổ lỗi cho người | Con số là điều gây sốc: `hook` với `counter` |
+| Khán giả không rành chủ đề, cần nhìn là hiểu | Kết tập: `lesson` hoặc `recap` |
+
+- Mỗi cảnh một việc, tối đa 2 đến 3 nhân vật, đổi dáng khoảng 1 giây một lần để hình không đứng yên.
+- Chữ trong hình càng ít càng tốt, để dáng và nét mặt kể chuyện.
+- Chi tiết chỉ để minh hoạ (số người, giờ trên đồng hồ) thì ghi vào `estimates`.
+
+**Mọi tên dưới đây đều có hình trong [`docs/sticks.svg`](docs/sticks.svg).** Gõ sai tên thì `npm run check` báo và liệt kê tên đúng.
+
+| Trường | Giá trị |
+|---|---|
+| `look` | `engineer` (tai nghe), `colleague` (kính, búi tóc), `person`, `villain` (bịt mặt, đỏ), `robot` (phần mềm, công cụ) |
+| `pose` | Đứng yên: `stand`, `guard`, `inspect`, `listen`, `doze`, `check-watch`, `catch-breath` · Làm việc: `type`, `press-enter`, `tap-phone`, `shake-phone`, `hold-up`, `thumbs-up`, `point`, `show-card`, `reach`, `pull` · Di chuyển (kèm `x`): `run`, `sneak`, `carry`, `skid` · Cảm xúc: `startle`, `panic`, `duck`, `fall`, `shrug`, `relief`, `cheer` |
+| `face` | `neutral`, `focused`, `happy`, `confident`, `shocked`, `worried`, `annoyed`, `straining`, `curious`, `asleep`, `sly`, `dazed` |
+| `hold` | `laptop` (mất sóng), `phone`, `toolbox`, `card`, `cup`, `sack`, `tape`. `null` = bỏ xuống |
+| `effect` | `sweat`, `exclaim`, `question`, `stars`, `burst` |
+| Khác | `facing` 1 = nhìn phải, -1 = nhìn trái · `move` = số giây đi tới `x` · `grab` = điểm tay bám vào · `glitch` = robot bị lỗi · `hide` = mờ dần · `size` mặc định 440 |
+
+| `kind` của đồ vật | `state` (trạng thái đầu là mặc định) | `size` hay dùng |
+|---|---|---|
+| `network` các data center nối nhau | `running`, `cut` | 800 (bề ngang) |
+| `desk` bàn đứng có laptop; `flip: true` khi người đứng bên phải | `running`, `error` | 440, bằng nhân vật |
+| `gate` cửa kiểm soát | `closed`, `open` | 330 |
+| `token` một lệnh đang đi | `hidden`, `shown`, `error` | 112 |
+| `bug` con bọ; `on` = bám đầu nhân vật thứ mấy (đếm từ 0) | `shown`, `hidden` | 74 |
+| `link` đường từ xa bị đứt | `cut` | 440 |
+| `datacenter` toà nhà; `locks` = số khoá đã mở | `locked`, `open`, `dark` | 800, hoặc 300 khi ở xa |
+| `clock` đồng hồ treo tường (`lines`: `["8:05"]`) | `still`, `running`, `midnight` | 210 |
+| `toolbox` hộp đồ nghề trên sàn | `hidden`, `shown` | 440, bằng nhân vật |
+| `phone` điện thoại lớn | `video`, `alert`, `infected`, `lock-screen` | 620 |
+| `board` bảng tối đa 4 dòng (`lines`) | `shown`, `hidden`, `pick-1` tới `pick-4`, `error-1` tới `error-4` | 460 |
+| `bubble` bong bóng lời nói (`lines`) | `hidden`, `shown`, `error` | 380 |
+| `calendar` tờ lịch lật (`lines`) | `before`, `after` | 330 |
+| `siren` đèn báo động | `off`, `on` | 120 |
+| `item` món nhỏ, `icon`: `key`, `photo`, `note`, `coin`, `message` | `shown`, `hidden` | 110 |
+| `picture` ảnh giấu dữ liệu bên trong | `plain`, `revealed` | 420 |
+| `window` thành phố về đêm | `night`, `fireworks` | 460 |
+
+Toạ độ tính trên khung 1080 × 1920. Nhân vật đứng sẵn trên sàn, chỉ cần `x`; giữ trong khoảng 150 tới 850. Đồ vật treo cao thì ghi thêm `y`, trong khoảng 350 tới 700.
+
+```jsonc
+{ "type": "stick", "section": "events", "background": "plain",
+  "text": "Một tin nhắn lạ tới. Chị ấy bấm vào link, và điện thoại bị khoá.",
+  "visual": {
+    "actors": [
+      { "look": "colleague", "x": 330, "steps": [
+        { "at": 0, "pose": "tap-phone", "face": "focused", "hold": "phone" },
+        { "at": "bấm vào link", "face": "confident" },
+        { "at": "bị khoá", "pose": "startle", "face": "shocked", "effect": "burst", "hold": null },
+        { "at": "bị khoá +0.6", "pose": "panic", "effect": "sweat" } ] } ],
+    "props": [
+      { "kind": "phone", "x": 700, "y": 700, "size": 620, "steps": [ { "at": "bị khoá", "state": "alert" } ] } ] } }
+```
+
+`at` nên là một cụm từ trong lời thoại, có thể cộng trừ giây, để hành động khớp theo giọng đọc thật. Ghi số thì hiểu là số giây tính từ đầu cảnh.
+
+Bắt đầu nhanh: `npm run new:episode -- <slug> --recipe stick`. Tập mẫu đầy đủ là `public/episodes/04-stick-backup`. Muốn có dáng hay đồ vật mới thì thêm vào `src/scenes/stick/`, rồi chạy `npm run sticks` để vẽ lại bảng hình.
 
 ### Icon minh hoạ
 
@@ -423,6 +491,8 @@ src/
   scenes/Photo.tsx      ảnh toàn khung kèm tiêu đề
   scenes/Gallery.tsx    ảnh in rơi xuống lần lượt
   scenes/Route.tsx      đường đi uốn lượn qua các điểm, có icon phương tiện chạy
+  scenes/Stick.tsx      người que diễn lại câu chuyện (scenes/stick/: dáng, nét mặt, đồ vật, sân khấu)
+  lib/cues.ts           tìm lúc một cụm từ được đọc, để hành động khớp lời thoại
   lib/photos.ts         ảnh của cảnh → nền ảnh Ken Burns, dòng ghi nguồn
   components/           nền chuyển động, nhãn phần, phụ đề, dải "bản nháp", nhạc nền, icon
 scripts/
@@ -431,8 +501,10 @@ scripts/
   check-episode.ts      kiểm tra kịch bản
   render.mjs            render một tập
   icon-sheet.ts         vẽ docs/icons.svg (npm run icons)
+  stick-sheet.ts        vẽ docs/sticks.svg (npm run sticks)
 docs/
   icons.svg             bảng tra tên icon
+  sticks.svg            bảng hình người que: nhân vật, dáng, nét mặt, đồ vật
 public/
   fonts/                Be Vietnam Pro, JetBrains Mono (OFL)
   backgrounds/          video nền của bạn (không bắt buộc)
@@ -449,6 +521,7 @@ Khai báo trong `src/theme.ts` (`SAFE`): trên 220 px, dưới 420 px, trái 72 
 - `public/episodes/01-knight-capital` là tập về sự cố (phong cách `tech`), nguồn ghi trong `script.json`. Hãy đối chiếu số liệu với các nguồn đó trước khi đăng nội dung dựa trên chúng. Tập này chưa có giọng đọc: `npm run render` cho ra video không tiếng, thời gian ước lượng, cho tới khi bạn chạy `npm run tts -- 01-knight-capital`.
 - `public/episodes/02-en-fewer-vs-less` là mẹo tiếng Anh (khoảng 45 giây, phong cách `language`): hook dạng headline, danh sách dài dần, thẻ từ vựng, câu đố và đáp án, sai và đúng, tổng kết. Tập có cảnh chào riêng ("Helik") thay cho cảnh chào của kênh.
 - `public/episodes/03-travel-hoi-an` là lịch trình du lịch Hội An 3 ngày (khoảng 60 giây, phong cách `travel`) với mười ảnh CC0 / CC BY từ Wikimedia Commons và mọi bố cục ảnh: lộ trình, thẻ, ảnh trong hộp, bộ ảnh, ảnh toàn khung. Tập này tắt cảnh chào của kênh (`"signature": false`).
+- `public/episodes/04-stick-backup` là một chuyện ngắn hư cấu về chiếc laptop không có bản sao lưu (khoảng 60 giây, phong cách `tech`), kể chủ yếu bằng người que. Tập này chưa có giọng đọc: render ra video im lặng với thời gian ước tính, cho tới khi bạn chạy `npm run tts -- 04-stick-backup`.
 - Tập 02 và 03 có sẵn giọng đọc (`voice.mp3`, `captions.json`), nên `npm run render -- <slug>` chạy được ngay sau khi clone. Ảnh không nằm trong git: `npm run render` tự tải về trước (hoặc chạy `npm run photos -- 03-travel-hoi-an`).
 
 ## Lệnh khác
@@ -461,6 +534,7 @@ npm run style:sheet -- <tên>   # out/style-<tên>.png: mọi loại cảnh tron
 npm test          # test phần chuyển alignment → phụ đề, bộ icon, độ dễ đọc của phong cách
 npm run typecheck
 npm run icons     # vẽ lại docs/icons.svg sau khi thêm icon
+npm run sticks    # vẽ lại docs/sticks.svg sau khi thêm dáng hoặc đồ vật
 ```
 
 ## Ảnh nhận diện fanpage (avatar, ảnh bìa)
