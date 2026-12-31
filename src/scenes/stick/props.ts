@@ -531,6 +531,8 @@ const bubble: Draw = (c, p, col, labels) => {
   c.translate(p.x, p.y);
   c.scale(k, k);
   const edge = bad ? col.error : col.text;
+  box(c, -w / 2, -h / 2, w, h, 34, edge, col.bg, 8);
+  // Drawn over the outline so the tail joins the bubble.
   c.beginPath();
   c.moveTo(-26, h / 2 - 8);
   c.lineTo(-6, h / 2 + 46);
@@ -538,7 +540,6 @@ const bubble: Draw = (c, p, col, labels) => {
   c.closePath();
   c.fillStyle = edge;
   c.fill();
-  box(c, -w / 2, -h / 2, w, h, 34, edge, col.bg, 8);
   c.restore();
   rows.forEach((text, i) => labels.push({ text, x: p.x, y: p.y + (-h / 2 + 53 + i * 54) * k, size: 38, color: col.bg, alpha: clamp(k) }));
 };
